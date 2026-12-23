@@ -28,8 +28,8 @@ The [website](https://n4sd4q.github.io/FermiWick/) shows the package on one page
 [installs it](#installation).
 
 <a href="https://n4sd4q.github.io/FermiWick/Media/demo.mp4"><img src="Media/demo_preview.webp" width="760" alt="Preview of the
-demo video: ladder operators, spins, the Hubbard dimer solved exactly, its Green's function, expectation values in the state
-you assume, the mean field, Gutzwiller projectors and Wick's theorem written out"></a>
+demo video: Wick's theorem, normal order, superexchange, a flux through a triangle, the Hubbard dimer, the mean field, and a
+ring of six sites from free electrons to the Mott insulator"></a>
 
 ## What it does
 

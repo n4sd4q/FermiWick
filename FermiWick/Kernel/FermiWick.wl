@@ -1245,25 +1245,21 @@ DefineOperator[SdotScrossS, 3,
 (*  11. The banner and the update check                                                       *)
 (* ========================================================================================== *)
 
-(* the banner shown when the package is loaded in a notebook (as FunctionalDiagrams does): the logo (the small badge of
-   Logo/FermiWick_logo_small.svg, the outer contraction on the gradient of the package, y upwards), the attribution
+(* the banner shown when the package is loaded in a notebook (as FunctionalDiagrams does): the logo (the small one,
+   Logo/FermiWick_logo_small.svg, y upwards), the attribution
    "FermiWick, by Nazzareno Africani" word for word (term (b) of NOTICE), the version, license, how to cite, with links to
    the repository and the website; printed by the end of this file only when $Notebooks *)
-$fwStart = RGBColor[100/255, 42/255, 140/255]; $fwEnd = RGBColor[176/255, 37/255, 115/255];
 $fwAccent = RGBColor[138/255, 40/255, 128/255]; $fwTint = RGBColor[247/255, 181/255, 218/255];
 (* a colour for light notebooks and one for dark notebooks (LightDarkSwitched, Mathematica 14.3 or later) *)
 lightDarkColor[light_, dark_] := If[Names["System`LightDarkSwitched"] =!= {}, Symbol["LightDarkSwitched"][light, dark], light];
-badgePoints[] := With[{r = 28.}, Join @@ MapThread[Function[{c, a0}, Table[c + r {Cos[a], Sin[a]}, {a, a0, a0 + Pi/2, Pi/16}]],
-     {{{128 - r, r}, {128 - r, 128 - r}, {r, 128 - r}, {r, r}}, {-Pi/2, 0, Pi/2, Pi}}]];
 quarterArc[c_, r_, a0_, a1_] := Table[c + r {Cos[a], Sin[a]}, {a, a0, a1, (a1 - a0)/12}];
 (*The logo, as Logo/FermiWick_logo_small.svg (the badge for 16 to 32 px, with heavier lines): two Wick contractions, the
   outer one in white from the open circle on the right (a creator) to the filled one on the left (an annihilator), the
   inner one in the tint from the open circle on the left to the filled one on the right, each an arrow on its bracket;
   the legs end inside the circles (the open ones are annuli: a stroked circle is drawn ragged at 30 px)*)
-packageLogo[size_: 30] := Module[{pts = badgePoints[], y = 33., rr = 18., ri = 11.},
+packageLogo[size_: 30] := Module[{y = 33., rr = 18., ri = 11.},
    Graphics[{
-     Polygon[pts, VertexColors -> (Blend[{$fwStart, $fwEnd}, (#[[1]] + 128 - #[[2]])/256] & /@ pts)],
-     {EdgeForm[{White, Opacity[0.16], Thickness[2/128]}], FaceForm[None], Polygon[badgePoints[]]},
+     $fwAccent, Rectangle[{0, 0}, {128, 128}, RoundingRadius -> 16],
      CapForm["Butt"], JoinForm["Round"],
      White, Thickness[10/128],
      Line[Join[{{20, 40}}, quarterArc[{20 + rr, 102 - rr}, rr, Pi, Pi/2], quarterArc[{108 - rr, 102 - rr}, rr, Pi/2, 0],
