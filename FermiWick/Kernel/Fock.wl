@@ -69,8 +69,8 @@ symbol; at T = 0 (the default) G_ab(z) = <c_a (z - H + E0)^-1 c_b^dagger> + <c_b
 multiplet (with symbols, the lowest level for every value allowed by \"Assumptions\"). \"ChemicalPotential\" -> \[Mu] uses H - \[Mu] N. The result is an \
 association with \"Temperature\", \"Poles\", \"Residues\", \"Modes\" and, when they are defined, \"GroundEnergy\", \"GroundSectors\", \"Degeneracy\" and \
 \"GrandPotential\" (-T Log[Z]). Other options: \"N\" (the particle numbers that carry weight, default All), \"UseSz\" (work in (N, Sz) sectors; Automatic \
-checks that H conserves Sz), \"Tolerance\" (energies closer than this are one level, 10^-9), \"ResidueCutoff\" (smaller residues are dropped, 10^-12).";
-LehmannGreen::usage = LehmannGreen::usage <> " LehmannGreen[H, sector, modes] is the Green's function at zero temperature in the ground state of a sector: by the \
+checks that H conserves Sz), \"Tolerance\" (energies closer than this are one level, 10^-9), \"ResidueCutoff\" (smaller residues are dropped, 10^-12). \
+LehmannGreen[H, sector, modes] is the Green's function at zero temperature in the ground state of a sector: by the \
 Lanczos recursion, with matrices on the sector and on its neighbours only, so that it reaches much larger clusters; \"Steps\" (200) is the number of steps, more of \
 them for a smaller broadening.";
 SpectralFunction::usage = "SpectralFunction[g, \[Omega], \[Eta]] = -Im Tr G(\[Omega] + I \[Eta])/Pi, the spectral function of the Green's function g given by LehmannGreen, summed over its \
