@@ -316,6 +316,17 @@ $\varepsilon_p$; the table gives them with their $B_p$:
 The antibonding orbital has the other four, those of the bonding orbital with $t\to-t$: changing the sign of $c_2$ maps one
 orbital onto the other.
 
+At large $U$ only the spins are left. \fn{SchriefferWolff} eliminates the doubly occupied sites by a canonical
+transformation, order by order in $t/U$, and writes what remains with spin operators. For the dimer the terms are those of the series
+of $J=\frac12\big(\sqrt{U^2+16t^2}-U\big)$, the distance between the singlet and the triplet in the spectrum above:
+\example{effectivedimer}
+On four sites around a square, the fourth order corrects the exchange along the sides, couples the spins along the diagonals and all four of
+them together, the ring exchange. The four couplings are those of $\mathbf S_1\cdot\mathbf S_2$, $\mathbf S_1\cdot\mathbf S_3$,
+$(\mathbf S_1\cdot\mathbf S_2)(\mathbf S_3\cdot\mathbf S_4)$ and $(\mathbf S_1\cdot\mathbf S_3)(\mathbf S_2\cdot\mathbf S_4)$; the others follow by symmetry:
+\example{effectivesquare}
+With a flux $\Phi$ through a triangle, the third order is the scalar chirality:
+\example{effectiveflux}
+
 Ground states come from \fn{LowestStates} (dense, or the Lanczos recursion on large sectors) and expectation values from
 \fn{FockExpectation}. On a ring of eight sites at half filling with $U=4t$ (a sector of dimension 4900), the energy per
 site, the double occupancy and the correlation of neighbouring spins are

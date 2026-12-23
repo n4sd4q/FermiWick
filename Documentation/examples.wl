@@ -198,6 +198,15 @@ atom = U/2 (nTotOp[1] - 1)^2;
 FullSimplify[GreenMatrix[LehmannGreen[atom, FockSpace[{1}], {c[1, "\[UpArrow]"]}, "Temperature" -> T,
    "ChemicalPotential" -> \[Mu]], z][[1, 1]] /. \[Mu] -> 0]
 
+(* ::Example:: lehmannsector text *)
+free = -Sum[PlusHC[cDag[i, s] ** c[Mod[i, 6] + 1, s]], {i, 6}, {s, $Spins}];
+half = FockSector[FockSpace[Range[6]], "N" -> 6, "Sz" -> 0];
+gk = LehmannGreen[free, half, {Sum[E^(-I Pi/3 j) c[j, "\[UpArrow]"], {j, 6}]/Sqrt[6]}];
+N[Round[10^4 {gk["Poles"], Flatten[gk["Residues"]]}]/10^4]
+
+(* ::Example:: spectralfunction text *)
+N[Round[10^4 SpectralFunction[g, {0., 1., 2.}, 0.5]]/10^4]
+
 (* ::Example:: partition *)
 Z = PartitionFunction[atom, FockSpace[{1}], T, \[Mu]]
 
@@ -206,6 +215,13 @@ FullSimplify[T D[Log[Z], \[Mu]] /. \[Mu] -> 0]
 
 (* ::Example:: grandpotential text *)
 N[Round[10^4 {GrandPotential[dimer, space, 1/2, 0], GrandPotential[dimer, space, 1/100, 0], GrandPotential[dimer, space, 0, 0]}]/10^4]
+
+(* ::Example:: schriefferwolff *)
+hop = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 2}];
+SchriefferWolff[hop, U, 4]
+
+(* ::Example:: schriefferwolffmatrix *)
+MatrixForm[First[SchriefferWolff[hop, U, 2, "N" -> 1, "Matrix" -> True]]]
 
 (* ::Example:: particlehole text *)
 With[{ph = ParticleHoleOperator[space]}, Max[Abs[ph . FockMatrix[c[1, "\[UpArrow]"], space] . Transpose[ph] - FockMatrix[cDag[1, "\[UpArrow]"], space]]]]

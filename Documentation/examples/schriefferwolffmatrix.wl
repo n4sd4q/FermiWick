@@ -1,0 +1,1 @@
+MatrixForm[First[SchriefferWolff[hop, U, 2, "N" -> 1, "Matrix" -> True]]]

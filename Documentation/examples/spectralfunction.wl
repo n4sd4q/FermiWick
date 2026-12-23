@@ -1,0 +1,1 @@
+N[Round[10^4 SpectralFunction[g, {0., 1., 2.}, 0.5]]/10^4]

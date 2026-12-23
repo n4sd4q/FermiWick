@@ -321,9 +321,18 @@ zero temperature the ground level must be the lowest for every value of the symb
 The Hubbard atom, at the chemical potential $\mu$ and then at $\mu=0$, half filling, where its Green's function does not
 depend on the temperature:}
 \example{lehmannatom}
+\fncont{A mode may be a linear combination of the operators \fn{c}, for instance an orbital or a mode with given momentum. With a
+sector in place of the space, \fn{LehmannGreen[H, sector, modes]} is the Green's function in the ground state of that sector, by the
+Lanczos recursion: it needs matrices on the sector and on its neighbours only, and reaches much larger clusters. \texttt{"Steps"} (200)
+is the number of steps; a smaller broadening asks for more. The mode of momentum $\pi/3$ of a ring of six sites without interaction
+has one pole, at $-2\cos(\pi/3)$:}
+\example{lehmannsector}
 \fncont{Other options: \texttt{"N"} (the particle numbers that carry weight, \texttt{All}), \texttt{"UseSz"} (sectors of $S^z$
 when $H$ conserves it, \texttt{Automatic}), \texttt{"Tolerance"} ($10^{-9}$: energies closer than this are one level),
 \texttt{"ResidueCutoff"} ($10^{-12}$).}
+\fnentry{SpectralFunction}{\fn{SpectralFunction[g, \textbackslash[Omega], \textbackslash[Eta]]} is $-\mathrm{Im}\,\mathrm{Tr}\,G(\omega+i\eta)/\pi$ for the result \fn{g} of
+\fn{LehmannGreen}, summed over its modes; $\omega$ is a number or a list of numbers.}
+\example{spectralfunction}
 \fnentry{PartitionFunction, GrandPotential}{\fn{PartitionFunction[H, space, T, \textbackslash[Mu]]} is the grand-canonical
 partition function $Z=\mathrm{Tr}\,e^{-(H-\mu N)/T}$ over the whole Fock space ($\mu=0$ when it is left out), for $H$ as in
 \fn{LehmannGreen}. With symbols in $H$, $T$ or $\mu$ it is exact, a sum of exponentials over the levels, to be
@@ -335,6 +344,16 @@ $-\partial\Omega/\partial\mu$, the compressibility, the specific heat. Options \
 \fncont{\fn{GrandPotential[H, space, T, \textbackslash[Mu]]} is $-T\log Z$; with numbers it is computed from the lowest level,
 without overflow at a low temperature, and at $T=0$ it is the lowest value of $H-\mu N$:}
 \example{grandpotential}
+\fnentry{SchriefferWolff}{\fn{SchriefferWolff[H, U, n]} is the effective Hamiltonian of $H$ at large $U$, with one electron per site, to order $n$ in
+the terms without $U$: $H_{\rm eff}=P\,e^{S}He^{-S}P$, with $P$ the projector on the lowest level of the terms proportional to $U$ and $S$ without
+elements inside that level or inside its complement. \fn{SchriefferWolff[H, U, \{n\}]} is the term of order $n$ alone. For the Hubbard model it is
+a spin Hamiltonian, written with \fn{SdotS}, and with \fn{SdotScrossS} when a flux breaks time reversal; without the symmetry under spin
+rotations it is written with \fn{SzOp}, \fn{SpOp} and \fn{SmOp}. $H$ is an expression on a finite cluster, of first degree in $U$, with exact
+coefficients; its terms proportional to $U$ must be diagonal in the occupations.}
+\example{schriefferwolff}
+\fncont{\texttt{"N" -> n} takes another number of electrons, and \texttt{"Matrix" -> True} gives \texttt{\{matrix, occupations\}}, the matrix between
+the states of the lowest level, also when they are not of spins alone:}
+\example{schriefferwolffmatrix}
 \fnentry{ParticleHoleOperator, TimeReversal}{\fn{ParticleHoleOperator[space, first, last]} is the unitary $P$ with
 $Pc_\alpha P^{-1}=c^\dagger_\alpha$ for the modes \texttt{first..last} (all by default): $\sigma^x$ on each of them times
 $e^{-i\pi\sum_\alpha(\alpha-1)n_\alpha}$. \fn{TimeReversal[space]} gives \texttt{<|"U" -> U, "Apply" -> f, "Inverse" -> finv|>}
