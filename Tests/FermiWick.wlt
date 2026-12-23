@@ -240,3 +240,5 @@ VerificationTest[With[{r = ToSpinChargeBasis[MeanField[SdotS[1, 2], pairing]]},
   {True, True, True}, TestID -> "the adjoint pair is recognized in a mean-field Hamiltonian"]
 VerificationTest[StringContainsQ[ToTeX[Dagger[PairD[1, 2]]], "\\dagger"], True, TestID -> "ToTeX of an adjoint"]
 $DefinedOperators = KeyDrop[$DefinedOperators, {PairD, AdjointOperator[PairD]}];
+VerificationTest[{N[Pi cDag[1, SpinUp] ** c[2, SpinUp]] === N[Pi] cDag[1, SpinUp] ** c[2, SpinUp], N[SdotS[1, 2]/3] === N[1/3] SdotS[1, 2], N[\[Chi][1, 2]] === \[Chi][1, 2]},
+  {True, True, True}, TestID -> "N acts on the coefficients, not on the labels"]

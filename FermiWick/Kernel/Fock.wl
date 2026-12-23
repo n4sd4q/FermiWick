@@ -63,13 +63,18 @@ $FockDenseLimit; above, the ground state alone, k = 1, by the Lanczos recursion,
 starting vectors, with H diagonalised in their span, so that degenerate multiplets are complete).";
 LehmannGreen::usage = "LehmannGreen[H, space, modes] computes the single-particle Green's function of the number-conserving Hamiltonian H on the whole \
 Fock space, in the Lehmann representation: G_ab(z) = Sum_{n, m} (w_n + w_m) <n|c_a|m> <m|c_b^dagger|n> / (z - (E_m - E_n)), for the modes a, b in modes \
-(ladder operators c[...] or mode indices). H is an expression of FermiWick, a matrix on the whole space or a function sector -> matrix, with numbers or \
+(ladder operators c[...], linear combinations of them, or mode indices). H is an expression of FermiWick, a matrix on the whole space or a function sector -> matrix, with numbers or \
 with symbols (small clusters: every sector is diagonalised exactly). \"Temperature\" -> T weighs the states with e^(-(E - \[Mu] N)/T)/Z, T a number or a \
 symbol; at T = 0 (the default) G_ab(z) = <c_a (z - H + E0)^-1 c_b^dagger> + <c_b^dagger (z + H - E0)^-1 c_a>, averaged over the degenerate ground \
 multiplet (with symbols, the lowest level for every value allowed by \"Assumptions\"). \"ChemicalPotential\" -> \[Mu] uses H - \[Mu] N. The result is an \
 association with \"Temperature\", \"Poles\", \"Residues\", \"Modes\" and, when they are defined, \"GroundEnergy\", \"GroundSectors\", \"Degeneracy\" and \
 \"GrandPotential\" (-T Log[Z]). Other options: \"N\" (the particle numbers that carry weight, default All), \"UseSz\" (work in (N, Sz) sectors; Automatic \
 checks that H conserves Sz), \"Tolerance\" (energies closer than this are one level, 10^-9), \"ResidueCutoff\" (smaller residues are dropped, 10^-12).";
+LehmannGreen::usage = LehmannGreen::usage <> " LehmannGreen[H, sector, modes] is the Green's function at zero temperature in the ground state of a sector: by the \
+Lanczos recursion, with matrices on the sector and on its neighbours only, so that it reaches much larger clusters; \"Steps\" (200) is the number of steps, more of \
+them for a smaller broadening.";
+SpectralFunction::usage = "SpectralFunction[g, \[Omega], \[Eta]] = -Im Tr G(\[Omega] + I \[Eta])/Pi, the spectral function of the Green's function g given by LehmannGreen, summed over its \
+modes, with the broadening \[Eta]; \[Omega] is a number or a list of numbers.";
 PartitionFunction::usage = "PartitionFunction[H, space, T, \[Mu]] is the grand-canonical partition function Z = Tr e^(-(H - \[Mu] N)/T) of the \
 number-conserving Hamiltonian H (an expression of FermiWick, a matrix on the whole space or a function sector -> matrix) on the whole Fock space of \
 space; PartitionFunction[H, space, T] has \[Mu] = 0. With symbols in H, T or \[Mu] the result is exact, a sum of exponentials over the levels, to be \
@@ -78,6 +83,14 @@ particle numbers kept, default All: one number gives the canonical ensemble), \"
 GrandPotential::usage = "GrandPotential[H, space, T, \[Mu]] is \[CapitalOmega] = -T Log[Z], with Z = PartitionFunction[H, space, T, \[Mu]]; with numbers it is \
 computed from the lowest level, without overflow at low temperature, and at T = 0 it is the lowest value of H - \[Mu] N. Options as PartitionFunction.";
 GreenMatrix::usage = "GreenMatrix[g, z] evaluates the Green's function g returned by LehmannGreen at the complex frequency z.";
+(* --------------------------------------------------- effective Hamiltonians *)
+SchriefferWolff::usage = "SchriefferWolff[H, U, n] is the effective Hamiltonian of H at large U, with one electron per site, to order n in the terms of H \
+that do not contain U: H_eff = P e^S H e^-S P, where P projects on the lowest level of the terms proportional to U. For the Hubbard model it is a spin \
+Hamiltonian with all the couplings up to t^n/U^(n-1), written with SdotS (and SdotScrossS, when time reversal is broken); without the symmetry under spin \
+rotations it is written with SzOp, SpOp and SmOp. SchriefferWolff[H, U, {n}] is the term of order n alone. H is an expression of FermiWick on a finite \
+cluster, of first degree in U, with exact coefficients (numbers or real symbols); its terms proportional to U must be diagonal in the occupations of the \
+modes. Options: \"N\" (the number of electrons, by default one per site) and \"Matrix\" (True: {matrix, occupations}, the matrix between the states of the \
+lowest level and their occupations, also when these are not one electron per site).";
 (* -------------------------------------------------- the cache and the limits *)
 ClearFockCache::usage = "ClearFockCache[] forgets the sectors built so far (they are cached by space and constraints).";
 $FockFullLimit::usage = "$FockFullLimit is the largest number of modes for which sectors without a fixed particle number, which need the \
@@ -418,10 +431,98 @@ lowestComplete[H_, k_] := Module[{n = Length[H], kk, basis = {}, new, hs, e, v, 
    {e[[;; k]], v[[;; k]] . basis}];
 
 Options[LehmannGreen] = {"Temperature" -> 0, "ChemicalPotential" -> 0, "Assumptions" :> $Assumptions, "Tolerance" -> 10^-9, "ResidueCutoff" -> 10^-12, "N" -> All,
-   "UseSz" -> Automatic};
+   "UseSz" -> Automatic, "Steps" -> 200};
 (* H: a matrix on the whole space, a function sector -> matrix, or an expression of FermiWick (its matrix is built sector by sector) *)
-LehmannGreen[H_, sp_FockSpace, modes0_List, opts : OptionsPattern[]] :=
-  lehmannGreen[If[MatrixQ[H] || MatchQ[H, _Function | _Symbol], H, With[{e = H}, FockMatrix[e, #] &]], sp, modes0, opts];
+LehmannGreen[H_, sp_FockSpace, modes0_List, opts : OptionsPattern[]] := With[{h = matrixFunction[H]},
+   If[AllTrue[modes0, MatchQ[#, _Integer | _c | _cDag] &], lehmannGreen[h, sp, modes0, opts],
+    (* linear combinations m_a = Sum_x U_ax c_x: G_ab = Sum_xy U_ax G_xy U_by^* *)
+    Module[{combinations = modeTerms[LehmannGreen, sp, #] & /@ modes0, modes, U, g},
+     modes = Union[Flatten[combinations[[All, All, 2]]]];
+     U = Table[Total[Cases[m, {x_, mode} :> x]], {m, combinations}, {mode, modes}];
+     g = lehmannGreen[h, sp, modes, opts];
+     If[g === $Failed, $Failed, <|g, "Modes" -> modes0, "Residues" -> (U . # . Transpose[lehmannConj[U]] & /@ g["Residues"])|>]]]];
+matrixFunction[H_] := If[MatrixQ[H] || MatchQ[H, _Function | _Symbol], H, With[{e = H}, FockMatrix[e, #] &]];
+(* a mode, or a linear combination of modes, as a list {coefficient, mode index} *)
+modeTerms[head_, sp_, k_Integer] := If[1 <= k <= sp["Count"], {{1, k}}, Message[head::mode, k, sp["Count"]]; Throw[$Failed, fwFail]];
+modeTerms[head_, sp_, cDag[l__]] := modeTerms[head, sp, c[l]];
+modeTerms[head_, sp_, m_] := With[{terms = fockTerms[sp, m]},
+   If[MatchQ[terms, {{_, {_Integer?Negative}} ..}], {#1, -First[#2]} & @@@ terms, Message[head::combination, m]; Throw[$Failed, fwFail]]];
+LehmannGreen::combination = "`1` is not a linear combination of the operators c[...].";
+
+(* The ground state of a sector, and G_ab(z) = <m_a (z - H + E0)^-1 m_b^+> + <m_b^+ (z + H - E0)^-1 m_a> from the Krylov spaces of the vectors m_b^+|0> and m_a|0>.
+   When the sector is small its lowest level is complete, and the result is the mean over it; in a large one the ground state is taken as not degenerate. *)
+LehmannGreen[H_, sector_FockSector, modes0_List, opts : OptionsPattern[]] := Module[{sp = sector["Space"], h, block, modes, mu = OptionValue["ChemicalPotential"], energies, states, e0,
+    keep, poles = {}, residues = {}},
+   If[! PossibleZeroQ[OptionValue["Temperature"]], Message[LehmannGreen::sector]; Return[$Failed]];
+   If[sector["Dimension"] == 0, Message[LehmannGreen::empty]; Return[$Failed]];
+   modes = modeTerms[LehmannGreen, sp, #] & /@ modes0;
+   h = matrixFunction[H];
+   block[s_] := block[s] = With[{b = If[MatrixQ[h], SectorBlock[h, s], h[s]]},
+      If[MatrixQ[b, NumericQ] && Dimensions[b] == {s["Dimension"], s["Dimension"]}, N[b], Message[LehmannGreen::block, s["Constraints"]]; Throw[$Failed, fwFail]]];
+   {energies, states} = LowestStates[block[sector], If[sector["Dimension"] <= $FockDenseLimit, sector["Dimension"], 1]];
+   e0 = First[energies]; states = Pick[states, UnitStep[energies - e0 - OptionValue["Tolerance"]], 0];
+   Do[Module[{strings = Map[{If[sign == 1, lehmannConj[#[[1]]], #[[1]]], {sign #[[2]]}} &, modes, {2}], targets},
+     (* a mode leads to one sector, and the modes that lead to the same one have elements of G between them *)
+     targets = Union[targetSector[sector, #[[2]]] & /@ #] & /@ strings;
+     Do[If[Length[targets[[a]]] > 1, Message[LehmannGreen::mixed, modes0[[a]]]; Throw[$Failed, fwFail]], {a, Length[targets]}];
+     targets = First /@ targets;
+     Do[If[to["Dimension"] > 0,
+       Module[{members = Flatten[Position[targets, to, {1}, Heads -> False]], operators},
+        operators = N[fockOperator[{sector, to}, strings[[#]]]] & /@ members;
+        Do[Module[{values, amplitudes, full},
+          {values, amplitudes} = krylovLevels[block[to], # . v & /@ operators, OptionValue["Steps"]];
+          If[values =!= {},
+           (* amplitudes[[level, a]] = <level| m_a^+ |0> or <level| m_a |0> *)
+           full = ConstantArray[0., {Length[values], Length[modes]}]; full[[All, members]] = amplitudes;
+           poles = Join[poles, sign (values - e0) - mu];
+           residues = Join[residues, If[sign == 1, KroneckerProduct[Conjugate[#], #], KroneckerProduct[#, Conjugate[#]]]/Length[states] & /@ full]]], {v, states}]]],
+      {to, DeleteDuplicates[targets]}]], {sign, {1, -1}}];
+   keep = Flatten[Position[Max[Abs[#]] & /@ residues, x_ /; x > OptionValue["ResidueCutoff"], {1}, Heads -> False]];
+   <|"Temperature" -> 0, "GroundEnergy" -> e0 - mu Replace[sector["Constraints"]["N"], All -> 0], "GroundSectors" -> {sector["Constraints"]}, "Degeneracy" -> Length[states],
+    "Modes" -> modes0, "Poles" -> poles[[keep]], "Residues" -> residues[[keep]]|>];
+
+(* The levels of the Hermitian matrix h in the Krylov space of some vectors, and the components <level|vector>, by a block Lanczos recursion:
+   h q_n = q_(n-1) B_(n-1)^+ + q_n A_n + q_(n+1) B_n, with a block of orthonormal vectors q_n (here the rows) at every step; only two blocks are kept. *)
+krylovLevels[h_, {vector_}, steps_] := Module[{norm = Norm[vector], q, old, w, a, b = 0., diagonal = {}, below = {}, scale, values, states},     (* one vector: numbers in place of blocks *)
+   If[norm < 10.^-10, Return[{{}, {}}]];
+   scale = Max[Abs[h["NonzeroValues"]], 1.]; q = vector/norm; old = 0. q;
+   Do[w = h . q - b old; a = Re[Conjugate[q] . w]; AppendTo[diagonal, a]; w = w - a q; b = Norm[w];
+    If[n == steps || b < 10.^-9 scale, Break[]];
+    AppendTo[below, b]; old = q; q = w/b, {n, steps}];
+   {values, states} = Eigensystem[If[below === {}, {diagonal}, DiagonalMatrix[diagonal] + DiagonalMatrix[below, 1] + DiagonalMatrix[below, -1]]];
+   {values, norm states[[All, {1}]]}];
+krylovLevels[h_, vectors_, steps_] := Module[{q, r, first, old, next, w, a, b = None, diagonal = {}, below = {}, sizes, starts, matrix, values, states, scale},
+   {q, first} = orthonormalRows[vectors, 10.^-10];
+   If[q === {}, Return[{{}, {}}]];
+   scale = Max[Abs[h["NonzeroValues"]], 1.]; old = 0. q;
+   Do[w = Transpose[h . Transpose[q]];
+    If[b =!= None, w = w - Conjugate[b] . old];
+    a = Conjugate[q] . Transpose[w]; a = (a + ConjugateTranspose[a])/2; AppendTo[diagonal, a];
+    If[n == steps, Break[]];
+    {next, r} = orthonormalRows[w - Transpose[a] . q, 10.^-9 scale];
+    If[next === {}, Break[]];                                          (* the space is complete: the levels are exact *)
+    b = Transpose[r]; AppendTo[below, b]; old = q; q = next, {n, steps}];
+   sizes = Length /@ diagonal; starts = Prepend[Accumulate[sizes], 0];
+   matrix = ConstantArray[0., {Last[starts], Last[starts]}];
+   Do[matrix[[starts[[n]] + 1 ;; starts[[n + 1]], starts[[n]] + 1 ;; starts[[n + 1]]]] = diagonal[[n]], {n, Length[diagonal]}];
+   Do[matrix[[starts[[n + 1]] + 1 ;; starts[[n + 2]], starts[[n]] + 1 ;; starts[[n + 1]]]] = below[[n]];
+    matrix[[starts[[n]] + 1 ;; starts[[n + 1]], starts[[n + 1]] + 1 ;; starts[[n + 2]]]] = ConjugateTranspose[below[[n]]], {n, Min[Length[below], Length[diagonal] - 1]}];
+   {values, states} = Eigensystem[matrix];
+   {Re[values], Conjugate[states[[All, ;; First[sizes]]]] . Transpose[first]}];
+(* {q, r} with vectors = r . q and the rows of q orthonormal; the directions that are shorter than the tolerance are left out *)
+orthonormalRows[vectors_, tolerance_] := Module[{q = {}, r, v, norm, columns = {}, c1},
+   If[Length[vectors] == 1, norm = Norm[First[vectors]]; Return[If[norm < tolerance, {{}, {{}}}, {{First[vectors]/norm}, {{norm}}}], Module]];
+   Do[v = x; Do[Do[v = v - (Conjugate[y] . v) y, {y, q}], {2}];           (* twice, for the rounding *)
+    norm = Norm[v]; If[norm > tolerance, AppendTo[q, v/norm]], {x, vectors}];
+   {q, If[q === {}, {}, vectors . ConjugateTranspose[q]]}];
+LehmannGreen::sector = "The Green's function on a sector is that of its ground state: for a temperature give the whole space.";
+LehmannGreen::empty = "The sector has no states.";
+LehmannGreen::mixed = "The mode `1` leads to several sectors: take a sector without the constraint (\"Sz\" for a mode that mixes the spins).";
+SpectralFunction[g_Association, omega_, eta_] := With[{weights = Tr /@ g["Residues"], poles = g["Poles"]},
+   If[VectorQ[omega, NumericQ] && VectorQ[poles, NumericQ] && NumericQ[eta],
+    (* many frequencies at once: one Lorentzian for each pole *)
+    With[{w = N[Re[weights]] N[eta]/Pi, p = N[Re[poles]], e2 = N[eta]^2}, (Total[w/((# - p)^2 + e2)] &) /@ N[omega]],
+    Total[Re[weights] (eta/Pi)/((omega - poles)^2 + eta^2)]]];
 zeroMatrixQ[x_] := With[{f = Flatten[Normal[x]]}, If[VectorQ[f, NumericQ], Max[Abs[f], 0] < 10^-12, AllTrue[f, PossibleZeroQ]]];
 lehmannGreen[H_, sp_FockSpace, modes0_List, opts : OptionsPattern[LehmannGreen]] := Module[{m = sp["Count"], tol = OptionValue[LehmannGreen, {opts}, "Tolerance"], useSz, keys,
     sec, block, eig, E0, gs, deg, spinOf, poles = {}, res = {}, modes = modeIndices[sp, modes0], isMatrix = MatrixQ[H], temp, mu, symbolic},
@@ -610,13 +711,117 @@ LehmannGreen::block = "H does not give a numerical square matrix on the sector `
 LehmannGreen::sz = "\"UseSz\" -> True, but H does not conserve Sz: the result is wrong.";
 GreenMatrix[g_Association, z_] := Total[MapThread[#2/(z - #1) &, {g["Poles"], g["Residues"]}]];
 
+(* ================================================================= effective Hamiltonians ================================================ *)
+(* H = U h + V, with h diagonal in the occupations. P: the states of the lowest level e0 of h, among those with the given number of electrons; Q: the others.
+   The wave operator Omega = P + w, with w from P to Q, solves the equation of Bloch, [Omega, U h] = V Omega - Omega P V Omega, order by order in V:
+       w_k = -(U (h - e0))^-1 (V_QP delta_k1 + V_QQ w_(k-1) - Sum_(j<k) w_j v_(k-j)),   v_1 = V_PP,  v_m = V_PQ w_(m-1).
+   P H Omega is not Hermitian; with M = Omega^+ Omega = 1 + w^+ w, the Hermitian form M^(1/2) (P H Omega) M^(-1/2) (des Cloizeaux) is that of the
+   canonical transformation e^S with S between P and Q only. Everything is exact. U counts the orders: the term of order k has 1/U^(k-1). *)
+Options[SchriefferWolff] = {"N" -> Automatic, "Matrix" -> False};
+SchriefferWolff[H_, U_ /; ! NumericQ[U] && ! ListQ[U], order : (_Integer?Positive | {_Integer?Positive}), opts : OptionsPattern[]] :=
+  Module[{space = clusterOf[H], terms, large, small, electrons, n = First[Flatten[{order}]], spinRotations, sector, h, low, high, scale, blocks, orders, total},
+   terms = fockTerms[space, H];
+   If[AnyTrue[terms, opDeltaN[#[[2]]] =!= 0 &], Message[SchriefferWolff::number]; Return[$Failed]];
+   If[! FreeQ[terms[[All, 1]], _Real], Message[SchriefferWolff::exact]; Return[$Failed]];
+   large = DeleteCases[{Coefficient[#1, U, 1], #2} & @@@ terms, {0, _}];
+   small = DeleteCases[{#1 /. U -> 0, #2} & @@@ terms, {0, _}];
+   If[large === {} || small === {} || ! VectorQ[large[[All, 1]], NumericQ] || ! AllTrue[terms, PossibleZeroQ[Expand[#[[1]] - (#[[1]] /. U -> 0) - U Coefficient[#[[1]], U, 1]]] &],
+    Message[SchriefferWolff::large, U]; Return[$Failed]];
+   electrons = Replace[OptionValue["N"], Automatic -> space["Shape"][[1]]];
+   (* with the symmetry under spin rotations, the states with the smallest S^z are enough: every multiplet has one *)
+   spinRotations = spinRotationsQ[space, electrons, small] && spinRotationsQ[space, electrons, large];
+   sector = If[spinRotations, FockSector[space, "N" -> electrons, "Sz" -> Mod[electrons, 2]/2], FockSector[space, "N" -> electrons]];
+   If[! FockSectorQ[sector] || sector["Dimension"] == 0, Message[SchriefferWolff::electrons, electrons, space["Count"]]; Return[$Failed]];
+   h = fockOperator[{sector, sector}, large];
+   If[! AllTrue[h["NonzeroPositions"], #[[1]] == #[[2]] &], Message[SchriefferWolff::diagonal, U]; Return[$Failed]];
+   h = Normal[Diagonal[h]]; low = Flatten[Position[h, Min[h]]]; high = Complement[Range[Length[h]], low];
+   (* a single symbol in front of all the hopping is taken out: the matrices are then of numbers *)
+   scale = commonFactor[small[[All, 1]]];
+   blocks = fockOperator[{sector, sector}, {#1/scale, #2} & @@@ small];
+   orders = blochOrders[Normal[blocks[[low, low]]], blocks[[high, high]], Normal[blocks[[high, low]]], Normal[blocks[[low, high]]], 1/(h[[high]] - Min[h]), n];
+   orders = MapIndexed[scale^First[#2]/U^(First[#2] - 1) #1 &, orders];
+   If[ListQ[order], orders = {Last[orders]}, orders[[1]] = orders[[1]] + U Min[h] IdentityMatrix[Length[low]]];
+   total = Total[orders];
+   Which[
+    TrueQ[OptionValue["Matrix"]], {Map[effectiveCoefficient, total, {2}], OccupationBasis[sector][[low]]},
+    ! AllTrue[OccupationBasis[sector][[low]], AllTrue[Total[Partition[#, 2], {2}], # == 1 &] &], Message[SchriefferWolff::spins, U]; $Failed,
+    spinRotations, spinInvariants[total, sector, low, space["Sites"], 1 + n (Max[Length[Union[Ceiling[Abs[#[[2]]]/2]]] & /@ small] - 1)],
+    True, spinStrings[total, space["Sites"]]]];
+
+(* the space of the sites on which H acts *)
+clusterOf[H_] := Module[{modes = Union[Flatten[FermiWick`Private`iTermList[ToLadderBasis[H]][[All, 2]]] /. cDag -> c]},
+   If[! MatchQ[modes, {c[_, Alternatives @@ $Spins] ..}], Message[SchriefferWolff::modes]; Throw[$Failed, fwFail]];
+   FockSpace[Union[modes[[All, 1]]]]];
+(* does the operator commute with S^+ (and S^z)? For a Hermitian one it is the symmetry under spin rotations *)
+spinRotationsQ[space_, electrons_, terms_] := terms === {} || AllTrue[terms, opDeltaSz[space, #[[2]]] == 0 &] &&
+   Module[{from = FockSector[space, "N" -> electrons, "Sz" -> Mod[electrons, 2]/2], to, raise},
+    If[! FockSectorQ[from] || from["Dimension"] == 0, Return[False, Module]];
+    to = shiftSector[from, 0, 1]; raise = fockOperator[{from, to}, Table[{1, {a, -(a + 1)}}, {a, 1, space["Count"], 2}]];
+    AllTrue[Flatten[Normal[fockOperator[{to, to}, terms] . raise - raise . fockOperator[{from, from}, terms]]], PossibleZeroQ]];
+commonFactor[coefficients_] := With[{f = DeleteDuplicates[Replace[coefficients, {_?NumericQ x_ :> x, _?NumericQ -> 1}, {1}]]}, If[Length[f] == 1, First[f], 1]];
+
+(* the orders 1 ... n of the effective Hamiltonian, from the blocks of V and the vector 1/(h - e0) of the states of Q *)
+blochOrders[vpp_, vqq_, vqp_, vpq_, inverse_, n_] := Module[{w, v, norm, root, inverseRoot, one = IdentityMatrix[Length[vpp]], none = 0 vpp},
+   v[1] = vpp; v[m_] := v[m] = Expand[vpq . w[m - 1]];
+   w[1] = -inverse vqp;
+   Do[w[k] = Expand[-inverse (vqq . w[k - 1] - Sum[w[j] . v[k - j], {j, k - 1}])], {k, 2, n - 1}];
+   norm[k_] := norm[k] = If[k < 2, none, Expand[Sum[Transpose[lehmannConj[w[j]]] . w[k - j], {j, k - 1}]]];
+   root[0] = inverseRoot[0] = one;                                                      (* M^(1/2) and M^(-1/2), order by order *)
+   Do[root[k] = Expand[(norm[k] - Sum[root[j] . root[k - j], {j, k - 1}])/2];
+    inverseRoot[k] = Expand[-Sum[root[j] . inverseRoot[k - j], {j, k}]], {k, n - 1}];
+   Table[Expand[Sum[root[i] . v[k - i - l] . inverseRoot[l], {i, 0, k - 1}, {l, 0, k - 1 - i}]], {k, n}]];
+
+(* A matrix on the spin states that commutes with the spin rotations is a combination of products of S_i.S_j on disjoint pairs, times S_i.(S_j x S_k) if it
+   is not real. No term has more than `most` spins. *)
+spinInvariants[matrix_, sector_, low_, sites_, most_] := Module[{pair, triple, products, operators, columns, rows, solution, size = Min[Length[sites], most]},
+   pair[a_, b_] := pair[a, b] = Normal[FockMatrix[SdotS[a, b], {sector, sector}][[low, low]]];
+   triple[a_, b_, d_] := triple[a, b, d] = Normal[FockMatrix[SdotScrossS[a, b, d], {sector, sector}][[low, low]]];
+   products = {#, matchings[#]} & /@ Subsets[sites, {2, size, 2}];
+   operators = Join[{{}}, Join @@ products[[All, 2]]];
+   If[! FreeQ[matrix, _Complex],
+    operators = Join[operators, Join @@ Table[Join @@ (Function[t, Prepend[#, t] & /@ matchings[Complement[s, t]]] /@ Subsets[s, {3}]), {s, Subsets[sites, {3, size, 2}]}]]];
+   columns = Table[Flatten[Fold[Dot, IdentityMatrix[Length[low]], If[Length[#] == 3, triple @@ #, pair @@ #] & /@ o]], {o, operators}];
+   (* among more than four spins with a triple product (and more than six without) the products are not independent: the first ones are kept *)
+   With[{independent = independentRows[columns]}, columns = columns[[independent]]; operators = operators[[independent]]];
+   rows = independentRows[Transpose[columns]];
+   solution = Inverse[Transpose[columns][[rows]]] . Flatten[matrix][[rows]];
+   If[! AllTrue[Flatten[matrix] - solution . columns, PossibleZeroQ[Expand[#]] &], Message[SchriefferWolff::form]; Return[$Failed]];
+   gathered[effectiveCoefficient /@ solution, Map[If[Length[#] == 3, SdotScrossS @@ #, SdotS @@ #] &, operators, {2}]]];
+matchings[{}] = {{}};
+matchings[{a_, rest__}] := Join @@ Table[Prepend[#, {a, b}] & /@ matchings[DeleteCases[{rest}, b]], {b, {rest}}];
+independentRows[m_] := With[{r = RowReduce[Transpose[m]]}, Flatten[FirstPosition[#, 1, Nothing] & /@ r]];
+
+(* Without that symmetry: every product of 1, S^z, S^+ and S^- on the sites. The states, one electron per site, are those of a tensor product, and the matrix
+   is a tensor with a row and a column index for each site; on a site, the coefficient of the operator o in m is Tr[o^+ m]/Tr[o^+ o]. *)
+spinStrings[matrix_, sites_] := Module[{l = Length[sites], tensor, onSite = {{1/2, 0, 0, 1/2}, {1, 0, 0, -1}, {0, 1, 0, 0}, {0, 0, 1, 0}}, strings},
+   tensor = ArrayReshape[Reverse[matrix, {1, 2}], ConstantArray[2, 2 l]];                           (* the up spin first: the basis has it last *)
+   tensor = ArrayReshape[Transpose[tensor, Join[2 Range[l] - 1, 2 Range[l]]], ConstantArray[4, l]];   (* the row and the column index of each site together *)
+   Do[tensor = Transpose[onSite . tensor, RotateRight[Range[l]]], {l}];                              (* the first site is transformed and goes last, l times *)
+   strings = Select[Flatten[MapIndexed[List, tensor, {l}], l - 1], ! PossibleZeroQ[Expand[First[#]]] &];
+   gathered[effectiveCoefficient /@ strings[[All, 1]],
+    MapThread[Replace[#1, {1 -> Nothing, 2 -> SzOp[#2], 3 -> SpOp[#2], 4 -> SmOp[#2]}] &, {#, sites}] & /@ strings[[All, 2]]]];
+
+(* the sum of the products of operators, those with the same coefficient written together: J (S_1.S_2 + S_2.S_3 + ...) *)
+gathered[coefficients_, products_] := With[{terms = Select[Transpose[{coefficients, productOf /@ products}], ! PossibleZeroQ[First[#]] &]},
+   Total[#[[1, 1]] Total[#[[All, 2]]] & /@ GatherBy[terms, First]]];
+productOf[{}] = 1; productOf[{x_}] := x; productOf[l_List] := NonCommutativeMultiply @@ l;
+effectiveCoefficient[x_] := If[FreeQ[x, Complex], Expand[x], Simplify[ExpToTrig[Expand[x]]]];
+SchriefferWolff::modes = "The effective Hamiltonian needs the ladder operators c[i, s] of sites with spin 1/2.";
+SchriefferWolff::number = "The Hamiltonian must conserve the number of electrons.";
+SchriefferWolff::exact = "The Hamiltonian has approximate numbers: write them as fractions, or as symbols to be given a value afterwards.";
+SchriefferWolff::large = "The Hamiltonian must be the sum of a part proportional to `1`, with numbers as its other coefficients, and of a part without it.";
+SchriefferWolff::electrons = "There are no states with `1` electrons in `2` modes.";
+SchriefferWolff::diagonal = "The terms proportional to `1` must be diagonal in the occupations of the modes.";
+SchriefferWolff::spins = "The lowest level of the terms proportional to `1` has empty or doubly occupied sites: the effective Hamiltonian is not one of spins. \"Matrix\" -> True gives its matrix.";
+SchriefferWolff::form = "The effective Hamiltonian could not be written with products of spin operators.";
+
 (* ================================================================= argument guards ======================================================== *)
 (* Every public function: a failure deep inside (e.g. a sector that cannot be built, a mode that is not in the space) returns
    $Failed from the outermost call, and a call that matches no definition gives a message and $Failed instead of staying
    unevaluated. *)
 General::args = "Invalid arguments in `1`.";
 FockSpace[args___] /; ! MatchQ[{args}, {_Association} | {_List, OptionsPattern[]}] := (Message[FockSpace::args, {args}]; $Failed);
-$fockPublic = {ModeIndex, OccupationBasis, BasisState, StateToKet, FockMatrix, FockExpectation, SpinSquared, ParticleHoleOperator, TimeReversal, SectorBlock, LowestStates, LehmannGreen, GreenMatrix, PartitionFunction, GrandPotential};
+$fockPublic = {ModeIndex, OccupationBasis, BasisState, StateToKet, FockMatrix, FockExpectation, SpinSquared, ParticleHoleOperator, TimeReversal, SectorBlock, LowestStates, LehmannGreen, GreenMatrix, PartitionFunction, GrandPotential, SchriefferWolff, SpectralFunction};
 Scan[Function[f,
    f[args___] := (Message[f::args, HoldForm[f[args]]]; $Failed);
    DownValues[f] = Prepend[DownValues[f], HoldPattern[f[args___]] :> Block[{$fwInside = True}, Catch[f[args], fwFail]] /; ! TrueQ[$fwInside]]],

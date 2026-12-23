@@ -196,6 +196,64 @@ VerificationTest[Module[{h = FockMatrix[hubbard[Range[7], ring[7], 1, 4], FockSe
    {Max[Abs[First[LowestStates[h, 4]] - ex[[;; 4]]]] < 10^-8, Max[Abs[First[LowestStates[h, 8]] - ex]] < 10^-8}],
   {True, True}, TestID -> "Arnoldi, four-fold degenerate levels"]
 
+(* ---------------------------------------------------------------- the Green's function on a sector, and modes that are linear combinations *)
+twisted[l_, u_, phase_] := N[-Sum[PlusHC[E^(I phase) cDag[i, s] ** c[Mod[i, l] + 1, s]], {i, l}, {s, $Spins}] + u/2 Sum[(nTotOp[i] - 1)^2, {i, l}]];
+points = {0.3 + 0.2 I, -1.7 + 0.4 I, 2.5 + 0.1 I};
+distance[g1_, g2_] := Max[Abs[(GreenMatrix[g1, #] - GreenMatrix[g2, #]) & /@ points]];
+VerificationTest[Module[{sp = FockSpace[Range[4]], modes = {c[1, up], c[2, up], c[3, dn], c[1, dn]}, whole, sector},
+   whole = LehmannGreen[twisted[4, 5, 0.3], sp, modes, "N" -> 4]; sector = LehmannGreen[twisted[4, 5, 0.3], FockSector[sp, "N" -> 4, "Sz" -> 0], modes];
+   {distance[whole, sector] < 10^-10, Abs[whole["GroundEnergy"] - sector["GroundEnergy"]] < 10^-10, Max[Abs[Total[sector["Residues"]] - IdentityMatrix[4]]] < 10^-9}],
+  {True, True, True}, TestID -> "LehmannGreen on a sector (Lanczos) = on the whole space, a matrix of modes with complex hopping"]
+VerificationTest[Module[{sp = FockSpace[Range[4]], k, modes, sites, U, a, b},
+   k[q_] := Sum[E^(-I q i) c[i, up], {i, 4}]/2; modes = {k[Pi/2], k[Pi]}; U = Table[E^(-I q i)/2, {q, {Pi/2, Pi}}, {i, 4}];
+   a = LehmannGreen[twisted[4, 5, 0], sp, modes, "N" -> 4]; b = LehmannGreen[twisted[4, 5, 0], FockSector[sp, "N" -> 4, "Sz" -> 0], modes];
+   sites = LehmannGreen[twisted[4, 5, 0], sp, Table[c[i, up], {i, 4}], "N" -> 4];
+   {distance[a, b] < 10^-10, Max[Abs[(GreenMatrix[a, #] - U . GreenMatrix[sites, #] . ConjugateTranspose[U]) & /@ points]] < 10^-12, Max[Abs[GreenMatrix[a, #][[1, 2]]] & /@ points] < 10^-12}],
+  {True, True, True}, TestID -> "LehmannGreen with modes of given momentum"]
+VerificationTest[Module[{h = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 2}], g},
+   g = LehmannGreen[h, FockSpace[{1, 2}], {(c[1, up] + c[2, up])/Sqrt[2]}, "Assumptions" -> t > 0 && U > 0];
+   Simplify[GreenMatrix[g, z][[1, 1]] - 1/(z + t - U^2/(4 (z - 3 t))), t > 0 && U > 0]],
+  0, TestID -> "the bonding orbital of the Hubbard dimer, in closed form"]
+VerificationTest[Module[{g = LehmannGreen[twisted[6, 0, 0], FockSector[FockSpace[Range[6]], "N" -> 6, "Sz" -> 0], {Sum[E^(-I Pi/3 i) c[i, up], {i, 6}]/Sqrt[6]}]},
+   {g["Poles"], Flatten[g["Residues"]]}], {{-1.}, {1.}}, SameTest -> (Max[Abs[Flatten[#1 - #2]]] < 10^-10 &), TestID -> "free electrons: one pole at -2 Cos[k]"]
+VerificationTest[Module[{sp = FockSpace[Range[3]], modes = {c[1, up], c[2, up]}, a, b},
+   a = LehmannGreen[twisted[3, 4, 0], FockSector[sp, "N" -> 3], modes, "ChemicalPotential" -> 0.4]; b = LehmannGreen[twisted[3, 4, 0], sp, modes, "N" -> 3, "ChemicalPotential" -> 0.4];
+   {a["Degeneracy"], distance[a, b] < 10^-10, Abs[a["GroundEnergy"] - b["GroundEnergy"]] < 10^-10}],
+  {4, True, True}, TestID -> "LehmannGreen on a sector: degenerate ground state, chemical potential"]
+VerificationTest[Module[{g = LehmannGreen[twisted[4, 5, 0], FockSpace[Range[4]], {c[1, up], c[2, up]}], w = {-1., 0.5, 3.}},
+   Max[Abs[Append[SpectralFunction[g, w, 0.1], SpectralFunction[g, 0.5, 0.1]] + Append[Im[Tr[GreenMatrix[g, # + 0.1 I]]]/Pi & /@ w, Im[Tr[GreenMatrix[g, 0.5 + 0.1 I]]]/Pi]]] < 10^-12],
+  True, TestID -> "SpectralFunction = -Im Tr G/Pi, for one frequency and for a list"]
+VerificationTest[With[{s = FockSector[FockSpace[Range[4]], "N" -> 4, "Sz" -> 0], h = twisted[4, 5, 0]},
+   Quiet[{LehmannGreen[h, s, {c[1, up] + c[1, dn]}], LehmannGreen[h, s, {nOp[1, up]}], LehmannGreen[h, s, {c[9, up]}], LehmannGreen[h, s, {c[1, up]}, "Temperature" -> 1]}]],
+  ConstantArray[$Failed, 4], TestID -> "LehmannGreen on a sector checks its modes"]
+
+(* ---------------------------------------------------------------- effective Hamiltonians *)
+hubbardU[bonds_, l_] := -t Sum[PlusHC[cDag[b[[1]], s] ** c[b[[2]], s]], {b, bonds}, {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, l}];
+fluxTriangle = -t Sum[PlusHC[E^(I \[CapitalPhi]/3) cDag[i, s] ** c[Mod[i, 3] + 1, s]], {i, 3}, {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 3}];
+VerificationTest[Expand[SchriefferWolff[hubbardU[{{1, 2}}, 2], U, 8] - (Normal[Series[(Sqrt[1 + 16 x^2] - 1)/2, {x, 0, 8}]] U /. x -> t/U) (SdotS[1, 2] - 1/4)],
+  0, TestID -> "SchriefferWolff: the Hubbard dimer to order 8, J = (Sqrt[U^2 + 16 t^2] - U)/2"]
+VerificationTest[Expand[SchriefferWolff[hubbardU[ring[4], 4], U, 4] - ((4 t^2/U - 20 t^4/U^3) (SdotS[1, 2] + SdotS[2, 3] + SdotS[3, 4] + SdotS[1, 4]) + 4 t^4/U^3 (SdotS[1, 3] + SdotS[2, 4]) +
+      80 t^4/U^3 (SdotS[1, 2] ** SdotS[3, 4] + SdotS[1, 4] ** SdotS[2, 3] - SdotS[1, 3] ** SdotS[2, 4]) - 4 t^2/U + 13 t^4/U^3)],
+  0, TestID -> "SchriefferWolff: four sites on a square to order 4, with the ring exchange 80 t^4/U^3"]
+VerificationTest[{Simplify[SchriefferWolff[fluxTriangle, U, {3}] - 24 t^3 Sin[\[CapitalPhi]]/U^2 SdotScrossS[1, 2, 3]], SchriefferWolff[hubbardU[ring[4], 4], U, {3}]},
+  {0, 0}, TestID -> "SchriefferWolff: the chirality of a triangle with a flux; odd orders vanish without it"]
+(* the exact canonical transformation, from the exact states at low energy: X the matrix of their components on the unperturbed ones,
+   H_eff = (X X^+)^(-1/2) X E X^+ (X X^+)^(-1/2) *)
+VerificationTest[Module[{values = {t -> 1/50, U -> 1, \[CapitalPhi] -> 1}, sector = FockSector[FockSpace[Range[3]], "N" -> 3, "Sz" -> 1/2], low, e, v, o, x, root, exact},
+   low = Flatten[Position[OccupationBasis[sector], n_List /; Total[Partition[n, 2], {2}] == {1, 1, 1}, {1}]];
+   {e, v} = Eigensystem[N[Normal[FockMatrix[fluxTriangle /. values, sector]], 40]]; o = Ordering[Re[e], 3]; x = Transpose[v[[o]][[All, low]]];
+   root = Inverse[MatrixPower[x . ConjugateTranspose[x], 1/2]]; exact = root . x . DiagonalMatrix[e[[o]]] . ConjugateTranspose[x] . root;
+   Table[Max[Abs[N[First[SchriefferWolff[fluxTriangle, U, n, "Matrix" -> True]] /. values, 40] - exact]] < 10 (4/50)^(n + 1), {n, {2, 3, 4, 5}}]],
+  {True, True, True, True}, TestID -> "SchriefferWolff converges to the exact canonical transformation, order by order"]
+VerificationTest[Module[{h = -Sum[PlusHC[If[s === up, tu, td] cDag[b[[1]], s] ** c[b[[2]], s]], {b, ring[3]}, {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 3}] - b Sum[SzOp[i] + SpinOperator[i, 1], {i, 3}],
+    sector = FockSector[FockSpace[Range[3]], "N" -> 3], low},
+   low = Flatten[Position[OccupationBasis[sector], n_List /; Total[Partition[n, 2], {2}] == {1, 1, 1}, {1}]];
+   Union[Flatten[Simplify[Normal[FockMatrix[SchriefferWolff[h, U, 3], {sector, sector}]][[low, low]] - First[SchriefferWolff[h, U, 3, "Matrix" -> True]]]]]],
+  {0}, TestID -> "SchriefferWolff without the symmetry under spin rotations: the operators give back the matrix"]
+VerificationTest[With[{h = hubbardU[{{1, 2}}, 2]}, Quiet[{SchriefferWolff[N[h], U, 2], SchriefferWolff[h, V, 2], SchriefferWolff[h, U, 2, "N" -> 1], SchriefferWolff[h, U, 2, "N" -> 9], SchriefferWolff[h + c[1, up], U, 2],
+     SchriefferWolff[h + U (cDag[1, up] ** c[2, up] + cDag[2, up] ** c[1, up]), U, 2], SchriefferWolff[c["a"] ** cDag["a"] U, U, 2]}]],
+  ConstantArray[$Failed, 7], TestID -> "SchriefferWolff checks the Hamiltonian"]
+
 (* ---------------------------------------------------------------- symmetries *)
 VerificationTest[Module[{sp = FockSpace[{1, 2}, "Orbitals" -> {"s", "p"}], ph},
    ph = ParticleHoleOperator[sp];

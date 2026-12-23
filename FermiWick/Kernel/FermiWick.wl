@@ -177,6 +177,10 @@ DeclareModeLabels[types : {__String}] := (
    ResetNormalOrder[]; types);
 $SpinSymbols = {};
 
+(*The labels of an operator, or of an amplitude, are names: N acts on the coefficients of an expression, never on them*)
+SetAttributes[{c, cDag, nOp, nTotOp, SzOp, SpOp, SmOp, DOp, Bdag, B, SpinOperator, SdotS, SdotScrossS, EmptyProjector, SingleOccupationProjector,
+   \[Chi], \[CapitalDelta]}, NHoldAll];
+
 (*Patterns of the operators, extended by DefineOperator*)
 $ladderPattern = _c | _cDag;
 $compositePattern = _nOp | _DOp | _Bdag | _B | _SpOp | _SmOp | _SzOp | _nTotOp;
@@ -979,6 +983,7 @@ iResetNonlocalCache[] := (
 
 Options[DefineOperator] = {"Recognize" -> Automatic, "Required" -> Automatic};
 DefineOperator[head : (_Symbol | AdjointOperator[_Symbol]), arity_Integer?Positive, definition_, display_, OptionsPattern[]] := (
+   If[Head[head] === Symbol, SetAttributes[head, NHoldAll]];
    If[! MemberQ[$compositePattern, Blank[head]],
     $compositePattern = Append[$compositePattern, Blank[head]];
     $opPattern = Append[$opPattern, Blank[head]]];
