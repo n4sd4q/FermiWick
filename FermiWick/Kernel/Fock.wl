@@ -752,15 +752,16 @@ SchriefferWolff[H_, U_ /; ! NumericQ[U] && ! ListQ[U], order : (_Integer?Positiv
 clusterOf[H_] := Module[{modes = Union[Flatten[FermiWick`Private`iTermList[ToLadderBasis[H]][[All, 2]]] /. cDag -> c]},
    If[! MatchQ[modes, {c[_, Alternatives @@ $Spins] ..}], Message[SchriefferWolff::modes]; Throw[$Failed, fwFail]];
    FockSpace[Union[modes[[All, 1]]]]];
-(* does the operator commute with S^+ (and S^z)? For a Hermitian one it is the symmetry under spin rotations *)
-spinRotationsQ[space_, electrons_, terms_] := terms === {} || AllTrue[terms, opDeltaSz[space, #[[2]]] == 0 &] &&
-   Module[{from = FockSector[space, "N" -> electrons, "Sz" -> Mod[electrons, 2]/2], to, raise},
-    If[! FockSectorQ[from] || from["Dimension"] == 0, Return[False, Module]];
-    to = shiftSector[from, 0, 1]; raise = fockOperator[{from, to}, Table[{1, {a, -(a + 1)}}, {a, 1, space["Count"], 2}]];
-    AllTrue[Flatten[Normal[fockOperator[{to, to}, terms] . raise - raise . fockOperator[{from, from}, terms]]], PossibleZeroQ]];
+(* does a Hermitian operator commute with the spin rotations? With S^z, and with S^+ from every S^z >= 0 (or -1/2) to the next one *)
+spinRotationsQ[space_, electrons_, terms_] := AllTrue[terms, opDeltaSz[space, #[[2]]] == 0 &] &&
+   AllTrue[Range[-Mod[electrons, 2]/2, Min[electrons, space["Count"] - electrons]/2 - 1], Function[sz,
+     Module[{from = FockSector[space, "N" -> electrons, "Sz" -> sz], to = FockSector[space, "N" -> electrons, "Sz" -> sz + 1], raise},
+      raise = fockOperator[{from, to}, Table[{1, {a, -(a + 1)}}, {a, 1, space["Count"], 2}]];
+      AllTrue[(fockOperator[{to, to}, terms] . raise - raise . fockOperator[{from, from}, terms])["NonzeroValues"], PossibleZeroQ[Expand[#]] &]]]];
 commonFactor[coefficients_] := With[{f = DeleteDuplicates[Replace[coefficients, {_?NumericQ x_ :> x, _?NumericQ -> 1}, {1}]]}, If[Length[f] == 1, First[f], 1]];
 
 (* the orders 1 ... n of the effective Hamiltonian, from the blocks of V and the vector 1/(h - e0) of the states of Q *)
+blochOrders[vpp_, _, _, _, {}, n_] := PadRight[{vpp}, n, {0 vpp}];                        (* no other states: nothing to eliminate *)
 blochOrders[vpp_, vqq_, vqp_, vpq_, inverse_, n_] := Module[{w, v, norm, root, inverseRoot, one = IdentityMatrix[Length[vpp]], none = 0 vpp},
    v[1] = vpp; v[m_] := v[m] = Expand[vpq . w[m - 1]];
    w[1] = -inverse vqp;

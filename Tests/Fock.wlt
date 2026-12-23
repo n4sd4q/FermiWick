@@ -250,6 +250,9 @@ VerificationTest[Module[{h = -Sum[PlusHC[If[s === up, tu, td] cDag[b[[1]], s] **
    low = Flatten[Position[OccupationBasis[sector], n_List /; Total[Partition[n, 2], {2}] == {1, 1, 1}, {1}]];
    Union[Flatten[Simplify[Normal[FockMatrix[SchriefferWolff[h, U, 3], {sector, sector}]][[low, low]] - First[SchriefferWolff[h, U, 3, "Matrix" -> True]]]]]],
   {0}, TestID -> "SchriefferWolff without the symmetry under spin rotations: the operators give back the matrix"]
+VerificationTest[{First[SchriefferWolff[hubbardU[{{1, 2}}, 2], U, 3, "N" -> 1, "Matrix" -> True]], Last[SchriefferWolff[hubbardU[{{1, 2}, {2, 3}}, 3], U, 2, "N" -> 2, "Matrix" -> True]]},
+  {{{U/2, -t}, {-t, U/2}}, {{0, 0, 0, 1, 1, 0}, {0, 0, 1, 0, 0, 1}, {0, 1, 0, 0, 1, 0}, {0, 1, 1, 0, 0, 0}, {1, 0, 0, 0, 0, 1}, {1, 0, 0, 1, 0, 0}}},
+  TestID -> "SchriefferWolff away from one electron per site: the matrix and its states"]
 VerificationTest[With[{h = hubbardU[{{1, 2}}, 2]}, Quiet[{SchriefferWolff[N[h], U, 2], SchriefferWolff[h, V, 2], SchriefferWolff[h, U, 2, "N" -> 1], SchriefferWolff[h, U, 2, "N" -> 9], SchriefferWolff[h + c[1, up], U, 2],
      SchriefferWolff[h + U (cDag[1, up] ** c[2, up] + cDag[2, up] ** c[1, up]), U, 2], SchriefferWolff[c["a"] ** cDag["a"] U, U, 2]}]],
   ConstantArray[$Failed, 7], TestID -> "SchriefferWolff checks the Hamiltonian"]

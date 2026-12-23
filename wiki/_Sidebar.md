@@ -11,6 +11,7 @@
 - [Declaring a state](Declaring-a-State)
 - [Mean field](Mean-Field)
 - [Exact diagonalisation](Exact-Diagonalisation)
+- [Effective Hamiltonians](Effective-Hamiltonians)
 - [Gutzwiller projectors](Gutzwiller-Projectors)
 - [LaTeX output](LaTeX-Output)
 - [Working in scripts](Working-in-Scripts)

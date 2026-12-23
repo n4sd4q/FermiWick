@@ -1,0 +1,124 @@
+With one electron per site and a strong repulsion the charges are frozen and only the spins are left. `SchriefferWolff[H, U, n]`
+gives the Hamiltonian of the spins from that of the electrons, to any order in the hopping: write $H$ as on paper, say which
+is the large parameter, choose the order. Every block on this page runs after
+
+```mathematica
+Needs["FermiWick`"]; Needs["FermiWick`Fock`"]
+```
+
+## From Hubbard to Heisenberg
+
+The Hubbard model on two sites, with the interaction in the form symmetric about half filling, to second order in $t$:
+
+```mathematica
+hopping[bonds_] := -t Sum[PlusHC[cDag[b[[1]], s] ** c[b[[2]], s]], {b, bonds}, {s, $Spins}];
+repulsion[L_] := U/2 Sum[(nTotOp[i] - 1)^2, {i, L}];
+SchriefferWolff[hopping[{{1, 2}}] + repulsion[2], U, 2]
+```
+
+$$\frac{4 t^2 \mathbf S_{1}\cdot\mathbf S_{2}}{U}-\frac{t^2}{U}$$
+
+This is the superexchange, $J=4t^2/U$. The higher orders correct it, and with `{n}` one gets the term of order $n$ alone:
+
+```mathematica
+Table[SchriefferWolff[hopping[{{1, 2}}] + repulsion[2], U, {n}], {n, {4, 6}}]
+```
+
+$$\left\\{\frac{4 t^4}{U^3}-\frac{16 t^4 \mathbf S_{1}\cdot\mathbf S_{2}}{U^3},\frac{128 t^6 \mathbf S_{1}\cdot\mathbf S_{2}}{U^5}-\frac{32 t^6}{U^5}\right\\}$$
+
+They are the terms of the series of $J=\frac12\left(\sqrt{U^2+16t^2}-U\right)$, the difference between the energies of the triplet and
+of the singlet.
+
+## The ring exchange on a square
+
+On four sites around a square the fourth order also couples the spins along the diagonals, and all the four spins together, by
+the electrons that go around the square:
+
+```mathematica
+square = hopping[{{1, 2}, {2, 3}, {3, 4}, {4, 1}}] + repulsion[4];
+SchriefferWolff[square, U, 4]
+```
+
+```math
+-\frac{80 t^4 (\mathbf S_{1}\cdot\mathbf S_{3})(\mathbf S_{2}\cdot\mathbf S_{4})}{U^3}+\frac{80 t^4 ((\mathbf S_{1}\cdot\mathbf S_{2})(\mathbf S_{3}\cdot\mathbf S_{4})+(\mathbf S_{1}\cdot\mathbf S_{4})(\mathbf S_{2}\cdot\mathbf S_{3}))}{U^3}+\frac{4 t^4 (\mathbf S_{1}\cdot\mathbf S_{3}+\mathbf S_{2}\cdot\mathbf S_{4})}{U^3}+(\mathbf S_{1}\cdot\mathbf S_{2}+\mathbf S_{1}\cdot\mathbf S_{4}+\mathbf S_{2}\cdot\mathbf S_{3}+\mathbf S_{3}\cdot\mathbf S_{4}) \left(\frac{4 t^2}{U}-\frac{20 t^4}{U^3}\right)+\frac{13 t^4}{U^3}-\frac{4 t^2}{U}
+```
+
+The function works on a finite cluster, but the couplings of a lattice can be read from it: at order $n$ the coupling between
+some spins comes from the clusters of at most $n$ bonds that join them. On the square lattice every bond belongs to two squares.
+In a ladder of six sites this is true of the rung in the middle, and its exchange is that of the lattice:
+
+```mathematica
+ladder = hopping[{{1, 2}, {2, 3}, {4, 5}, {5, 6}, {1, 4}, {2, 5}, {3, 6}}] + repulsion[6];
+Coefficient[Expand[SchriefferWolff[ladder, U, 4]], SdotS[2, 5]]
+```
+
+$$\frac{4 t^2}{U}-\frac{24 t^4}{U^3}$$
+
+## A magnetic flux
+
+A flux $\Phi$ through a triangle breaks time reversal, and at third order the scalar chirality of the three spins appears:
+
+```mathematica
+triangle = -t Sum[PlusHC[E^(I Φ/3) cDag[i, s] ** c[Mod[i, 3] + 1, s]], {i, 3}, {s, $Spins}] + repulsion[3];
+SchriefferWolff[triangle, U, {3}]
+```
+
+$$\frac{24 t^3 \mathbf S_{1}\cdot(\mathbf S_{2}\times\mathbf S_{3}) \sin (\Phi )}{U^2}$$
+
+## Without the symmetry under spin rotations
+
+When the hopping depends on the spin, or there is a field, the result is written with the components of the spins. Two different
+hopping amplitudes give an anisotropic exchange:
+
+```mathematica
+SchriefferWolff[-Sum[PlusHC[If[s === SpinUp, t1, t2] cDag[1, s] ** c[2, s]], {s, $Spins}] + repulsion[2], U, 2]
+```
+
+$$\frac{2 \text{t1} \text{t2} (S^-_{1}S^+_{2}+S^+_{1}S^-_{2})}{U}+S^z_{1}S^z_{2} \left(\frac{2 \text{t1}^2}{U}+\frac{2 \text{t2}^2}{U}\right)-\frac{\text{t1}^2}{2 U}-\frac{\text{t2}^2}{2 U}$$
+
+## Other fillings, and the matrix
+
+By default there is one electron per site. With `"N" -> n` the number of electrons is another, and the states at low energy are
+not of spins alone: `"Matrix" -> True` gives the matrix between them, with their occupations. Two electrons on three sites in a
+row, in the order of the occupations $(n_{1\uparrow},n_{1\downarrow},n_{2\uparrow},\dots)$: besides the hopping of the hole, $-t$, there is that over two sites, of
+order $t^2/U$, the three-site term of the $t$–$J$ model:
+
+```mathematica
+{matrix, states} = SchriefferWolff[hopping[{{1, 2}, {2, 3}}] + repulsion[3], U, 2, "N" -> 2, "Matrix" -> True];
+MatrixForm[matrix - U/2 IdentityMatrix[6]]
+```
+
+```math
+\left(
+\begin{array}{cccccc}
+ -\frac{2 t^2}{U} & \frac{2 t^2}{U} & -t & -\frac{t^2}{U} & 0 & \frac{t^2}{U} \\
+ \frac{2 t^2}{U} & -\frac{2 t^2}{U} & 0 & \frac{t^2}{U} & -t & -\frac{t^2}{U} \\
+ -t & 0 & 0 & -t & 0 & 0 \\
+ -\frac{t^2}{U} & \frac{t^2}{U} & -t & -\frac{2 t^2}{U} & 0 & \frac{2 t^2}{U} \\
+ 0 & -t & 0 & 0 & 0 & -t \\
+ \frac{t^2}{U} & -\frac{t^2}{U} & 0 & \frac{2 t^2}{U} & -t & -\frac{2 t^2}{U} \\
+\end{array}
+\right)
+```
+
+## What is computed
+
+$H=U h+V$, where $h$ is diagonal in the occupations. $P$ projects on the states of the lowest level of $h$ with the given number of
+electrons. The canonical transformation $e^{S}$, with $S$ anti-Hermitian and without elements inside $P$ or inside its complement,
+decouples the two spaces, and
+
+```math
+H_{\rm eff}=P\,e^{S}\,H\,e^{-S}\,P .
+```
+
+The package does not build $S$. It solves the equation of Bloch for the wave operator order by order in $V$, in exact arithmetic,
+and takes the Hermitian form of the result, which is the same operator (S. Bravyi, D. P. DiVincenzo and D. Loss,
+[Ann. Phys. 326, 2793 (2011)](https://arxiv.org/abs/1105.0675)). The matrix that comes out is then written with products of
+$\mathbf S_i\cdot\mathbf S_j$. In the tests it is compared with the transformation computed from the exact eigenstates: the difference is of
+the order that follows the last one kept. The expansion in $t/U$ of the Hubbard model is that of A. H. MacDonald, S. M. Girvin and
+D. Yoshioka, Phys. Rev. B 37, 9753 (1988).
+
+- $H$ must be of first degree in $U$, with exact coefficients: numbers or real symbols. Give their values to the symbols afterwards.
+- The terms proportional to $U$ must be diagonal in the occupations: the repulsion on a site, or between sites. An exchange
+  between orbitals (Hund's coupling) is not.
+- The cost grows with the number of states of the cluster. Six sites are immediate; eight at fourth order take some seconds.

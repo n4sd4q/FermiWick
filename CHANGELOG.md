@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- New: `SchriefferWolff[H, U, n]`, the effective Hamiltonian at large $U$ with one electron per site, to any order $n$ in the
+  other terms of $H$, in exact arithmetic: the exchange, the ring exchange and the further couplings of the Hubbard model,
+  written with `SdotS` (and `SdotScrossS`, when a flux breaks time reversal; with `SzOp`, `SpOp`, `SmOp` without the symmetry
+  under spin rotations). `{n}` gives the term of order $n$ alone, `"N"` and `"Matrix"` the matrix at another filling.
+- `LehmannGreen[H, sector, modes]`: the Green's function in the ground state of a sector by the Lanczos recursion, on much
+  larger clusters than those whose Fock space can be diagonalised; `"Steps"` is the number of steps.
+- In `LehmannGreen` a mode may be a linear combination of the operators `c`: an orbital, a mode with given momentum.
+- New: `SpectralFunction[g, ω, η]`, $-\mathrm{Im}\,\mathrm{Tr}\,G(\omega+i\eta)/\pi$, for one frequency or for a list.
+- `N` acts on the coefficients of an expression and leaves the labels of its operators as they are: before, `N[c[1, s]]` was
+  `c[1., s]`, which is not a mode of any space.
+- A new guide in the wiki, *Effective Hamiltonians*, and in *Exact diagonalisation* the spectral function of larger clusters,
+  twisted boundary conditions and the clusters of the square lattice.
 - `LowestStates[H, 1]` finds the ground state of large sectors by the Lanczos recursion, much faster than the Arnoldi method of
   `Eigensystem`; more than one state, by Arnoldi as before.
 - `FockMatrix` sums the matrix elements in batches: the matrix of the Hubbard model on twelve sites at half filling (853 776

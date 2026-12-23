@@ -183,6 +183,70 @@ Table[FockExpectation[SdotS[1, 1 + d], First[states], ringSector], {d, 5}]
 A ring of twelve sites has 853 776 states. Above `$FockDenseLimit` the ground state is found by the Lanczos recursion, and
 several states by Arnoldi, with degenerate multiplets complete.
 
+## The spectral function of a larger cluster
+
+With a sector in place of the space, `LehmannGreen[H, sector, modes]` is the Green's function in the ground state of that sector.
+It is found by the Lanczos recursion, from matrices on the sector and on its neighbours only, so that it reaches the clusters
+where a ground state can be found. A mode may be a linear combination of the operators `c`: here the one with momentum $k$ on
+a ring of eight sites, whose half-filled sector has 4900 states. `SpectralFunction[g, ω, η]` is $-\mathrm{Im}\thinspace\mathrm{Tr}\thinspace G(\omega+i\eta)/\pi$:
+
+```mathematica
+eight = FockSector[FockSpace[Range[8]], "N" -> 8, "Sz" -> 0];
+mode[k_] := Sum[E^(-I k j) c[j, SpinUp], {j, 8}]/Sqrt[8];
+bands = Table[LehmannGreen[N[ring[8] - 2 Sum[nTotOp[i], {i, 8}]], eight, {mode[k]}], {k, {0, Pi/2, Pi}}];
+SpectralFunction[#, {-3., 0., 3.}, 0.2] & /@ bands
+```
+
+```text
+{{0.171824, 0.0100051, 0.0071566}, {0.0213441, 0.0511804, 0.0213441}, {0.0071566, 0.0100051, 0.171824}}
+```
+
+At $k=0$ the weight is below the gap, at $k=\pi$ above it, at $k=\pi/2$ half and half. The number of steps of the recursion is
+`"Steps"` (200): more of them for a smaller broadening.
+
+### Momenta between those of the cluster
+
+A ring of $L$ sites has only $L$ momenta. Any other is reached by twisted boundary conditions
+([D. Poilblanc, Phys. Rev. B 44, 9562 (1991)](https://doi.org/10.1103/PhysRevB.44.9562)): with the phase $e^{ik}$ on every bond the mode with
+zero momentum on the cluster has momentum $k$. The pole nearest to $\omega=0$ on each side, at $k=\pi/3$:
+
+```mathematica
+twisted[k_] := -Sum[PlusHC[E^(I k) cDag[i, s] ** c[Mod[i, 8] + 1, s]], {i, 8}, {s, $Spins}] + 2 Sum[(nTotOp[i] - 1)^2, {i, 8}];
+g = LehmannGreen[N[twisted[Pi/3]], eight, {mode[0]}];
+{Max[Select[g["Poles"], # < 0 &]], Min[Select[g["Poles"], # > 0 &]]}
+```
+
+```text
+{-1.27879, 2.24635}
+```
+
+### In two dimensions: which clusters?
+
+A periodic cluster of the square lattice is a square whose sides are two vectors of the lattice, $(a,b)$ and $(-b,a)$: it has $a^2+b^2$
+sites and may be tilted with respect to the bonds. Not all are good at half filling:
+
+| Sites | Sides | |
+|---|---|---|
+| 4 | (2, 0) | every bond is counted twice: the neighbours on the two sides are the same site |
+| 8 | (2, 2) | |
+| 9 | (3, 0) | an odd number of electrons, and a period of three sites: no antiferromagnetic order |
+| 10 | (3, 1) | |
+| 16 | (4, 0) | 1.7×10⁸ states: it needs the symmetries of the lattice, which are not used here |
+
+So the clusters to use are those of eight and of ten sites. Ten is the easier one to write: numbering the sites along a row, the
+neighbours of the site $i$ are $i\pm1$ on its row and $i\pm3$ on its column, all modulo 10:
+
+```mathematica
+ten[{kx_, ky_}] := -Sum[PlusHC[E^(I kx) cDag[i, s] ** c[Mod[i + 1, 10], s] + E^(I ky) cDag[i, s] ** c[Mod[i + 3, 10], s]],
+     {i, 0, 9}, {s, $Spins}] + 4 Sum[(nTotOp[i] - 1)^2, {i, 0, 9}];
+half = FockSector[FockSpace[Range[0, 9]], "N" -> 10, "Sz" -> 0];
+{half["Dimension"], First[First[LowestStates[FockMatrix[N[ten[{0, 0}]], half], 1]]]}
+```
+
+```text
+{63504, -5.10409}
+```
+
 ## A spin model, in its own space
 
 With one fermion on every site (`"Counts"`), the sector is the space of the spins, and `SdotS` is the Heisenberg

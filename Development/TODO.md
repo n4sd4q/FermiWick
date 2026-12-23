@@ -4,10 +4,8 @@ A working list, roughly by value; strike or remove an item when it is done (the 
 
 ## Showcase and documents
 
-- **The examples of the README in the showcase**: the superexchange J = 4t²/U and the chirality that a flux through a
-  triangle gives, both from the projectors on singly occupied sites, and the spectral function of a six-site ring as U grows.
-  Then the three-site terms of the t–J model away from half filling, and the ring exchange at fourth order as a stretch goal.
-  Possibly a function of its own (see below).
+- **The examples of the README in the showcase**: the spectral function of a six-site ring as U grows, and that of the square
+  lattice from ten sites (the opening of the website).
 - **Pictures.** The showcase has formulas only. Candidates, besides the spectral function: the entropy and the specific heat
   of the dimer against T (from `PartitionFunction`), mean field against exact for the energy of a ring.
 - **Mean field against exact**, one page: the Hartree–Fock and the BCS mean field of a small cluster, solved
@@ -25,16 +23,14 @@ A working list, roughly by value; strike or remove an item when it is done (the 
 - **Two-particle correlation functions** in the Lehmann representation, `LehmannCorrelation[H, space, A, B]`: the spin
   and charge susceptibilities, the dynamical structure factor, at zero and finite temperature, with the same options as
   `LehmannGreen`.
-- **Modes as linear combinations** in `LehmannGreen` (and `FockMatrix`): `(c[1, ↑] + c[2, ↑])/Sqrt[2]` as a mode, so that
-  the Green's function of a bonding orbital, or of a momentum, needs no change of basis by hand.
-- **Spectral functions**: `SpectralFunction[g, ω, η]` (−Im G/π with a broadening) and the Matsubara Green's function on a
-  list of frequencies, ready to plot.
+- The Matsubara Green's function on a list of frequencies, ready to plot (as `SpectralFunction` on the real axis).
 - **From a quadratic Hamiltonian to a Gaussian state**: diagonalise the output of `MeanField` (Bogoliubov–de Gennes
   matrix, quasiparticle energies) and return the `GaussianState` of its ground or Gibbs state, with numbers. This closes
   the loop MeanField → state → MeanField and makes a built-in self-consistent solver possible
   (`SelfConsistentMeanField`), which the wiki now writes by hand.
-- **Effective Hamiltonians**: `EffectiveHamiltonian[H0, V, P, order]` by Schrieffer–Wolff (or degenerate perturbation
-  theory) for a projector P, recognized in the spin–charge basis (the t–J model above as its example).
+- **`SchriefferWolff` beyond spins**: away from half filling the matrix written with projected operators (the t–J model with its
+  three-site terms); a large part with several symbols (the Kondo coupling from the Anderson model) or not diagonal in the
+  occupations (Hund's coupling, for spin–orbital models).
 - **Lattices**: a small builder for chains, ladders and square or triangular clusters with periodic boundaries and
   fluxes (the hopping lists that the documents write by hand), and Fourier modes c_k for rings.
 - More symmetries of `GaussianState`: translation (amplitudes that depend on the distance only) and inversion.

@@ -41,9 +41,10 @@ ring of six sites from free electrons to the Mott insulator"></a>
   rotations, charge, time reversal) or by rules, with normal and anomalous contractions.
 - Mean field: the Hartree–Fock–Bogoliubov Hamiltonian of an operator of four, six or more fermions, with its constant;
   Gutzwiller projectors, and projected expectation values in the Gutzwiller approximation.
+- Strong coupling: the spin Hamiltonian of a Hubbard model at any order in $t/U$, by the Schrieffer–Wolff transformation:
+  exchange, ring exchange, the chirality in a flux.
 - Exact diagonalisation: the same expressions as sparse matrices on a Fock space or a symmetry sector: spectra, ground
-  states, correlations, Green's functions. A Hubbard ring of twelve sites at half filling, 853 776 states, is written as a
-  matrix in about four seconds.
+  states, correlations, Green's functions and spectral functions, on clusters of up to about a million states.
 - LaTeX: any result, and Wick's theorem written out with its contractions drawn.
 
 Sites and spins are symbols, so a result holds on any lattice; with numbers for the sites, the same expression is a
@@ -80,14 +81,17 @@ matrix, and every symbolic result can be checked exactly.
 
 **Matrices** (``FermiWick`Fock` ``)
 - `FockSpace`, `FockSector`, `ModeIndex`, `FockMatrix`, `FockExpectation`, `OccupationBasis`, `BasisState`, `StateToKet`
-- `LowestStates`, `LehmannGreen`, `GreenMatrix` (zero or finite temperature, numbers or symbols), `PartitionFunction`,
-  `GrandPotential`, `SpinSquared`, `ParticleHoleOperator`, `TimeReversal`, `SectorBlock`
+- `LowestStates`, `LehmannGreen`, `GreenMatrix`, `SpectralFunction` (zero or finite temperature, numbers or symbols),
+  `PartitionFunction`, `GrandPotential`, `SpinSquared`, `ParticleHoleOperator`, `TimeReversal`, `SectorBlock`
+- `SchriefferWolff`
 - `ClearFockCache`, `$FockFullLimit`, `$FockDenseLimit`
 
 </details>
 
 FermiWick treats spin-½ fermions, and modes with any labels: exact symbolic expressions, and matrices on clusters of up to
-about a million states. Bosons and lattice symmetries (momentum, point group) are outside its scope.
+about a million states. Bosons and lattice symmetries (momentum, point group) are outside its scope: for larger clusters or
+time evolution there are [QuSpin](https://quspin.github.io/QuSpin/) (Python) and
+[XDiag](https://awietek.github.io/xdiag/) (C++ and Julia).
 
 ## A first example
 
@@ -115,25 +119,24 @@ ToSpinChargeBasis[1/2 Sum[cDag[i, s] ** c[i, r] ** cDag[j, r] ** c[j, s], {s, $S
 
 $$\mathbf S_{i}\cdot\mathbf S_{j}+\frac{1}{4} n_{i}n_{j}$$
 
-An exchange between spins also comes from hopping, at second order in $t/U$: two hops between singly occupied sites, through a state
-with a doubly occupied one. With one electron per site this is the superexchange, $J=4t^2/U$:
+At strong coupling, with one electron per site, only the spins are left. `SchriefferWolff` gives their Hamiltonian from that of
+the electrons, to any order in the hopping: here at second order, for four sites on a square, the superexchange $J=4t^2/U$ (at
+fourth order the exchange along the diagonals and the ring exchange follow):
 
 ```mathematica
-hop = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}];
-P = SingleOccupationProjector[1] ** SingleOccupationProjector[2];
-exchange = ToSpinChargeBasis[-P ** hop ** hop ** P/U];
-ToSpinChargeBasis[exchange /. {nTotOp[_] -> 1, DOp[_] -> 0}]
+square = -t Sum[PlusHC[cDag[i, s] ** c[Mod[i, 4] + 1, s]], {i, 4}, {s, $Spins}] +
+    U/2 Sum[(nTotOp[i] - 1)^2, {i, 4}];
+SchriefferWolff[square, U, 2]
 ```
 
-$$\frac{4 t^2 \mathbf S_{1}\cdot\mathbf S_{2}}{U}-\frac{t^2}{U}$$
+$$\frac{4 t^2 (\mathbf S_{1}\cdot\mathbf S_{2}+\mathbf S_{1}\cdot\mathbf S_{4}+\mathbf S_{2}\cdot\mathbf S_{3}+\mathbf S_{3}\cdot\mathbf S_{4})}{U}-\frac{4 t^2}{U}$$
 
-Three hops around a triangle threaded by a flux $\Phi$ give, at third order, a term that breaks time reversal, the scalar
-chirality:
+A flux $\Phi$ through a triangle breaks time reversal; the term of third order is the scalar chirality:
 
 ```mathematica
-hop = -t Sum[PlusHC[E^(I Φ/3) cDag[i, s] ** c[Mod[i, 3] + 1, s]], {i, 3}, {s, $Spins}];
-P = SingleOccupationProjector[1] ** SingleOccupationProjector[2] ** SingleOccupationProjector[3];
-Simplify[ExpToTrig[ToSpinChargeBasis[P ** hop ** hop ** hop ** P/U^2]]]
+triangle = -t Sum[PlusHC[E^(I Φ/3) cDag[i, s] ** c[Mod[i, 3] + 1, s]], {i, 3}, {s, $Spins}] +
+    U/2 Sum[(nTotOp[i] - 1)^2, {i, 3}];
+SchriefferWolff[triangle, U, {3}]
 ```
 
 $$\frac{24 t^3 \mathbf S_{1}\cdot(\mathbf S_{2}\times\mathbf S_{3}) \sin (\Phi )}{U^2}$$
@@ -183,9 +186,9 @@ Fock space of 4096 states, from the free electrons to the Mott insulator:
 ```mathematica
 ring[U_] := -Sum[PlusHC[cDag[i, s] ** c[Mod[i, 6] + 1, s]], {i, 6}, {s, $Spins}] +
     U/2 Sum[(nTotOp[i] - 1)^2, {i, 6}];
-spectrum[U_] := With[{G = LehmannGreen[ring[U], FockSpace[Range[6]], {c[1, SpinUp]}]},
-    Table[{ω, -Im[GreenMatrix[G, ω + 0.1 I][[1, 1]]]/Pi}, {ω, -8, 8, 0.02}]];
-ListLinePlot[Table[# + {0, U/4} & /@ spectrum[U], {U, {9., 6., 3., 0.}}], Axes -> False,
+spectrum[U_] := SpectralFunction[
+    LehmannGreen[ring[U], FockSpace[Range[6]], {c[1, SpinUp]}], Range[-8, 8, 0.02], 0.1];
+ListLinePlot[Table[spectrum[U] + U/4, {U, {9., 6., 3., 0.}}], DataRange -> {-8, 8}, Axes -> False,
   PlotLabels -> {"U = 9t", "U = 6t", "U = 3t", "U = 0"}, Frame -> {True, False, False, False},
   FrameLabel -> {"ω/t", None}]
 ```
@@ -197,7 +200,7 @@ curve above the other: the four peaks of the free electrons move apart into two 
 
 The [guided tour](Examples.wl) builds all this up step by step; the
 [wiki](https://github.com/n4sd4q/FermiWick/wiki) has the recipes (writing operators, declaring a state, mean field,
-exact diagonalisation, LaTeX); the [showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) goes
+exact diagonalisation, effective Hamiltonians, LaTeX); the [showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) goes
 through the physics, and the [manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) describes
 every function. ``?FermiWick`*`` lists the functions and `?Name` explains each one.
 
@@ -234,7 +237,7 @@ turns this off ([`SECURITY.md`](SECURITY.md) says more). Other ways to install, 
 |---|---|
 | [Website](https://n4sd4q.github.io/FermiWick/) | the package at a glance: what it does, the first example, installation, the documents |
 | [Guided tour](Examples.wl) | a notebook to run cell by cell, from the ladder operators to a solved model (`FermiWick/Examples.nb` in the paclet) |
-| [Wiki](https://github.com/n4sd4q/FermiWick/wiki) | practical guides: writing operators, declaring a state, mean field, exact diagonalisation, LaTeX; a FAQ |
+| [Wiki](https://github.com/n4sd4q/FermiWick/wiki) | practical guides: writing operators, declaring a state, mean field, exact diagonalisation, effective Hamiltonians, LaTeX; a FAQ |
 | [Showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) (PDF) | the package step by step, from the anticommutation relations to the parton mean field of a chiral spin model, the Brinkman–Rice transition and Hubbard clusters solved exactly |
 | [Manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) (PDF) | every function, option and convention, with examples |
 | [Functions](https://n4sd4q.github.io/FermiWick/functions.html) | what each function does, in groups, with a field to find one |
@@ -259,7 +262,7 @@ Every output printed in the documents is computed by the code shown before it.
 
 ## Checks
 
-The tests (`math -script Tests/RunTests.wls`, 102 tests) check the algebra and the states, and the symbolic engine
+The tests (`math -script Tests/RunTests.wls`, 119 tests) check the algebra and the states, and the symbolic engine
 against the matrices: `WickVEV` and `MeanField` give the exact values in random Gibbs states of quadratic Hamiltonians
 with pairing, and the matrices agree with the Jordan–Wigner construction and with exact solutions of Hubbard clusters.
 `sh Development/check_docs.sh` runs the code of the showcase, the manual, the guided tour, the README and the wiki again,

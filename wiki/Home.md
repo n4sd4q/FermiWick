@@ -18,7 +18,8 @@ assume, gives their mean field, and solves small clusters exactly. The
   - [Declaring a state](Declaring-a-State): Gaussian states by their symmetries or by rules, and what they contract
   - [Mean field](Mean-Field): the Hartree–Fock–Bogoliubov Hamiltonian of an operator, its fields, a self-consistent loop
   - [Exact diagonalisation](Exact-Diagonalisation): matrices on Fock spaces and sectors, spectra, correlations, Green's
-    functions, spin models
+    functions, spectral functions in one and two dimensions, spin models
+  - [Effective Hamiltonians](Effective-Hamiltonians): from Hubbard to Heisenberg at any order in the hopping, ring exchange, fluxes
   - [Gutzwiller projectors](Gutzwiller-Projectors): projected operators and the Gutzwiller approximation
   - [LaTeX output](LaTeX-Output): formulas for a paper, and Wick's theorem written out
   - [Working in scripts](Working-in-Scripts): running the package without a notebook

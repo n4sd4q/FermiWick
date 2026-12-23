@@ -13,6 +13,8 @@ Needs["FermiWick`"]
 | take an expectation value in a Gaussian state | `WickVEV` |
 | decouple an interaction | `MeanField`, then `OperatorCoefficients` for the fields |
 | solve a cluster exactly | `FockMatrix`, `LowestStates`, `FockExpectation` (``FermiWick`Fock` ``) |
+| find a Green's function or a spectral function | `LehmannGreen`, `GreenMatrix`, `SpectralFunction` (``FermiWick`Fock` ``) |
+| get the spin Hamiltonian at strong coupling | `SchriefferWolff` (``FermiWick`Fock` ``) |
 | write LaTeX | `ToTeX`, `WickTeX` |
 
 ## Why does `c[i, s] ** cDag[j, s]` give no delta?
@@ -63,9 +65,16 @@ $$0$$
 ## How large a cluster can I diagonalise?
 
 Sectors of up to about a million states. For the Hubbard model at half filling these are clusters of up to twelve sites, in one
-dimension or in two: 4900 states for eight sites, 63 504 for ten, 853 776 for twelve, whose matrix and ground state fit in a
-few GB of memory. Sixteen sites (4×4) would have 1.7×10⁸ states: lattice symmetries (momentum, point group), which would be
-needed there, are not used.
+dimension or in two: 4900 states for eight sites, 63 504 for ten, 853 776 for twelve. The ground state of twelve sites fits in
+about one GB of memory; its Green's function needs the matrices with one electron more and one less too, so that ten sites are more
+comfortable. Sixteen sites (4×4) would have 1.7×10⁸ states: lattice symmetries (momentum, point group), which would be needed
+there, are not used.
+
+## Why eight and ten sites on a square lattice, and not nine?
+
+A periodic cluster need not have its sides along the bonds: squares with sides $(2,2)$ and $(3,1)$ have eight and ten sites and cover
+the plane as well. Nine sites have an odd number of electrons at half filling, and a period of three that frustrates the
+antiferromagnetic order ([Exact diagonalisation](Exact-Diagonalisation#in-two-dimensions-which-clusters)).
 
 ## How do I cite FermiWick?
 
