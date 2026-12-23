@@ -59,8 +59,8 @@ fermions, with f[v] = U.Conjugate[v].";
 (* ----------------------------- spectra, thermodynamics and Green's functions *)
 SectorBlock::usage = "SectorBlock[H, sector] extracts from a full-space matrix H the block of the sector.";
 LowestStates::usage = "LowestStates[H, k] gives {energies, vectors} of the k lowest eigenstates of the Hermitian matrix H (dense below \
-$FockDenseLimit, Arnoldi above; for k > 1 Arnoldi is run from several starting vectors and H is diagonalised in their span, \
-so that degenerate multiplets are complete).";
+$FockDenseLimit; above, the ground state alone, k = 1, by the Lanczos recursion, and more states by Arnoldi, run from several \
+starting vectors, with H diagonalised in their span, so that degenerate multiplets are complete).";
 LehmannGreen::usage = "LehmannGreen[H, space, modes] computes the single-particle Green's function of the number-conserving Hamiltonian H on the whole \
 Fock space, in the Lehmann representation: G_ab(z) = Sum_{n, m} (w_n + w_m) <n|c_a|m> <m|c_b^dagger|n> / (z - (E_m - E_n)), for the modes a, b in modes \
 (ladder operators c[...] or mode indices). H is an expression of FermiWick, a matrix on the whole space or a function sector -> matrix, with numbers or \
@@ -283,10 +283,29 @@ fockOperator[t : (_FockSpace | _FockSector), terms_List] := Module[{s, targets, 
     If[Length[dn] > 1 || (s["Constraints"]["Sz"] =!= All && Length[dsz] > 1), Message[FockMatrix::mixed]; Return[$Failed]];
     targets = {shiftSector[s, First[dn], First[dsz]]}];
    sumOfStrings[s, First[targets], terms]];
-sumOfStrings[s_FockSector, to_FockSector, terms_] := Module[{parts},
-   parts = Select[Table[With[{r = ladderRules[{s, to}, tm[[2]]]}, {r[[1]], tm[[1]] r[[2]]}], {tm, terms}], #[[1]] =!= {} &];
-   If[parts === {}, SparseArray[{}, {to["Dimension"], s["Dimension"]}],
-    summedSparse[Join @@ parts[[All, 1]], Join @@ parts[[All, 2]], {to["Dimension"], s["Dimension"]}]]];
+(* The matrix elements are summed in batches of about $batchEntries: the memory is that of the result and of one batch, not that of
+   all the matrix elements of all the strings together. The strings that map each state on itself (densities, interactions) are
+   summed in one vector, the diagonal. *)
+$batchEntries = 4 10^6;
+sumOfStrings[s_FockSector, to_FockSector, terms_] :=
+  Module[{d = s["Dimension"], dims = {to["Dimension"], s["Dimension"]}, total, diagonal = 0, positions, values, count = 0, size = 0, addBatch, r, v},
+   total = SparseArray[{}, dims];
+   addBatch[] := If[count > 0,
+     total = total + summedSparse[Join @@ Array[positions, count], Join @@ Array[values, count], dims];
+     Clear[positions, values]; count = size = 0];
+   Do[
+    If[s === to && d > 0 && diagonalStringQ[tm[[2]]],
+     r = applyString[s["Space"]["Count"], tm[[2]], s["Indices"], Range[d]];                 (* {states kept, their images, signs} *)
+     v = ConstantArray[0, d]; v[[r[[1]]]] = r[[3]]; diagonal = diagonal + tm[[1]] v,
+     r = ladderRules[{s, to}, tm[[2]]];
+     If[r[[1]] =!= {},
+      count++; positions[count] = r[[1]]; values[count] = tm[[1]] r[[2]]; size += Length[r[[2]]];
+      If[size > $batchEntries, addBatch[]]]],
+    {tm, terms}];
+   addBatch[];
+   If[diagonal === 0, total, total + diagonalSparse[diagonal]]];
+diagonalSparse[v_] := With[{p = Flatten[SparseArray[v]["NonzeroPositions"]]},       (* numbers or symbols *)
+   If[p === {}, SparseArray[{}, {Length[v], Length[v]}], SparseArray[Transpose[{p, p}] -> v[[p]], {Length[v], Length[v]}]]];
 FockMatrix::mixed = "All the terms must change N (and Sz, on a sector with fixed Sz) by the same amount: give the target {fromSector, toSector}.";
 
 diag[s_FockSector, v_] := With[{d = s["Dimension"], nz = Unitize[v]},       (* Band[] with a long list of values is slow *)
@@ -355,7 +374,29 @@ LowestStates[H_, k_Integer] := Module[{n = Length[H], vals, vecs, ord},
    If[n <= $FockDenseLimit || k >= n - 1,
     {vals, vecs} = Eigensystem[N@Normal[(H + ConjugateTranspose[H])/2]]; ord = Ordering[Re@vals, Min[k, n]];
     {Re@vals[[ord]], vecs[[ord]]},
-    If[k == 1, arnoldi[H, 1, Automatic], lowestComplete[H, k]]]];
+    If[k == 1, lanczosGround[N[H]], lowestComplete[H, k]]]];
+(* The ground state by the Lanczos recursion. The first pass builds the tridiagonal matrix {a, b} until its lowest eigenvector has converged:
+   the residual |H v - E v| is the last off-diagonal element times the last component of that eigenvector. The second pass repeats the
+   recursion from the same vector and sums the state, so that only a few vectors are kept in memory. Without convergence, Arnoldi. *)
+lanczosGround[H_] := Module[{start, q, old, w, a = {}, b = {}, beta = 0., steps = 0, check = 20, energy, ritz, converged = False, state},
+   start = BlockRandom[SeedRandom[1]; Normalize[RandomReal[{-1, 1}, Length[H]]]];       (* always the same vector, without touching the random state of the session *)
+   q = start; old = 0. start;
+   While[! converged && steps < 2000,
+    steps++;
+    w = H . q - beta old; AppendTo[a, Re[Conjugate[q] . w]]; w = w - Last[a] q; beta = Norm[w]; AppendTo[b, beta];
+    If[steps == check || beta < 10.^-12,
+     {energy, ritz} = lowestTridiagonal[a, Most[b]];
+     converged = beta Abs[Last[ritz]] < 10.^-11 (Max[Abs[a]] + 2 Max[b]);
+     check = Ceiling[1.15 check]];
+    If[! converged, old = q; q = w/beta]];
+   If[! converged, Return[arnoldi[H, 1, Automatic]]];
+   q = start; old = 0. start; state = First[ritz] q; beta = 0.;
+   Do[w = H . q - beta old; w = w - a[[j]] q; beta = b[[j]]; old = q; q = w/beta; state = state + ritz[[j + 1]] q, {j, steps - 1}];
+   {{energy}, {Normalize[state]}}];
+(* the lowest eigenvalue, with its vector, of the symmetric tridiagonal matrix with diagonal a and off-diagonal b *)
+lowestTridiagonal[a_, b_] := Module[{vals, vecs, i},
+   {vals, vecs} = Eigensystem[If[b === {}, {a}, DiagonalMatrix[a] + DiagonalMatrix[b, 1] + DiagonalMatrix[b, -1]]];
+   i = First[Ordering[vals, 1]]; {vals[[i]], vecs[[i]]}];
 (* Arnoldi from a given (or the default) starting vector: the kk lowest Ritz pairs *)
 arnoldi[H_, kk_, v0_] := Module[{vals, vecs, ord},
    {vals, vecs} = Eigensystem[-N[H], kk, Method -> Join[{"Arnoldi", "Criteria" -> "RealPart"}, If[v0 === Automatic, {}, {"StartingVector" -> v0}]]];

@@ -154,7 +154,7 @@ orbital onto the other).
 ## With numbers
 
 `LowestStates[H, k]` gives the `k` lowest energies and states of a matrix with numbers, dense or (on large sectors) by
-Arnoldi, and `StateToKet` writes them:
+the Lanczos and Arnoldi methods, and `StateToKet` writes them:
 
 ```mathematica
 {energies, states} = LowestStates[FockMatrix[dimer /. {t -> 1, U -> 4}, sector], 1];
@@ -180,8 +180,8 @@ Table[FockExpectation[SdotS[1, 1 + d], First[states], ringSector], {d, 5}]
 {-0.322566, 0.103488, -0.107313, 0.0724331, -0.0859561}
 ```
 
-A ring of twelve sites (853 776 states) is written as a matrix in about four seconds; above `$FockDenseLimit` the
-lowest states are found by Arnoldi, with degenerate multiplets complete.
+A ring of twelve sites has 853 776 states. Above `$FockDenseLimit` the ground state is found by the Lanczos recursion, and
+several states by Arnoldi, with degenerate multiplets complete.
 
 ## A spin model, in its own space
 

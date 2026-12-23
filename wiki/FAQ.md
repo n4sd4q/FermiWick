@@ -62,9 +62,10 @@ $$0$$
 
 ## How large a cluster can I diagonalise?
 
-Sectors of up to about a million states: a Hubbard ring of twelve sites at half filling (853 776 states) is written as
-a matrix in about four seconds, and its ground state found by Arnoldi. Lattice symmetries (momentum, point group) are
-not used.
+Sectors of up to about a million states. For the Hubbard model at half filling these are clusters of up to twelve sites, in one
+dimension or in two: 4900 states for eight sites, 63 504 for ten, 853 776 for twelve, whose matrix and ground state fit in a
+few GB of memory. Sixteen sites (4×4) would have 1.7×10⁸ states: lattice symmetries (momentum, point group), which would be
+needed there, are not used.
 
 ## How do I cite FermiWick?
 

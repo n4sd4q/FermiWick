@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `LowestStates[H, 1]` finds the ground state of large sectors by the Lanczos recursion, much faster than the Arnoldi method of
+  `Eigensystem`; more than one state, by Arnoldi as before.
+- `FockMatrix` sums the matrix elements in batches: the matrix of the Hubbard model on twelve sites at half filling (853 776
+  states) needs 1 GB of memory instead of 7.
 - Documents: the chemical potential $\mu$ is a variable everywhere, as the temperature: the partition function $Z(T,\mu)$,
   the grand potential and its derivatives (the particle number, the compressibility, the entropy, set to $\mu=0$, half
   filling, only after differentiating), and the Green's function, which `LehmannGreen` computes with

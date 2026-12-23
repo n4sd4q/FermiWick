@@ -3,8 +3,8 @@
 #  - the showcase and the manual: their examples are run again and every output must equal the one in examples/;
 #  - the guided tour Examples.wl runs as a script without messages;
 #  - the first example of the README gives the formulas printed after its code;
-#  - every page of the wiki (wiki/*.md) gives what it shows after each block (Development/check_wiki.wl), the pages at the
-#    same time.
+#  - every page of the wiki (wiki/*.md) gives what it shows after each block (Development/check_wiki.wl), three pages at a
+#    time: a kernel for each, all together, would fill the memory of a small computer.
 # The first three run at the same time, each in its own kernel; then the pages of the wiki.
 # Run from anywhere:  sh Development/check_docs.sh      (exit status 0 when everything passes)
 cd "$(dirname "$0")/.." || exit 1
@@ -24,7 +24,7 @@ done
 out=$(grep -v '^$' $tmp/tour.log)
 if [ -z "$out" ]; then echo "ok   Examples.wl: runs without messages"; else echo "FAIL Examples.wl:"; echo "$out" | head -20; status=1; fi
 grep -v '^$' $tmp/readme.log | sed 's/^/     /'; [ "$(cat $tmp/readme.status)" = 0 ] || status=1
-for page in wiki/*.md; do math -script Development/check_wiki.wl "$page" > "$tmp/wiki_$(basename "$page").log" 2>&1 & done; wait
+export tmp; ls wiki/*.md | xargs -P 3 -I{} sh -c 'math -script Development/check_wiki.wl "{}" > "$tmp/wiki_$(basename "{}").log" 2>&1'
 for page in wiki/*.md; do log="$tmp/wiki_$(basename "$page").log"; tail -1 "$log" | sed 's/^/     /'
   grep -q '^ok ' "$log" || { grep -v '^$' "$log" | head -20 | sed 's/^/     /'; status=1; }; done
 if out=$(python3 Development/make_site.py --check 2>&1); then echo "ok   $out"; else echo "FAIL $out"; status=1; fi

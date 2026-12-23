@@ -297,8 +297,8 @@ order; \fn{BasisState[target, occupations]} is the basis vector with the given o
 $S^+$ and $S^z$: faster than the matrix of $\sum_{ij}\mathbf S_i\cdot\mathbf S_j$.}
 \example{spinsquared}
 \fnentry{LowestStates}{\fn{LowestStates[H, k]} gives \texttt{\{energies, vectors\}} of the $k$ lowest eigenstates of a
-Hermitian matrix: dense up to dimension \texttt{\$FockDenseLimit} (3000), Arnoldi above, from several starting vectors
-when $k>1$, so that degenerate multiplets are complete.}
+Hermitian matrix: dense up to dimension \texttt{\$FockDenseLimit} (3000); above, the ground state ($k=1$) by the Lanczos
+recursion, and more states by Arnoldi from several starting vectors, so that degenerate multiplets are complete.}
 \example{lowest}
 \fnentry{LehmannGreen, GreenMatrix}{\fn{LehmannGreen[H, space, modes]} is the single-particle Green's function on the whole
 Fock space, in the Lehmann representation,

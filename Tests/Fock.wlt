@@ -174,10 +174,20 @@ VerificationTest[Module[{sp = FockSpace[Range[4]], nb, phi = Pi/3, t0 = 0.5, u =
    Min@Eigenvalues@Normal@FockMatrix[h, FockSector[sp, "N" -> 4, "Sz" -> 0]]],
   -1.974705592851098, SameTest -> (Abs[Re[#1] - #2] < 10^-10 &), TestID -> "magnetic plaquette"]
 
-(* six-site Hubbard ring, U = 4, half filling: dense and Arnoldi agree *)
+(* six-site Hubbard ring, U = 4, half filling: dense and Lanczos agree *)
 ring6 = FockMatrix[hubbard[Range[6], ring[6], 1, 4], FockSector[FockSpace[Range[6]], "N" -> 6, "Sz" -> 0]];
 VerificationTest[{First@First@LowestStates[ring6, 1], Block[{$FockDenseLimit = 10}, First@First@LowestStates[ring6, 1]]},
-  {-3.6687061788729345, -3.6687061788729345}, SameTest -> (Max[Abs[#1 - #2]] < 10^-9 &), TestID -> "Hubbard ring, dense and Arnoldi"]
+  {-3.6687061788729345, -3.6687061788729345}, SameTest -> (Max[Abs[#1 - #2]] < 10^-9 &), TestID -> "Hubbard ring, dense and Lanczos"]
+(* above $FockDenseLimit: energy, residual and norm of the ground state, for a real matrix and, with a flux through the ring, for a complex one *)
+VerificationTest[Table[Module[{h, e, v},
+    h = FockMatrix[-Sum[PlusHC[Exp[I phi/6] cDag[i, s] ** c[Mod[i, 6] + 1, s]], {i, 6}, {s, $Spins}] + 4. Sum[DOp[i], {i, 6}], FockSector[FockSpace[Range[6]], "N" -> 6, "Sz" -> 0]];
+    {{e}, {v}} = Block[{$FockDenseLimit = 10}, LowestStates[h, 1]];
+    {Abs[e - Min[Eigenvalues[Normal[h]]]] < 10^-10, Norm[h . v - e v] < 10^-8, Abs[Norm[v] - 1] < 10^-12}], {phi, {0, 0.7}}],
+  {{True, True, True}, {True, True, True}}, TestID -> "Lanczos ground state, real and complex"]
+(* the matrix elements are summed in batches: any size of the batch gives the same matrix *)
+VerificationTest[Module[{h = -t Sum[PlusHC[cDag[i, s] ** c[Mod[i, 3] + 1, s]], {i, 3}, {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 3}], sec = FockSector[FockSpace[Range[3]], "N" -> 3, "Sz" -> 1/2]},
+   Table[Expand[Normal[FockMatrix[h, sec]] - Block[{FermiWick`Fock`Private`$batchEntries = size}, Normal[FockMatrix[h, sec]]]] === ConstantArray[0, {9, 9}], {size, {0, 5, 20}}]],
+  {True, True, True}, TestID -> "FockMatrix in batches"]
 VerificationTest[Module[{h = FockMatrix[hubbard[Range[6], ring[6], 1, 4], FockSector[FockSpace[Range[6]], "N" -> 6]]},
    Max[Abs[First[LowestStates[h, 6]] - Block[{$FockDenseLimit = 10}, First[LowestStates[h, 6]]]]] < 10^-8],
   True, TestID -> "Arnoldi finds degenerate multiplets"]
