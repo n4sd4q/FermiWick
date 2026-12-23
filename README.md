@@ -263,9 +263,10 @@ Every output printed in the documents is computed by the code shown before it.
 
 ## Checks
 
-The tests (`math -script Tests/RunTests.wls`, 119 tests) check the algebra and the states, and the symbolic engine
+The tests (`math -script Tests/RunTests.wls`, 126 tests) check the algebra and the states, and the symbolic engine
 against the matrices: `WickVEV` and `MeanField` give the exact values in random Gibbs states of quadratic Hamiltonians
-with pairing, and the matrices agree with the Jordan–Wigner construction and with exact solutions of Hubbard clusters.
+with pairing, `SchriefferWolff` converges order by order to the canonical transformation computed from the exact
+eigenstates, and the matrices agree with the Jordan–Wigner construction and with exact solutions of Hubbard clusters.
 `sh Development/check_docs.sh` runs the code of the showcase, the manual, the guided tour, the README and the wiki again,
 in fresh kernels, and compares it with what they print.
 
