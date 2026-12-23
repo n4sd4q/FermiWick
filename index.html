@@ -28,8 +28,10 @@
 
    A page reads as a Mathematica notebook on paper: one typeface for the text (the Palatino of the manuals and of the formulas)
    and one for the code, everything on one left edge, the labels In[n]:= and Out[n]= hanging in the margin and the brackets of
-   the cells on the right. The page has one colour, that of the package: its links, its functions in the code, the lines of its
-   pictures. There are no boxes, bands or shadows: space and thin rules separate things.
+   the cells on the right. It has the cover of a book, flat, in the light shade of the package, and its titles, links and
+   functions are in the accent. The other colours say something: those of the code are the colours of a notebook (a symbol
+   without a value blue, a pattern green, a local variable teal), an index has the same one in a string, in a formula and in a
+   picture, and those of a plot follow a quantity. No gradients, shadows or boxes: space and thin rules separate things.
 
    The neutral colours are written here. The colour of a package comes from palette.json: the script that builds a page
    writes it in the two marked places, once for light pages and once for dark ones. The page inlines this file after
@@ -42,16 +44,20 @@
   --text: "Family Text", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --code: "Family Code", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
   --margin: 104px;              /* where the labels of the cells hang, on the left of the text */
-  --accent: #8A2880;
+  --symbol: #1f5fbf; --pattern: #2f7a2f; --local: #15777f;
+  --ix1: #c0392b; --ix2: #1f6fb2; --ix3: #2e7d32; --ix4: #a35a00; --ix5: #7b3fa0; --ix6: #00796b; --ix7: #ad1457; --ix8: #455a64; --warm: #d9541e;
+  --accent: #8A2880; --wash: #fbd6eb;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --paper: #17181b; --ink: #e9e9ec; --ink-2: #b3b5bc; --ink-3: #92949c;
   --rule: #303238; --rule-strong: #555861; --code-bg: #1f2125; --card: #e9e9ec;
-  --accent: #F7B5DA;
+  --symbol: #8ab4f8; --pattern: #9ccf8f; --local: #79ccd3;
+  --ix1: #ff9385; --ix2: #86bdf2; --ix3: #92d497; --ix4: #f0b765; --ix5: #cfa6ea; --ix6: #74d2c4; --ix7: #f590b8; --ix8: #b3c1c9; --warm: #ff9a6b;
+  --accent: #F7B5DA; --wash: #50204e;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { color-scheme: dark; --paper: #17181b; --ink: #e9e9ec; --ink-2: #b3b5bc; --ink-3: #92949c; --rule: #303238; --rule-strong: #555861; --code-bg: #1f2125; --card: #e9e9ec; --accent: #F7B5DA; }
+  :root:not([data-theme="light"]) { color-scheme: dark; --paper: #17181b; --ink: #e9e9ec; --ink-2: #b3b5bc; --ink-3: #92949c; --rule: #303238; --rule-strong: #555861; --code-bg: #1f2125; --card: #e9e9ec; --symbol: #8ab4f8; --pattern: #9ccf8f; --local: #79ccd3; --ix1: #ff9385; --ix2: #86bdf2; --ix3: #92d497; --ix4: #f0b765; --ix5: #cfa6ea; --ix6: #74d2c4; --ix7: #f590b8; --ix8: #b3c1c9; --warm: #ff9a6b; --accent: #F7B5DA; --wash: #50204e; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -72,14 +78,16 @@ sup, sub { font-size: 0.7em; line-height: 0; }
 /* the page: the text on one left edge, the margin on its left */
 .page { max-width: 1112px; margin: 0 auto; padding: 0 40px 0 calc(40px + var(--margin)); }
 
-/* the top of the page: its sections, on the edge of the text, the other places, the button of the theme */
-.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding-top: 24px; font-size: 16px; line-height: 24px; }
-.top a { color: var(--ink-2); text-decoration: none; }
+/* the top of the page: its sections, on the edge of the text, the other places, the button of the theme; on a wide screen it
+   stays in sight, in the colour of the cover */
+.top { background: var(--wash); }
+.top .page { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding-top: 20px; padding-bottom: 12px; font-size: 16px; line-height: 24px; }
+.top a { color: var(--ink); text-decoration: none; }
 .top a:hover { color: var(--accent); text-decoration: underline; }
 .top nav { margin-right: auto; }
 .top ul { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; padding: 0; list-style: none; }
 .theme { align-self: center; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: -4px -8px -4px 0; padding: 0;
-         border: 0; background: none; color: var(--ink-2); cursor: pointer; }
+         border: 0; background: none; color: var(--ink); cursor: pointer; }
 .theme:hover { color: var(--accent); }
 .theme svg { width: 18px; height: 18px; }
 .theme .sun { display: none; }
@@ -90,14 +98,14 @@ sup, sub { font-size: 0.7em; line-height: 0; }
   :root:not([data-theme="light"]) .theme .moon { display: none; }
 }
 
-/* the opening: what the package is, in words and in one of its results; the mark hangs in the margin, beside the name */
-.opening { padding: 72px 0 0; }
-h1 { position: relative; margin: 0; font-size: 64px; line-height: 68px; font-weight: 400; letter-spacing: -0.015em; }
-.mark { position: absolute; right: calc(100% + 20px); top: 0; width: 72px; height: 72px; color: var(--accent); }
-.mark .tint { color: color-mix(in srgb, var(--accent) 45%, var(--paper)); }
+/* the cover: what the package is, in its colours, with the badge in the margin beside the name; one of its results comes next */
+.cover { background: var(--wash); }
+.cover .page { padding-top: 40px; padding-bottom: 44px; }
+h1 { position: relative; margin: 0; color: var(--accent); font-size: 64px; line-height: 68px; font-weight: 400; letter-spacing: -0.015em; }
+.mark { position: absolute; right: calc(100% + 24px); top: -2px; width: 76px; height: 76px; }
 .tagline { margin: 8px 0 0; font-size: 28px; line-height: 36px; text-wrap: balance; }
-.about { margin: 12px 0 0; color: var(--ink-2); text-wrap: pretty; }
-.opening .cells { margin-top: 44px; }
+.about { max-width: 820px; margin: 12px 0 0; text-wrap: pretty; }
+.first { margin-top: 44px; }
 .note { max-width: 672px; margin: 16px 0 0; color: var(--ink-2); font-size: 16px; line-height: 24px; }
 .get { margin-top: 40px; }
 .links { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 20px 0 0; padding: 0; list-style: none; }
@@ -113,7 +121,7 @@ h1 { position: relative; margin: 0; font-size: 64px; line-height: 68px; font-wei
   border: 1px solid var(--rule-strong); border-left: 0; pointer-events: none; }
 .evaluated::after { right: 0; }
 .in + .out { margin-top: 12px; }
-.label { position: absolute; right: calc(100% + 16px); top: 0; color: var(--ink-3); font: 12px/24px var(--code); white-space: nowrap; }
+.label { position: absolute; right: calc(100% + 16px); top: 0; color: color-mix(in srgb, var(--accent) 70%, var(--ink-3)); font: 12px/24px var(--code); white-space: nowrap; }
 .out > .label { top: var(--axis, 12px); transform: translateY(-50%); }
 .cell pre { margin: 0; overflow-x: auto; font: 15px/24px var(--code); }
 .cell pre code { font: inherit; }
@@ -124,9 +132,23 @@ a.fn { text-decoration: none; }
 a.fn:hover { text-decoration: underline; }
 .comment { color: var(--ink-3); }
 .string { color: var(--ink-2); }
+.symbol { color: var(--symbol); }
+.pattern { color: var(--pattern); }
+.local { color: var(--local); }
+.ix1 { color: var(--ix1); } .ix2 { color: var(--ix2); } .ix3 { color: var(--ix3); } .ix4 { color: var(--ix4); }
+.ix5 { color: var(--ix5); } .ix6 { color: var(--ix6); } .ix7 { color: var(--ix7); } .ix8 { color: var(--ix8); }
 
 /* drawings: the lines that matter in the colour of the package; a drawing may have a version for narrow windows */
 .contraction { stroke: var(--accent); stroke-width: 0.6; }
+.ix1-stroke { stroke: var(--ix1); } .ix1-fill { fill: var(--ix1); }
+.ix2-stroke { stroke: var(--ix2); } .ix2-fill { fill: var(--ix2); }
+.ix3-stroke { stroke: var(--ix3); } .ix3-fill { fill: var(--ix3); }
+.ix4-stroke { stroke: var(--ix4); } .ix4-fill { fill: var(--ix4); }
+.ix5-stroke { stroke: var(--ix5); } .ix5-fill { fill: var(--ix5); }
+.ix6-stroke { stroke: var(--ix6); } .ix6-fill { fill: var(--ix6); }
+.ix7-stroke { stroke: var(--ix7); } .ix7-fill { fill: var(--ix7); }
+.ix8-stroke { stroke: var(--ix8); } .ix8-fill { fill: var(--ix8); }
+.warm-stroke { stroke: var(--warm); } .warm-fill { fill: var(--warm); }
 .accent-stroke { stroke: var(--accent); }
 .accent-fill { fill: var(--accent); }
 .paper-stroke { stroke: var(--paper); }
@@ -137,7 +159,7 @@ a.fn:hover { text-decoration: underline; }
 .narrow { display: none; }
 
 /* code to copy */
-.copyable { display: flex; align-items: flex-start; gap: 16px; padding: 12px 12px 12px 16px; background: var(--code-bg); }
+.copyable { display: flex; align-items: flex-start; gap: 16px; padding: 12px 12px 12px 16px; background: color-mix(in srgb, var(--wash) 45%, var(--paper)); }
 .copyable pre { flex: 1; min-width: 0; margin: 0; padding: 4px 0; font: 15px/24px var(--code); overflow-x: auto; }
 .copyable .address { white-space: pre-wrap; overflow-wrap: anywhere; }
 .copyable pre code { font: inherit; }
@@ -152,7 +174,7 @@ figcaption { max-width: 672px; margin-top: 12px; color: var(--ink-2); font-size:
 
 /* sections */
 section { padding-top: 88px; }
-h2 { margin: 0 0 20px; font-size: 34px; line-height: 40px; font-weight: 400; letter-spacing: -0.005em; }
+h2 { margin: 0 0 20px; color: var(--accent); font-size: 34px; line-height: 40px; font-weight: 400; letter-spacing: -0.005em; }
 .text, .flow > p, .flow > ul { max-width: 672px; }
 .flow > p:last-child { margin-bottom: 0; }
 .flow > .cell, .flow > .copyable, .flow > figure { margin: 20px 0 32px; }
@@ -163,20 +185,23 @@ h2 { margin: 0 0 20px; font-size: 34px; line-height: 40px; font-weight: 400; let
 figure { margin: 0; }
 .drawing { overflow-x: auto; }
 
-/* the page that gathers the packages: each one in its own colour, with its mark in the margin and one of its results */
+/* the page that gathers the packages: each one a band in its own colour, with its badge in the margin and one of its results */
 .hub h1 { font-size: 52px; line-height: 60px; }
-.hub .about { max-width: 672px; }
-.package h2 { position: relative; margin: 0; font-size: 44px; line-height: 48px; }
+.package { padding: 0; background: var(--wash); --paper: var(--wash); }
+.package .page { padding-top: 56px; padding-bottom: 56px; }
+.package h2 { position: relative; margin: 0; font-size: 48px; line-height: 52px; }
 .package h2 a { color: inherit; text-decoration: none; }
-.package h2 a:hover { color: var(--accent); }
-.package .mark { width: 52px; height: 52px; top: -2px; }
+.package h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.package .mark { width: 60px; height: 60px; }
 .package .tagline { font-size: 22px; line-height: 32px; margin-top: 4px; }
 .package .plate { margin: 28px 0 24px; }
+.package .links a { color: var(--accent); }
 
 /* rows: a name on the left, what it is on the right */
 .rows { margin: 28px 0 0; padding: 0; list-style: none; }
 .rows > li { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 4px 32px; padding: 16px 0; border-top: 1px solid var(--rule); }
 .rows > li:last-child { border-bottom: 1px solid var(--rule); }
+.rows .term { color: var(--accent); }
 .rows .what { max-width: 640px; color: var(--ink-2); }
 .rows .kind { color: var(--ink-3); font-size: 16px; }
 .rows.documents > li { grid-template-columns: 224px minmax(0, 1fr) 140px; }
@@ -200,32 +225,33 @@ figure { margin: 0; }
 .entry p { margin: 0 0 8px; }
 .after { margin-top: 24px; }
 
-/* the foot of the page */
-.foot { margin-top: 96px; padding: 24px 0 64px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 16px; line-height: 24px; }
+/* the foot of the page, the back of the cover */
+.foot { margin-top: 96px; background: var(--wash); font-size: 16px; line-height: 24px; }
+.foot .page { padding-top: 32px; padding-bottom: 48px; }
+.foot.joined { margin-top: 0; }                    /* under the last band of the hub */
 .foot p { max-width: 672px; margin: 0 0 8px; }
 
-/* narrow windows: the labels go over the cells, the names of the rows over their text */
-/* on a wide screen the top of the page stays in sight */
 @media (min-width: 1001px) {
   html { scroll-padding-top: 80px; }
-  .top { position: sticky; top: 0; z-index: 2; padding: 20px 0 12px; background: var(--paper); }
+  .top { position: sticky; top: 0; z-index: 2; }
 }
+/* narrow windows: the labels go over the cells, the names of the rows over their text */
 @media (max-width: 1000px) {
   .page { padding: 0 24px; }
-  .mark { position: static; display: block; margin: 0 0 12px -4px; }
+  .mark { position: static; display: block; margin: 0 0 12px; }
   .label, .out > .label { position: static; display: block; transform: none; line-height: 20px; }
   .cell pre, .result { padding-bottom: 8px; margin-bottom: -8px; }      /* room for the bar of a long line */
 }
 @media (max-width: 720px) {
   body { font-size: 17px; line-height: 26px; }
   .page { padding: 0 16px; }
-  .top { padding-top: 16px; gap: 8px 20px; }
+  .top .page { padding-top: 16px; gap: 8px 20px; }
   .top ul { gap: 4px 20px; }
-  .opening { padding-top: 40px; }
+  .cover .page { padding-top: 24px; padding-bottom: 32px; }
   .mark { width: 56px; height: 56px; }
   h1 { font-size: min(44px, 10.2vw); line-height: 48px; }
   .tagline { font-size: 22px; line-height: 28px; }
-  .opening .cells, .get { margin-top: 32px; }
+  .first, .get { margin-top: 32px; }
   .film { margin-top: 48px; }
   .hub h1, .package h2 { font-size: 36px; line-height: 42px; }
   .cell { padding-right: 0; }
@@ -242,15 +268,17 @@ figure { margin: 0; }
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to the content</a>
-<div class="page">
-<header class="top"><nav aria-label="Sections"><ul><li><a href="#what">What it does</a></li><li><a href="#example">Example</a></li><li><a href="functions.html">Functions</a></li><li><a href="#install">Install</a></li><li><a href="#docs">Documentation</a></li><li><a href="#cite">Cite</a></li></ul></nav><ul class="away"><li><a href="https://n4sd4q.github.io/">All packages</a></li><li><a href="https://github.com/n4sd4q/FermiWick">GitHub</a></li></ul><button class="theme" id="theme" type="button" aria-label="Switch between the light and the dark page"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg></button></header>
+<header class="top"><div class="page"><nav aria-label="Sections"><ul><li><a href="#what">What it does</a></li><li><a href="#example">Example</a></li><li><a href="functions.html">Functions</a></li><li><a href="#install">Install</a></li><li><a href="#docs">Documentation</a></li><li><a href="#cite">Cite</a></li></ul></nav><ul class="away"><li><a href="https://n4sd4q.github.io/">All packages</a></li><li><a href="https://github.com/n4sd4q/FermiWick">GitHub</a></li></ul><button class="theme" id="theme" type="button" aria-label="Switch between the light and the dark page"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg></button></div></header>
 <main id="main">
-<div class="opening">
-<h1><svg class="mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><g fill="none" stroke-linecap="butt" stroke-linejoin="round"><path d="M24 88.0 V44 Q24 29 39 29 H89 Q104 29 104 44 V86.9" stroke="currentColor" stroke-width="7.5"/><path class="tint" d="M50 86.9 V65 Q50 54 61 54 H67 Q78 54 78 65 V88.0" stroke="currentColor" stroke-width="7.5"/></g><path d="M 57.5 29.0 L 69.5 21.5 L 69.5 36.5 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path class="tint" d="M 70.5 54.0 L 59.3 47.0 L 59.3 61.0 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="95" r="8.5" fill="currentColor"/><circle class="tint" cx="50" cy="95" r="7" fill="none" stroke="currentColor" stroke-width="4.2"/><circle class="tint" cx="78" cy="95" r="8.5" fill="currentColor"/><circle cx="104" cy="95" r="7" fill="none" stroke="currentColor" stroke-width="4.2"/></svg>FermiWick</h1>
+<div class="cover"><div class="page">
+<h1><svg class="mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="16" fill="#8A2880"/><g fill="none" stroke-linecap="butt" stroke-linejoin="round"><path d="M24 88.0 V44 Q24 29 39 29 H89 Q104 29 104 44 V86.9" stroke="#ffffff" stroke-width="7.5"/><path d="M50 86.9 V65 Q50 54 61 54 H67 Q78 54 78 65 V88.0" stroke="#F7B5DA" stroke-width="7.5"/></g><path d="M 57.5 29.0 L 69.5 21.5 L 69.5 36.5 Z" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/><path d="M 70.5 54.0 L 59.3 47.0 L 59.3 61.0 Z" fill="#F7B5DA" stroke="#F7B5DA" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="95" r="8.5" fill="#ffffff"/><circle cx="50" cy="95" r="7" fill="none" stroke="#F7B5DA" stroke-width="4.2"/><circle cx="78" cy="95" r="8.5" fill="#F7B5DA"/><circle cx="104" cy="95" r="7" fill="none" stroke="#ffffff" stroke-width="4.2"/></svg>FermiWick</h1>
 <p class="tagline">Fermion operators, as symbols and as matrices</p>
 <p class="about">Wick’s theorem, mean field, Gutzwiller projectors and exact diagonalisation, in the Wolfram Language</p>
+</div></div>
+<div class="page">
+<div class="first">
 <div class="cells"><div class="cell"><div class="in"><span class="label">In[1]:=</span><pre><code>Needs[<span class="string">&quot;FermiWick`&quot;</span>]</code></pre></div></div><div class="cell evaluated"><div class="in"><span class="label">In[2]:=</span><pre><code><a class="fn" href="functions.html#WickTeX">WickTeX</a>[<a class="fn" href="functions.html#cDag">cDag</a>[1, <a class="fn" href="functions.html#SpinUp">SpinUp</a>] ** <a class="fn" href="functions.html#cDag">cDag</a>[2, <a class="fn" href="functions.html#SpinDown">SpinDown</a>] ** <a class="fn" href="functions.html#c">c</a>[3, <a class="fn" href="functions.html#SpinDown">SpinDown</a>] ** <a class="fn" href="functions.html#c">c</a>[4, <a class="fn" href="functions.html#SpinUp">SpinUp</a>],
-  <a class="fn" href="functions.html#SpinSingletState">SpinSingletState</a>[<span class="string">&quot;Pairing&quot;</span> -&gt; Δ]]</code></pre></div><div class="out" style="--axis: 75%"><span class="label">Out[2]=</span><div class="result"><div class="wide"><svg role="img" aria-label="Wick&#x27;s theorem for c-dagger 1 up, c-dagger 2 down, c 3 down, c 4 up in a pairing state: two pairings drawn as contractions, equal to Delta 34 Delta 12 star plus chi 14 chi 23" style="display: block; width: 760px; max-width: 100%; height: auto;" stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 272.04 36.9">
+  <a class="fn" href="functions.html#SpinSingletState">SpinSingletState</a>[<span class="string">&quot;Pairing&quot;</span> -&gt; <span class="symbol">Δ</span>]]</code></pre></div><div class="out" style="--axis: 75%"><span class="label">Out[2]=</span><div class="result"><div class="wide"><svg role="img" aria-label="Wick&#x27;s theorem for c-dagger 1 up, c-dagger 2 down, c 3 down, c 4 up in a pairing state: two pairings drawn as contractions, equal to Delta 34 Delta 12 star plus chi 14 chi 23" style="display: block; width: 760px; max-width: 100%; height: auto;" stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 272.04 36.9">
 <defs>
 <g>
 <g id="Documentation-readme_wick-svg-glyph-0-0">
@@ -839,7 +867,7 @@ figure { margin: 0; }
 </g>
 </svg></div></div></div>
 <p>Products of ladder operators are read back as spins and densities, with the sites left as symbols. This one is the exchange of two electrons:</p>
-<div class="cell evaluated"><div class="in"><span class="label">In[3]:=</span><pre><code><a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a>[1/2 Sum[<a class="fn" href="functions.html#cDag">cDag</a>[i, s] ** <a class="fn" href="functions.html#c">c</a>[i, r] ** <a class="fn" href="functions.html#cDag">cDag</a>[j, r] ** <a class="fn" href="functions.html#c">c</a>[j, s], {s, <a class="fn" href="functions.html#$Spins">$Spins</a>}, {r, <a class="fn" href="functions.html#$Spins">$Spins</a>}]]</code></pre></div><div class="out" style="--axis: 24px"><span class="label">Out[3]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="7.068em" height="2.494em" role="img" aria-label="\mathbf S_{i}\cdot\mathbf S_{j}+\frac{1}{4} n_{i}n_{j}" style="vertical-align: -0.871em; margin: 0 -0.11em" viewBox="0 0 64.01 22.585">
+<div class="cell evaluated"><div class="in"><span class="label">In[3]:=</span><pre><code><a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a>[1/2 Sum[<a class="fn" href="functions.html#cDag">cDag</a>[<span class="symbol">i</span>, <span class="local">s</span>] ** <a class="fn" href="functions.html#c">c</a>[<span class="symbol">i</span>, <span class="local">r</span>] ** <a class="fn" href="functions.html#cDag">cDag</a>[<span class="symbol">j</span>, <span class="local">r</span>] ** <a class="fn" href="functions.html#c">c</a>[<span class="symbol">j</span>, <span class="local">s</span>], {<span class="local">s</span>, <a class="fn" href="functions.html#$Spins">$Spins</a>}, {<span class="local">r</span>, <a class="fn" href="functions.html#$Spins">$Spins</a>}]]</code></pre></div><div class="out" style="--axis: 24px"><span class="label">Out[3]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="7.068em" height="2.494em" role="img" aria-label="\mathbf S_{i}\cdot\mathbf S_{j}+\frac{1}{4} n_{i}n_{j}" style="vertical-align: -0.871em; margin: 0 -0.11em" viewBox="0 0 64.01 22.585">
 <defs>
 <g>
 <g id="me3a70c7f-glyph-0-0">
@@ -977,9 +1005,9 @@ figure { margin: 0; }
 <use xlink:href="#m98c41403-glyph-0-2" x="38.068923" y="9.658313"/>
 </g>
 </svg>:</span></p>
-<div class="cell evaluated"><div class="in"><span class="label">In[4]:=</span><pre><code>hop = -t Sum[<a class="fn" href="functions.html#PlusHC">PlusHC</a>[<a class="fn" href="functions.html#cDag">cDag</a>[1, s] ** <a class="fn" href="functions.html#c">c</a>[2, s]], {s, <a class="fn" href="functions.html#$Spins">$Spins</a>}];
+<div class="cell evaluated"><div class="in"><span class="label">In[4]:=</span><pre><code>hop = -<span class="symbol">t</span> Sum[<a class="fn" href="functions.html#PlusHC">PlusHC</a>[<a class="fn" href="functions.html#cDag">cDag</a>[1, <span class="local">s</span>] ** <a class="fn" href="functions.html#c">c</a>[2, <span class="local">s</span>]], {<span class="local">s</span>, <a class="fn" href="functions.html#$Spins">$Spins</a>}];
 P = <a class="fn" href="functions.html#SingleOccupationProjector">SingleOccupationProjector</a>[1] ** <a class="fn" href="functions.html#SingleOccupationProjector">SingleOccupationProjector</a>[2];
-exchange = <a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a>[-P ** hop ** hop ** P/U];
+exchange = <a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a>[-P ** hop ** hop ** P/<span class="symbol">U</span>];
 <a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a>[exchange /. {<a class="fn" href="functions.html#nTotOp">nTotOp</a>[_] -&gt; 1, <a class="fn" href="functions.html#DOp">DOp</a>[_] -&gt; 0}]</code></pre></div><div class="out" style="--axis: 28px"><span class="label">Out[7]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="7.473em" height="2.710em" role="img" aria-label="\frac{4 t^2 \mathbf S_{1}\cdot\mathbf S_{2}}{U}-\frac{t^2}{U}" style="vertical-align: -0.885em; margin: 0 -0.11em" viewBox="0 0 67.684 24.549">
 <defs>
 <g>
@@ -1063,9 +1091,9 @@ exchange = <a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinChargeBas
 <use xlink:href="#m974cbba7-glyph-0-0" x="1.026428" y="7.55011"/>
 </g>
 </svg></span> give, at third order, a term that breaks time reversal, the scalar chirality:</p>
-<div class="cell evaluated"><div class="in"><span class="label">In[8]:=</span><pre><code>hop = -t Sum[<a class="fn" href="functions.html#PlusHC">PlusHC</a>[E^(I Φ/3) <a class="fn" href="functions.html#cDag">cDag</a>[i, s] ** <a class="fn" href="functions.html#c">c</a>[Mod[i, 3] + 1, s]], {i, 3}, {s, <a class="fn" href="functions.html#$Spins">$Spins</a>}];
+<div class="cell evaluated"><div class="in"><span class="label">In[8]:=</span><pre><code>hop = -<span class="symbol">t</span> Sum[<a class="fn" href="functions.html#PlusHC">PlusHC</a>[E^(I <span class="symbol">Φ</span>/3) <a class="fn" href="functions.html#cDag">cDag</a>[<span class="local">i</span>, <span class="local">s</span>] ** <a class="fn" href="functions.html#c">c</a>[Mod[<span class="local">i</span>, 3] + 1, <span class="local">s</span>]], {<span class="local">i</span>, 3}, {<span class="local">s</span>, <a class="fn" href="functions.html#$Spins">$Spins</a>}];
 P = <a class="fn" href="functions.html#SingleOccupationProjector">SingleOccupationProjector</a>[1] ** <a class="fn" href="functions.html#SingleOccupationProjector">SingleOccupationProjector</a>[2] ** <a class="fn" href="functions.html#SingleOccupationProjector">SingleOccupationProjector</a>[3];
-Simplify[ExpToTrig[<a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a>[P ** hop ** hop ** hop ** P/U^2]]]</code></pre></div><div class="out" style="--axis: 28px"><span class="label">Out[10]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="12.395em" height="2.724em" role="img" aria-label="\frac{24 t^3 \mathbf S_{1}\cdot(\mathbf S_{2}\times\mathbf S_{3}) \sin (\Phi )}{U^2}" style="vertical-align: -0.899em; margin: 0 -0.11em" viewBox="0 0 112.263 24.669">
+Simplify[ExpToTrig[<a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a>[P ** hop ** hop ** hop ** P/<span class="symbol">U</span>^2]]]</code></pre></div><div class="out" style="--axis: 28px"><span class="label">Out[10]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="12.395em" height="2.724em" role="img" aria-label="\frac{24 t^3 \mathbf S_{1}\cdot(\mathbf S_{2}\times\mathbf S_{3}) \sin (\Phi )}{U^2}" style="vertical-align: -0.899em; margin: 0 -0.11em" viewBox="0 0 112.263 24.669">
 <defs>
 <g>
 <g id="m62e1c700-glyph-0-0">
@@ -1281,7 +1309,7 @@ Simplify[ExpToTrig[<a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinC
 </g>
 </g>
 </svg>.</span> Its spectrum:</p>
-<div class="cell evaluated"><div class="in"><span class="label">In[11]:=</span><pre><code>H = -t Sum[<a class="fn" href="functions.html#PlusHC">PlusHC</a>[<a class="fn" href="functions.html#cDag">cDag</a>[1, s] ** <a class="fn" href="functions.html#c">c</a>[2, s]], {s, <a class="fn" href="functions.html#$Spins">$Spins</a>}] + U/2 Sum[(<a class="fn" href="functions.html#nTotOp">nTotOp</a>[i] - 1)^2, {i, 2}];
+<div class="cell evaluated"><div class="in"><span class="label">In[11]:=</span><pre><code>H = -<span class="symbol">t</span> Sum[<a class="fn" href="functions.html#PlusHC">PlusHC</a>[<a class="fn" href="functions.html#cDag">cDag</a>[1, <span class="local">s</span>] ** <a class="fn" href="functions.html#c">c</a>[2, <span class="local">s</span>]], {<span class="local">s</span>, <a class="fn" href="functions.html#$Spins">$Spins</a>}] + <span class="symbol">U</span>/2 Sum[(<a class="fn" href="functions.html#nTotOp">nTotOp</a>[<span class="local">i</span>] - 1)^2, {<span class="local">i</span>, 2}];
 Eigenvalues[Normal[<a class="fn" href="functions.html#FockMatrix">FockMatrix</a>[H, <a class="fn" href="functions.html#FockSector">FockSector</a>[<a class="fn" href="functions.html#FockSpace">FockSpace</a>[{1, 2}], <span class="string">&quot;N&quot;</span> -&gt; 2, <span class="string">&quot;Sz&quot;</span> -&gt; 0]]]]</code></pre></div><div class="out" style="--axis: 26px"><span class="label">Out[12]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="25.778em" height="2.859em" role="img" aria-label="\left\{0,U,\frac{1}{2} \left(U-\sqrt{16 t^2+U^2}\right),\frac{1}{2} \left(\sqrt{16 t^2+U^2}+U\right)\right\}" style="vertical-align: -1.154em; margin: 0 -0.11em" viewBox="0 0 233.469 25.893">
 <defs>
 <g>
@@ -1753,8 +1781,8 @@ Eigenvalues[Normal[<a class="fn" href="functions.html#FockMatrix">FockMatrix</a>
 <use xlink:href="#mb204d4ce-glyph-0-0" x="1.067352" y="5.654306"/>
 </g>
 </svg>:</span></p>
-<div class="cell evaluated"><div class="in"><span class="label">In[15]:=</span><pre><code>magnetic = <a class="fn" href="functions.html#GaussianState">GaussianState</a>[{<span class="string">&quot;SpinRotationZ&quot;</span>, <span class="string">&quot;Charge&quot;</span>}, <span class="string">&quot;Filling&quot;</span> -&gt; 1/2, <span class="string">&quot;Magnetization&quot;</span> -&gt; m];
-<a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a>[<a class="fn" href="functions.html#MeanField">MeanField</a>[U <a class="fn" href="functions.html#nOp">nOp</a>[1, <a class="fn" href="functions.html#SpinUp">SpinUp</a>] ** <a class="fn" href="functions.html#nOp">nOp</a>[1, <a class="fn" href="functions.html#SpinDown">SpinDown</a>], magnetic]]</code></pre></div><div class="out" style="--axis: 24px"><span class="label">Out[16]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="13.934em" height="2.494em" role="img" aria-label="m^2 U-2 m S^z_{1} U+\frac{1}{2} n_{1} U-\frac{U}{4}" style="vertical-align: -0.871em; margin: 0 -0.11em" viewBox="0 0 126.203 22.585">
+<div class="cell evaluated"><div class="in"><span class="label">In[15]:=</span><pre><code>magnetic = <a class="fn" href="functions.html#GaussianState">GaussianState</a>[{<span class="string">&quot;SpinRotationZ&quot;</span>, <span class="string">&quot;Charge&quot;</span>}, <span class="string">&quot;Filling&quot;</span> -&gt; 1/2, <span class="string">&quot;Magnetization&quot;</span> -&gt; <span class="symbol">m</span>];
+<a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a>[<a class="fn" href="functions.html#MeanField">MeanField</a>[<span class="symbol">U</span> <a class="fn" href="functions.html#nOp">nOp</a>[1, <a class="fn" href="functions.html#SpinUp">SpinUp</a>] ** <a class="fn" href="functions.html#nOp">nOp</a>[1, <a class="fn" href="functions.html#SpinDown">SpinDown</a>], magnetic]]</code></pre></div><div class="out" style="--axis: 24px"><span class="label">Out[16]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="13.934em" height="2.494em" role="img" aria-label="m^2 U-2 m S^z_{1} U+\frac{1}{2} n_{1} U-\frac{U}{4}" style="vertical-align: -0.871em; margin: 0 -0.11em" viewBox="0 0 126.203 22.585">
 <defs>
 <g>
 <g id="m620e23d3-glyph-0-0">
@@ -1856,11 +1884,11 @@ Eigenvalues[Normal[<a class="fn" href="functions.html#FockMatrix">FockMatrix</a>
 </g>
 </svg></div></div></div>
 <p>On a larger cluster the matrices give the dynamics. The spectral function of a site of a six-site Hubbard ring at half filling, a Fock space of 4096 states, from the free electrons to the Mott insulator:</p>
-<div class="cell evaluated"><div class="in"><span class="label">In[17]:=</span><pre><code>ring[U_] := -Sum[<a class="fn" href="functions.html#PlusHC">PlusHC</a>[<a class="fn" href="functions.html#cDag">cDag</a>[i, s] ** <a class="fn" href="functions.html#c">c</a>[Mod[i, 6] + 1, s]], {i, 6}, {s, <a class="fn" href="functions.html#$Spins">$Spins</a>}] +
-    U/2 Sum[(<a class="fn" href="functions.html#nTotOp">nTotOp</a>[i] - 1)^2, {i, 6}];
-spectrum[U_] := With[{G = <a class="fn" href="functions.html#LehmannGreen">LehmannGreen</a>[ring[U], <a class="fn" href="functions.html#FockSpace">FockSpace</a>[Range[6]], {<a class="fn" href="functions.html#c">c</a>[1, <a class="fn" href="functions.html#SpinUp">SpinUp</a>]}]},
-    Table[{ω, -Im[<a class="fn" href="functions.html#GreenMatrix">GreenMatrix</a>[G, ω + 0.1 I][[1, 1]]]/Pi}, {ω, -8, 8, 0.02}]];
-ListLinePlot[Table[# + {0, U/4} &amp; /@ spectrum[U], {U, {9., 6., 3., 0.}}], Axes -&gt; False,
+<div class="cell evaluated"><div class="in"><span class="label">In[17]:=</span><pre><code>ring[<span class="pattern">U</span>_] := -Sum[<a class="fn" href="functions.html#PlusHC">PlusHC</a>[<a class="fn" href="functions.html#cDag">cDag</a>[<span class="local">i</span>, <span class="local">s</span>] ** <a class="fn" href="functions.html#c">c</a>[Mod[<span class="local">i</span>, 6] + 1, <span class="local">s</span>]], {<span class="local">i</span>, 6}, {<span class="local">s</span>, <a class="fn" href="functions.html#$Spins">$Spins</a>}] +
+    <span class="pattern">U</span>/2 Sum[(<a class="fn" href="functions.html#nTotOp">nTotOp</a>[<span class="local">i</span>] - 1)^2, {<span class="local">i</span>, 6}];
+spectrum[<span class="pattern">U</span>_] := With[{<span class="local">G</span> = <a class="fn" href="functions.html#LehmannGreen">LehmannGreen</a>[ring[<span class="pattern">U</span>], <a class="fn" href="functions.html#FockSpace">FockSpace</a>[Range[6]], {<a class="fn" href="functions.html#c">c</a>[1, <a class="fn" href="functions.html#SpinUp">SpinUp</a>]}]},
+    Table[{<span class="local">ω</span>, -Im[<a class="fn" href="functions.html#GreenMatrix">GreenMatrix</a>[<span class="local">G</span>, <span class="local">ω</span> + 0.1 I][[1, 1]]]/Pi}, {<span class="local">ω</span>, -8, 8, 0.02}]];
+ListLinePlot[Table[# + {0, <span class="local">U</span>/4} &amp; /@ spectrum[<span class="local">U</span>], {<span class="local">U</span>, {9., 6., 3., 0.}}], Axes -&gt; False,
   PlotLabels -&gt; {<span class="string">&quot;U = 9t&quot;</span>, <span class="string">&quot;U = 6t&quot;</span>, <span class="string">&quot;U = 3t&quot;</span>, <span class="string">&quot;U = 0&quot;</span>}, Frame -&gt; {True, False, False, False},
   FrameLabel -&gt; {<span class="string">&quot;ω/t&quot;</span>, None}]</code></pre></div><div class="out"><span class="label">Out[19]=</span><div class="result"><svg role="img" aria-label="The spectral function of a six-site Hubbard ring for U = 0, 3, 6 and 9 t, one curve above the other: the four peaks of the free electrons move apart into two Hubbard bands, with a gap that grows with U" style="display: block; width: 760px; max-width: 100%; height: auto;" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 404 186">
 <defs>
@@ -2021,17 +2049,17 @@ Needs[<span class="string">&quot;FermiWick`Fock`&quot;</span>]         <span cla
 <div class="text"><p><a href="https://github.com/rokzitko/sneg">SNEG</a> (Žitko, Comput. Phys. Commun. <strong>182</strong>, 2259 (2011)) is the closest relative: second quantization in Mathematica, with bosons, Majorana fermions, arbitrary spin and exact diagonalization; its Wick contractions are taken in the vacuum or in the Fermi sea. <a href="https://github.com/jfeist/QuantumAlgebra.jl">QuantumAlgebra.jl</a> (Julia) handles equations of motion and cumulant expansions; <a href="https://github.com/fevangelista/wickd">wick&amp;d</a>, <a href="https://github.com/ValeevGroup/SeQuant">SeQuant</a>, <a href="https://github.com/edeprince3/pdaggerq">pdaggerq</a>, <a href="https://github.com/tschijnmo/drudge">drudge</a> and SymPy’s <a href="https://docs.sympy.org/latest/modules/physics/secondquant.html">secondquant</a> are built for the coupled-cluster equations of quantum chemistry. FermiWick adds Wick’s theorem in a Gaussian state that you declare, with anomalous contractions, the mean field of any order, Gutzwiller projectors, and the same operators as exact matrices.</p></div></section>
 <section id="cite"><h2>How to cite</h2>
 <div class="text"><p>If you use FermiWick in published work, please cite it (<a href="https://github.com/n4sd4q/FermiWick/blob/main/CITATION.cff">CITATION.cff</a>):</p></div>
-<div class="copyable"><pre><code id="copy-5">@software{africani_fermiwick,
+<div class="copyable"><pre><code id="copy-5">@<span class="symbol">software</span>{<span class="pattern">africani</span>_<span class="symbol">fermiwick</span>,
   author  = {Africani, Nazzareno},
-  title   = {{FermiWick}: {Wick}'s theorem, mean field, {Gutzwiller} projectors and exact diagonalisation for fermions in the {Wolfram} {Language}},
+  title   = {{FermiWick}: {Wick}'<span class="symbol">s</span> <span class="symbol">theorem</span>, <span class="symbol">mean</span> <span class="symbol">field</span>, {Gutzwiller} <span class="symbol">projectors</span> <span class="symbol">and</span> <span class="symbol">exact</span> <span class="symbol">diagonalisation</span> <span class="symbol">for</span> <span class="symbol">fermions</span> <span class="symbol">in</span> <span class="symbol">the</span> {Wolfram} {Language}},
   version = {0.6.0},
   year    = {2026},
-  url     = {https://github.com/<wbr>n4sd4q/<wbr>FermiWick}
+  url     = {<span class="symbol">https</span>://<span class="symbol">github</span>.<span class="symbol">com</span>/<span class="symbol">n4sd4q</span>/FermiWick}
 }</code></pre><button class="copy" type="button" data-copy="copy-5" aria-label="Copy the BibTeX entry">Copy</button></div></section>
-</main>
-<footer class="foot"><p>FermiWick is written by Nazzareno Africani, SISSA, Trieste. <a href="https://github.com/n4sd4q/FermiWick/blob/main/CHANGELOG.md">Changelog</a>, <a href="https://github.com/n4sd4q/FermiWick/issues">issues</a>, <a href="https://n4sd4q.github.io/">all the packages</a>.</p>
-<p>Released under the <a href="https://github.com/n4sd4q/FermiWick/blob/main/LICENSE">GNU General Public License, version 3 or later</a>, with two additional terms (<a href="https://github.com/n4sd4q/FermiWick/blob/main/NOTICE"><code>NOTICE</code></a>): the attribution to the author must be kept, and modified versions must say that they are modified, by whom and when.</p></footer>
 </div>
+</main>
+<footer class="foot"><div class="page"><p>FermiWick is written by Nazzareno Africani, SISSA, Trieste. <a href="https://github.com/n4sd4q/FermiWick/blob/main/CHANGELOG.md">Changelog</a>, <a href="https://github.com/n4sd4q/FermiWick/issues">issues</a>, <a href="https://n4sd4q.github.io/">all the packages</a>.</p>
+<p>Released under the <a href="https://github.com/n4sd4q/FermiWick/blob/main/LICENSE">GNU General Public License, version 3 or later</a>, with two additional terms (<a href="https://github.com/n4sd4q/FermiWick/blob/main/NOTICE"><code>NOTICE</code></a>): the attribution to the author must be kept, and modified versions must say that they are modified, by whom and when.</p></div></footer>
 <p class="sr-only" id="copy-status" aria-live="polite"></p>
 <script>
 (function () {
