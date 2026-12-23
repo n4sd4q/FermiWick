@@ -121,4 +121,5 @@ D. Yoshioka, Phys. Rev. B 37, 9753 (1988).
 - $H$ must be of first degree in $U$, with exact coefficients: numbers or real symbols. Give their values to the symbols afterwards.
 - The terms proportional to $U$ must be diagonal in the occupations: the repulsion on a site, or between sites. An exchange
   between orbitals (Hund's coupling) is not.
-- The cost grows with the number of states of the cluster. Six sites are immediate; eight at fourth order take some seconds.
+- The cost grows with the number of states of the cluster: with the symmetry under spin rotations six sites have 20 states at low energy
+  and 380 above them, eight have 70 and 4830.

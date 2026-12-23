@@ -74,9 +74,8 @@ Simplify[GutzwillerVEV[LocalSandwich[P, {1, 2}, hop], real]/WickVEV[hop, real]]
 
 $$\frac{1}{4} \lambda _1^2 \left(\lambda _0+\lambda _2\right){}^2$$
 
-Larger sandwiches stay cheap. The chirality between three projected sites, a product of six fermions between six
-projectors, takes under a second, and keeps only the singly occupied part of each site; expanding the same product into
-ladder operators before normal-ordering it takes minutes:
+Larger sandwiches stay cheap, because the operators of each site are multiplied first. The chirality between three projected sites, a
+product of six fermions between six projectors, keeps only the singly occupied part of each site:
 
 ```mathematica
 ToSpinChargeBasis[LocalSandwich[P, {1, 2, 3}, SdotScrossS[1, 2, 3]]]
