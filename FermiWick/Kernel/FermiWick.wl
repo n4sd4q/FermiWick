@@ -27,6 +27,7 @@ With[{FermiWick`Private`others = Select[Names["*`$FermiWickUpdateCheck"], String
    If[FermiWick`Private`setting =!= {} && ! ToExpression["FermiWick`$FermiWickUpdateCheck", InputForm, ValueQ],
     ToExpression["FermiWick`$FermiWickUpdateCheck = " <> ToString[Last[FermiWick`Private`setting], InputForm]]]]];
 
+(* --------------------------------------------------------------- the package *)
 $FermiWickVersion::usage = "$FermiWickVersion is the version of FermiWick.";
 FermiWickUpdateCheck::usage = "FermiWickUpdateCheck[] asks GitHub (api.github.com) for the latest release of FermiWick and gives \
 <|\"InstalledVersion\" -> ..., \"LatestVersion\" -> ..., \"InstallLine\" -> ...|>, the version loaded, the latest release and the \
@@ -38,6 +39,7 @@ $FermiWickVersion, adds to the banner the PacletInstall line of that release; an
 $FermiWickUpdateCheck = False before Needs[\"FermiWick`\"] (in init.m to turn it off for good) to load without it. \
 FermiWickUpdateCheck[] checks by hand.";
 
+(* ---------------------------------------------------------- ladder operators *)
 c::usage = "c[l1, l2, ...] annihilates a fermion in the mode with labels l1, l2, ...; the meaning of each label is set by \
 DeclareModeLabels. By default c[i] is a spinless fermion on site i and c[i, s] a fermion on site i with spin s (SpinUp = \"\[UpArrow]\", \
 SpinDown = \"\[DownArrow]\" or a symbol).";
@@ -50,6 +52,7 @@ SpinUp::usage = "SpinUp is the spin \"\[UpArrow]\": c[1, SpinUp] is c[1, \"\[UpA
 SpinDown::usage = "SpinDown is the spin \"\[DownArrow]\".";
 $Spins::usage = "$Spins is the list of the spin values, {\"\[UpArrow]\", \"\[DownArrow]\"}: Sum[cDag[i, s] ** c[j, s], {s, $Spins}] is the hopping summed over the spin.";
 cDag::usage = "cDag[l1, l2, ...] creates a fermion in the mode with labels l1, l2, ... (see c).";
+(* ------------------------------------------------------- operators of a site *)
 nOp::usage = "nOp[i, s] is the number of fermions on site i with spin s; nOp[i] is nOp[i, \"\[UpArrow]\"] + nOp[i, \"\[DownArrow]\"].";
 nTotOp::usage = "nTotOp[i] is the number of fermions on site i.";
 SzOp::usage = "SzOp[i] is the z component of the spin on site i.";
@@ -64,6 +67,7 @@ SdotScrossS::usage = "SdotScrossS[i, j, k] is the scalar chirality S_i\[CenterDo
 EmptyProjector::usage = "EmptyProjector[i] projects site i on the empty state; EmptyProjector[i, j, ...] is the product over the sites.";
 SingleOccupationProjector::usage = "SingleOccupationProjector[i] projects site i on the singly occupied states; with several sites it is the product.";
 
+(* -------------------------------------------------- normal order and algebra *)
 NormalOrder::usage = "NormalOrder[expr] writes expr in normal order (cDag to the left of c). Composite operators are written with c, cDag \
 first; a symbolic spin is split into \[UpArrow] and \[DownArrow] with KroneckerDelta.";
 Dagger::usage = "Dagger[expr] is the Hermitian conjugate: products reversed, c <-> cDag, SpOp <-> SmOp, B <-> Bdag, coefficients conjugated. \
@@ -95,6 +99,7 @@ neither head itself (Hermitian) nor head with the sites permuted (as a hopping):
 dagger, expands like head, and ToSpinChargeBasis recognizes it.";
 $SpinSymbols::usage = "$SpinSymbols is the list of the symbols used as spins (updated automatically).";
 
+(* ----------------------------------------------------------- Gaussian states *)
 GaussianState::usage = "GaussianState[symmetries] is the Gaussian state with the given symmetries, written with one amplitude for each contraction: \
 <cDag[i, s] c[j, t]> = \[Chi][i, j, s, t] (the hopping; on one site the densities and <S^+_i> = \[Chi][i, i, \[UpArrow], \[DownArrow]]) and <c[i, s] c[j, t]> = \[CapitalDelta][i, j, s, t] \
 (the pairing). GaussianState[] has every contraction; a symmetry removes indices: \"Charge\" (particle number conserved: no pairing), \"SpinRotationZ\" \
@@ -121,6 +126,7 @@ $State::usage = "$State is the Gaussian state used when none is given (default S
 on one site the densities, and \[Chi][i, i] the density per spin. Modes with more labels: \[Chi][i, j, o, o', s, t], the labels grouped by type.";
 \[CapitalDelta]::usage = "\[CapitalDelta][i, j, s, t] = <c[i, s] c[j, t]> is the pairing of a Gaussian state, written with the modes in canonical order; with SU(2) \
 \[CapitalDelta][i, j] = <c[i, \[UpArrow]] c[j, \[DownArrow]]> is the singlet pairing, symmetric in the sites.";
+(* ----------------------------------------- Wick's theorem and the mean field *)
 WickVEV::usage = "WickVEV[expr, state] is the expectation value of expr in the Gaussian state, by Wick's theorem; WickVEV[expr] uses $State. \
 Options: \"NormalOrder\" -> False applies Wick without normal ordering first; \"MaxOrder\" -> m keeps only the terms with at most m contractions \
 between different sites.";
@@ -130,6 +136,7 @@ normal-ordered product O1...O2n becomes Sum_{p<q} (-1)^(p+q+1) Op Oq <rest> - (n
 rest replaced by its expectation value. The result is quadratic, with the same expectation value and the same first variation as expr \
 (the variational principle of HFB). MeanField[expr] uses $State.";
 
+(* ------------------------------------------------------------------ formulas *)
 ToTeX::usage = "ToTeX[expr] is the LaTeX of an expression of FermiWick: ladder and local operators (c^\\dagger_{1\\uparrow}, S^z_1, D_1, ...), \
 spin operators, amplitudes (\[Chi]_{ij}, \[CapitalDelta]_{ij}, their spin components) and spins.";
 WickPairings::usage = "WickPairings[product, state] lists the pairings of a product of ladder operators that do not vanish in the state, \
@@ -141,6 +148,7 @@ its pairings drawn as contractions = their values = the result. The contractions
 WickTeX::mono = "`1` is not a single product of ladder operators c, cDag (write composite operators with ToLadderBasis first).";
 WickTeX::levels = "More than 9 nested contractions: simpler-wick cannot draw them.";
 
+(* ---------------------------------------------- hoppings in a magnetic field *)
 DefinePeierlsHopping::usage ="DefinePeierlsHopping[t, \[CurlyPhi]] makes Subscript[t, a, b] = t E^(I Subscript[\[CurlyPhi], a, b]), with antisymmetric phases \
 Subscript[\[CurlyPhi], b, a] = -Subscript[\[CurlyPhi], a, b].";
 DefineFlux::usage = "DefineFlux[\[CurlyPhi], {i, j, k, ...}, \[CapitalPhi]] makes the sum of the phases around the oriented loop i\[Rule]j\[Rule]k\[Rule]...\[Rule]i equal to \[CapitalPhi], \

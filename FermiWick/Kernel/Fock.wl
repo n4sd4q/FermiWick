@@ -26,6 +26,7 @@
 
 BeginPackage["FermiWick`Fock`", {"FermiWick`"}];
 
+(* --------------------------------------------------- Fock spaces and sectors *)
 FockSpace::usage = "FockSpace[sites] is the Fock space of spin-1/2 fermions on the sites, with the modes c[i, s]; \
 FockSpace[sites, \"Orbitals\" -> {o1, ...}] has the modes c[i, o, s], and \"Spins\" -> None gives spinless modes c[i] (or \
 c[i, o]); \"Spins\" -> {s1, s2} names the two spins (s1 is up). The modes are numbered site by site, then orbital, spin \
@@ -42,6 +43,7 @@ BasisState::usage = "BasisState[space or sector, occupations] gives the basis ve
 StateToKet::usage = "StateToKet[space or sector, vector] writes a state as a combination of kets labelled by the local occupations \
 (0, \[UpArrow], \[DownArrow], \[UpArrow]\[DownArrow] for spin 1/2).";
 
+(* ----------------------------------------------------- operators as matrices *)
 FockMatrix::usage = "FockMatrix[expr, target] is the matrix of an operator of FermiWick: ladder operators c, cDag, composite operators \
 (nOp, SzOp, SpOp, DOp, Bdag, ...), operators defined with DefineOperator, products with ** in the order written, and commuting \
 coefficients (numbers or symbols). target is a space, a sector (the image sector is found from the change of N, Sz and of every \
@@ -54,6 +56,7 @@ first..last (all by default): P c_alpha P^-1 = c^dagger_alpha for those modes, w
 exp(-I Pi Sum_alpha (alpha - 1) n_alpha) on the image.";
 TimeReversal::usage = "TimeReversal[space] gives <|\"U\" -> U, \"Apply\" -> f, \"Inverse\" -> finv|>: the antiunitary T = U K for spin-1/2 \
 fermions, with f[v] = U.Conjugate[v].";
+(* ----------------------------- spectra, thermodynamics and Green's functions *)
 SectorBlock::usage = "SectorBlock[H, sector] extracts from a full-space matrix H the block of the sector.";
 LowestStates::usage = "LowestStates[H, k] gives {energies, vectors} of the k lowest eigenstates of the Hermitian matrix H (dense below \
 $FockDenseLimit, Arnoldi above; for k > 1 Arnoldi is run from several starting vectors and H is diagonalised in their span, \
@@ -75,6 +78,7 @@ particle numbers kept, default All: one number gives the canonical ensemble), \"
 GrandPotential::usage = "GrandPotential[H, space, T, \[Mu]] is \[CapitalOmega] = -T Log[Z], with Z = PartitionFunction[H, space, T, \[Mu]]; with numbers it is \
 computed from the lowest level, without overflow at low temperature, and at T = 0 it is the lowest value of H - \[Mu] N. Options as PartitionFunction.";
 GreenMatrix::usage = "GreenMatrix[g, z] evaluates the Green's function g returned by LehmannGreen at the complex frequency z.";
+(* -------------------------------------------------- the cache and the limits *)
 ClearFockCache::usage = "ClearFockCache[] forgets the sectors built so far (they are cached by space and constraints).";
 $FockFullLimit::usage = "$FockFullLimit is the largest number of modes for which sectors without a fixed particle number, which need the \
 whole space, are built (default 24).";

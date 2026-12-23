@@ -10,6 +10,8 @@
   form, $1/(z+\mu\pm t-\Sigma(z))$, and at a temperature as its poles with their Boltzmann weights, on the whole Fock space.
   In the showcase, the wiki, the manual, the guided tour and the video (one card on the partition function, two on the
   Green's function).
+- The website has a page of the functions, with a field to find one: what each does, as `?` prints it. The names in the code of
+  the examples link to it.
 - The demo video is the session of the README, as a notebook that writes itself; the mark printed when the package is loaded is
   flat, as the logo.
 - The website and the README open with a result, Wick's theorem written out by `WickTeX`, and have a plainer look: the page

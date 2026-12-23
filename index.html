@@ -120,6 +120,8 @@ h1 { position: relative; margin: 0; font-size: 64px; line-height: 68px; font-wei
 .result { min-height: 24px; overflow-x: auto; overflow-y: hidden; }
 .result > svg { display: block; max-width: none; margin-right: 0 !important; }
 .fn { color: var(--accent); }
+a.fn { text-decoration: none; }
+a.fn:hover { text-decoration: underline; }
 .comment { color: var(--ink-3); }
 .string { color: var(--ink-2); }
 
@@ -178,6 +180,24 @@ figure { margin: 0; }
 .rows .what { max-width: 640px; color: var(--ink-2); }
 .rows .kind { color: var(--ink-3); font-size: 16px; }
 .rows.documents > li { grid-template-columns: 224px minmax(0, 1fr) 140px; }
+
+/* the functions of a package: a field to find one, the list by groups, what each does */
+.find { display: flex; align-items: baseline; gap: 16px; margin: 28px 0 0; }
+.find[hidden], .reference [hidden] { display: none; }
+.find input { width: 100%; max-width: 384px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--rule-strong); border-radius: 0;
+  background: none; color: var(--ink); font: 17px/24px var(--text); }
+.find input::placeholder { color: var(--ink-3); opacity: 1; }
+.find input:focus { outline: none; border-color: var(--accent); }
+.find span { color: var(--ink-3); font-size: 16px; }
+.rows.index .what { max-width: none; line-height: 26px; }
+.rows.index .what a { display: inline-block; margin-right: 12px; text-decoration: none; }
+.rows.index a:hover { text-decoration: underline; }
+.rows.index a.off { color: var(--rule-strong); }
+.entry { max-width: 720px; margin: 0 0 28px; }
+.entry h3 { margin: 0 0 4px; font: 16px/28px var(--code); }
+.entry h3 a { text-decoration: none; }
+.entry h3 a:hover, .entry:target h3 a { text-decoration: underline; }
+.entry p { margin: 0 0 8px; }
 .after { margin-top: 24px; }
 
 /* the foot of the page */
@@ -185,6 +205,11 @@ figure { margin: 0; }
 .foot p { max-width: 672px; margin: 0 0 8px; }
 
 /* narrow windows: the labels go over the cells, the names of the rows over their text */
+/* on a wide screen the top of the page stays in sight */
+@media (min-width: 1001px) {
+  html { scroll-padding-top: 80px; }
+  .top { position: sticky; top: 0; z-index: 2; padding: 20px 0 12px; background: var(--paper); }
+}
 @media (max-width: 1000px) {
   .page { padding: 0 24px; }
   .mark { position: static; display: block; margin: 0 0 12px -4px; }
@@ -218,14 +243,14 @@ figure { margin: 0; }
 <body id="top">
 <a class="skip" href="#main">Skip to the content</a>
 <div class="page">
-<header class="top"><nav aria-label="Sections"><ul><li><a href="#what">What it does</a></li><li><a href="#example">Example</a></li><li><a href="#install">Install</a></li><li><a href="#docs">Documentation</a></li><li><a href="#cite">Cite</a></li></ul></nav><ul class="away"><li><a href="https://n4sd4q.github.io/">All packages</a></li><li><a href="https://github.com/n4sd4q/FermiWick">GitHub</a></li></ul><button class="theme" id="theme" type="button" aria-label="Switch between the light and the dark page"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg></button></header>
+<header class="top"><nav aria-label="Sections"><ul><li><a href="#what">What it does</a></li><li><a href="#example">Example</a></li><li><a href="functions.html">Functions</a></li><li><a href="#install">Install</a></li><li><a href="#docs">Documentation</a></li><li><a href="#cite">Cite</a></li></ul></nav><ul class="away"><li><a href="https://n4sd4q.github.io/">All packages</a></li><li><a href="https://github.com/n4sd4q/FermiWick">GitHub</a></li></ul><button class="theme" id="theme" type="button" aria-label="Switch between the light and the dark page"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg></button></header>
 <main id="main">
 <div class="opening">
 <h1><svg class="mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><g fill="none" stroke-linecap="butt" stroke-linejoin="round"><path d="M24 88.0 V44 Q24 29 39 29 H89 Q104 29 104 44 V86.9" stroke="currentColor" stroke-width="7.5"/><path class="tint" d="M50 86.9 V65 Q50 54 61 54 H67 Q78 54 78 65 V88.0" stroke="currentColor" stroke-width="7.5"/></g><path d="M 57.5 29.0 L 69.5 21.5 L 69.5 36.5 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path class="tint" d="M 70.5 54.0 L 59.3 47.0 L 59.3 61.0 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="95" r="8.5" fill="currentColor"/><circle class="tint" cx="50" cy="95" r="7" fill="none" stroke="currentColor" stroke-width="4.2"/><circle class="tint" cx="78" cy="95" r="8.5" fill="currentColor"/><circle cx="104" cy="95" r="7" fill="none" stroke="currentColor" stroke-width="4.2"/></svg>FermiWick</h1>
 <p class="tagline">Fermion operators, as symbols and as matrices</p>
 <p class="about">Wick’s theorem, mean field, Gutzwiller projectors and exact diagonalisation, in the Wolfram Language</p>
-<div class="cells"><div class="cell"><div class="in"><span class="label">In[1]:=</span><pre><code>Needs[<span class="string">&quot;FermiWick`&quot;</span>]</code></pre></div></div><div class="cell evaluated"><div class="in"><span class="label">In[2]:=</span><pre><code><span class="fn">WickTeX</span>[<span class="fn">cDag</span>[1, <span class="fn">SpinUp</span>] ** <span class="fn">cDag</span>[2, <span class="fn">SpinDown</span>] ** <span class="fn">c</span>[3, <span class="fn">SpinDown</span>] ** <span class="fn">c</span>[4, <span class="fn">SpinUp</span>],
-  <span class="fn">SpinSingletState</span>[<span class="string">&quot;Pairing&quot;</span> -&gt; Δ]]</code></pre></div><div class="out" style="--axis: 75%"><span class="label">Out[2]=</span><div class="result"><div class="wide"><svg role="img" aria-label="Wick&#x27;s theorem for c-dagger 1 up, c-dagger 2 down, c 3 down, c 4 up in a pairing state: two pairings drawn as contractions, equal to Delta 34 Delta 12 star plus chi 14 chi 23" style="display: block; width: 760px; max-width: 100%; height: auto;" stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 272.04 36.9">
+<div class="cells"><div class="cell"><div class="in"><span class="label">In[1]:=</span><pre><code>Needs[<span class="string">&quot;FermiWick`&quot;</span>]</code></pre></div></div><div class="cell evaluated"><div class="in"><span class="label">In[2]:=</span><pre><code><a class="fn" href="functions.html#WickTeX">WickTeX</a>[<a class="fn" href="functions.html#cDag">cDag</a>[1, <a class="fn" href="functions.html#SpinUp">SpinUp</a>] ** <a class="fn" href="functions.html#cDag">cDag</a>[2, <a class="fn" href="functions.html#SpinDown">SpinDown</a>] ** <a class="fn" href="functions.html#c">c</a>[3, <a class="fn" href="functions.html#SpinDown">SpinDown</a>] ** <a class="fn" href="functions.html#c">c</a>[4, <a class="fn" href="functions.html#SpinUp">SpinUp</a>],
+  <a class="fn" href="functions.html#SpinSingletState">SpinSingletState</a>[<span class="string">&quot;Pairing&quot;</span> -&gt; Δ]]</code></pre></div><div class="out" style="--axis: 75%"><span class="label">Out[2]=</span><div class="result"><div class="wide"><svg role="img" aria-label="Wick&#x27;s theorem for c-dagger 1 up, c-dagger 2 down, c 3 down, c 4 up in a pairing state: two pairings drawn as contractions, equal to Delta 34 Delta 12 star plus chi 14 chi 23" style="display: block; width: 760px; max-width: 100%; height: auto;" stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 272.04 36.9">
 <defs>
 <g>
 <g id="Documentation-readme_wick-svg-glyph-0-0">
@@ -757,7 +782,7 @@ figure { margin: 0; }
 <div class="flow"><p>One session, from the ladder operators to a solved model (the matrices are a module of their own):</p>
 <div class="cell"><div class="in"><span class="label">In[1]:=</span><pre><code>Needs[<span class="string">&quot;FermiWick`&quot;</span>]; Needs[<span class="string">&quot;FermiWick`Fock`&quot;</span>]</code></pre></div></div>
 <p><code>c[i, s]</code> annihilates and <code>cDag[i, s]</code> creates a fermion on site <code>i</code> with spin <code>s</code>; <code>**</code> multiplies in the order written, and <code>NormalOrder</code> brings the creators to the left:</p>
-<div class="cell evaluated"><div class="in"><span class="label">In[2]:=</span><pre><code><span class="fn">NormalOrder</span>[<span class="fn">c</span>[1, <span class="fn">SpinUp</span>] ** <span class="fn">cDag</span>[1, <span class="fn">SpinUp</span>]]</code></pre></div><div class="out" style="--axis: 16px"><span class="label">Out[2]=</span><div class="result"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="4.926em" height="1.754em" role="img" aria-label="1-c^\dagger_{1\uparrow}c_{1\uparrow}" style="vertical-align: -0.609em; margin: 0 -0.11em" viewBox="0 0 44.61 15.883">
+<div class="cell evaluated"><div class="in"><span class="label">In[2]:=</span><pre><code><a class="fn" href="functions.html#NormalOrder">NormalOrder</a>[<a class="fn" href="functions.html#c">c</a>[1, <a class="fn" href="functions.html#SpinUp">SpinUp</a>] ** <a class="fn" href="functions.html#cDag">cDag</a>[1, <a class="fn" href="functions.html#SpinUp">SpinUp</a>]]</code></pre></div><div class="out" style="--axis: 16px"><span class="label">Out[2]=</span><div class="result"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="4.926em" height="1.754em" role="img" aria-label="1-c^\dagger_{1\uparrow}c_{1\uparrow}" style="vertical-align: -0.609em; margin: 0 -0.11em" viewBox="0 0 44.61 15.883">
 <defs>
 <g>
 <g id="mf26904b7-glyph-0-0">
@@ -814,7 +839,7 @@ figure { margin: 0; }
 </g>
 </svg></div></div></div>
 <p>Products of ladder operators are read back as spins and densities, with the sites left as symbols. This one is the exchange of two electrons:</p>
-<div class="cell evaluated"><div class="in"><span class="label">In[3]:=</span><pre><code><span class="fn">ToSpinChargeBasis</span>[1/2 Sum[<span class="fn">cDag</span>[i, s] ** <span class="fn">c</span>[i, r] ** <span class="fn">cDag</span>[j, r] ** <span class="fn">c</span>[j, s], {s, <span class="fn">$Spins</span>}, {r, <span class="fn">$Spins</span>}]]</code></pre></div><div class="out" style="--axis: 24px"><span class="label">Out[3]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="7.068em" height="2.494em" role="img" aria-label="\mathbf S_{i}\cdot\mathbf S_{j}+\frac{1}{4} n_{i}n_{j}" style="vertical-align: -0.871em; margin: 0 -0.11em" viewBox="0 0 64.01 22.585">
+<div class="cell evaluated"><div class="in"><span class="label">In[3]:=</span><pre><code><a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a>[1/2 Sum[<a class="fn" href="functions.html#cDag">cDag</a>[i, s] ** <a class="fn" href="functions.html#c">c</a>[i, r] ** <a class="fn" href="functions.html#cDag">cDag</a>[j, r] ** <a class="fn" href="functions.html#c">c</a>[j, s], {s, <a class="fn" href="functions.html#$Spins">$Spins</a>}, {r, <a class="fn" href="functions.html#$Spins">$Spins</a>}]]</code></pre></div><div class="out" style="--axis: 24px"><span class="label">Out[3]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="7.068em" height="2.494em" role="img" aria-label="\mathbf S_{i}\cdot\mathbf S_{j}+\frac{1}{4} n_{i}n_{j}" style="vertical-align: -0.871em; margin: 0 -0.11em" viewBox="0 0 64.01 22.585">
 <defs>
 <g>
 <g id="me3a70c7f-glyph-0-0">
@@ -952,10 +977,10 @@ figure { margin: 0; }
 <use xlink:href="#m98c41403-glyph-0-2" x="38.068923" y="9.658313"/>
 </g>
 </svg>:</span></p>
-<div class="cell evaluated"><div class="in"><span class="label">In[4]:=</span><pre><code>hop = -t Sum[<span class="fn">PlusHC</span>[<span class="fn">cDag</span>[1, s] ** <span class="fn">c</span>[2, s]], {s, <span class="fn">$Spins</span>}];
-P = <span class="fn">SingleOccupationProjector</span>[1] ** <span class="fn">SingleOccupationProjector</span>[2];
-exchange = <span class="fn">ToSpinChargeBasis</span>[-P ** hop ** hop ** P/U];
-<span class="fn">ToSpinChargeBasis</span>[exchange /. {<span class="fn">nTotOp</span>[_] -&gt; 1, <span class="fn">DOp</span>[_] -&gt; 0}]</code></pre></div><div class="out" style="--axis: 28px"><span class="label">Out[7]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="7.473em" height="2.710em" role="img" aria-label="\frac{4 t^2 \mathbf S_{1}\cdot\mathbf S_{2}}{U}-\frac{t^2}{U}" style="vertical-align: -0.885em; margin: 0 -0.11em" viewBox="0 0 67.684 24.549">
+<div class="cell evaluated"><div class="in"><span class="label">In[4]:=</span><pre><code>hop = -t Sum[<a class="fn" href="functions.html#PlusHC">PlusHC</a>[<a class="fn" href="functions.html#cDag">cDag</a>[1, s] ** <a class="fn" href="functions.html#c">c</a>[2, s]], {s, <a class="fn" href="functions.html#$Spins">$Spins</a>}];
+P = <a class="fn" href="functions.html#SingleOccupationProjector">SingleOccupationProjector</a>[1] ** <a class="fn" href="functions.html#SingleOccupationProjector">SingleOccupationProjector</a>[2];
+exchange = <a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a>[-P ** hop ** hop ** P/U];
+<a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a>[exchange /. {<a class="fn" href="functions.html#nTotOp">nTotOp</a>[_] -&gt; 1, <a class="fn" href="functions.html#DOp">DOp</a>[_] -&gt; 0}]</code></pre></div><div class="out" style="--axis: 28px"><span class="label">Out[7]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="7.473em" height="2.710em" role="img" aria-label="\frac{4 t^2 \mathbf S_{1}\cdot\mathbf S_{2}}{U}-\frac{t^2}{U}" style="vertical-align: -0.885em; margin: 0 -0.11em" viewBox="0 0 67.684 24.549">
 <defs>
 <g>
 <g id="mbe04953d-glyph-0-0">
@@ -1038,9 +1063,9 @@ exchange = <span class="fn">ToSpinChargeBasis</span>[-P ** hop ** hop ** P/U];
 <use xlink:href="#m974cbba7-glyph-0-0" x="1.026428" y="7.55011"/>
 </g>
 </svg></span> give, at third order, a term that breaks time reversal, the scalar chirality:</p>
-<div class="cell evaluated"><div class="in"><span class="label">In[8]:=</span><pre><code>hop = -t Sum[<span class="fn">PlusHC</span>[E^(I Φ/3) <span class="fn">cDag</span>[i, s] ** <span class="fn">c</span>[Mod[i, 3] + 1, s]], {i, 3}, {s, <span class="fn">$Spins</span>}];
-P = <span class="fn">SingleOccupationProjector</span>[1] ** <span class="fn">SingleOccupationProjector</span>[2] ** <span class="fn">SingleOccupationProjector</span>[3];
-Simplify[ExpToTrig[<span class="fn">ToSpinChargeBasis</span>[P ** hop ** hop ** hop ** P/U^2]]]</code></pre></div><div class="out" style="--axis: 28px"><span class="label">Out[10]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="12.395em" height="2.724em" role="img" aria-label="\frac{24 t^3 \mathbf S_{1}\cdot(\mathbf S_{2}\times\mathbf S_{3}) \sin (\Phi )}{U^2}" style="vertical-align: -0.899em; margin: 0 -0.11em" viewBox="0 0 112.263 24.669">
+<div class="cell evaluated"><div class="in"><span class="label">In[8]:=</span><pre><code>hop = -t Sum[<a class="fn" href="functions.html#PlusHC">PlusHC</a>[E^(I Φ/3) <a class="fn" href="functions.html#cDag">cDag</a>[i, s] ** <a class="fn" href="functions.html#c">c</a>[Mod[i, 3] + 1, s]], {i, 3}, {s, <a class="fn" href="functions.html#$Spins">$Spins</a>}];
+P = <a class="fn" href="functions.html#SingleOccupationProjector">SingleOccupationProjector</a>[1] ** <a class="fn" href="functions.html#SingleOccupationProjector">SingleOccupationProjector</a>[2] ** <a class="fn" href="functions.html#SingleOccupationProjector">SingleOccupationProjector</a>[3];
+Simplify[ExpToTrig[<a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a>[P ** hop ** hop ** hop ** P/U^2]]]</code></pre></div><div class="out" style="--axis: 28px"><span class="label">Out[10]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="12.395em" height="2.724em" role="img" aria-label="\frac{24 t^3 \mathbf S_{1}\cdot(\mathbf S_{2}\times\mathbf S_{3}) \sin (\Phi )}{U^2}" style="vertical-align: -0.899em; margin: 0 -0.11em" viewBox="0 0 112.263 24.669">
 <defs>
 <g>
 <g id="m62e1c700-glyph-0-0">
@@ -1256,8 +1281,8 @@ Simplify[ExpToTrig[<span class="fn">ToSpinChargeBasis</span>[P ** hop ** hop ** 
 </g>
 </g>
 </svg>.</span> Its spectrum:</p>
-<div class="cell evaluated"><div class="in"><span class="label">In[11]:=</span><pre><code>H = -t Sum[<span class="fn">PlusHC</span>[<span class="fn">cDag</span>[1, s] ** <span class="fn">c</span>[2, s]], {s, <span class="fn">$Spins</span>}] + U/2 Sum[(<span class="fn">nTotOp</span>[i] - 1)^2, {i, 2}];
-Eigenvalues[Normal[<span class="fn">FockMatrix</span>[H, <span class="fn">FockSector</span>[<span class="fn">FockSpace</span>[{1, 2}], <span class="string">&quot;N&quot;</span> -&gt; 2, <span class="string">&quot;Sz&quot;</span> -&gt; 0]]]]</code></pre></div><div class="out" style="--axis: 26px"><span class="label">Out[12]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="25.778em" height="2.859em" role="img" aria-label="\left\{0,U,\frac{1}{2} \left(U-\sqrt{16 t^2+U^2}\right),\frac{1}{2} \left(\sqrt{16 t^2+U^2}+U\right)\right\}" style="vertical-align: -1.154em; margin: 0 -0.11em" viewBox="0 0 233.469 25.893">
+<div class="cell evaluated"><div class="in"><span class="label">In[11]:=</span><pre><code>H = -t Sum[<a class="fn" href="functions.html#PlusHC">PlusHC</a>[<a class="fn" href="functions.html#cDag">cDag</a>[1, s] ** <a class="fn" href="functions.html#c">c</a>[2, s]], {s, <a class="fn" href="functions.html#$Spins">$Spins</a>}] + U/2 Sum[(<a class="fn" href="functions.html#nTotOp">nTotOp</a>[i] - 1)^2, {i, 2}];
+Eigenvalues[Normal[<a class="fn" href="functions.html#FockMatrix">FockMatrix</a>[H, <a class="fn" href="functions.html#FockSector">FockSector</a>[<a class="fn" href="functions.html#FockSpace">FockSpace</a>[{1, 2}], <span class="string">&quot;N&quot;</span> -&gt; 2, <span class="string">&quot;Sz&quot;</span> -&gt; 0]]]]</code></pre></div><div class="out" style="--axis: 26px"><span class="label">Out[12]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="25.778em" height="2.859em" role="img" aria-label="\left\{0,U,\frac{1}{2} \left(U-\sqrt{16 t^2+U^2}\right),\frac{1}{2} \left(\sqrt{16 t^2+U^2}+U\right)\right\}" style="vertical-align: -1.154em; margin: 0 -0.11em" viewBox="0 0 233.469 25.893">
 <defs>
 <g>
 <g id="m1857fd74-glyph-0-0">
@@ -1435,7 +1460,7 @@ Eigenvalues[Normal[<span class="fn">FockMatrix</span>[H, <span class="fn">FockSe
 <use xlink:href="#m1a66fba7-glyph-1-1" x="9.606385" y="7.637934"/>
 </g>
 </svg>;</span> the energy of the dimer in it:</p>
-<div class="cell evaluated"><div class="in"><span class="label">In[13]:=</span><pre><code><span class="fn">WickVEV</span>[H, <span class="fn">SpinSingletState</span>[]]</code></pre></div><div class="out" style="--axis: 24px"><span class="label">Out[13]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="10.043em" height="2.487em" role="img" aria-label="-2 t \chi_{12}^*-2 t \chi_{12}+\frac{U}{2}" style="vertical-align: -0.871em; margin: 0 -0.11em" viewBox="0 0 90.956 22.52">
+<div class="cell evaluated"><div class="in"><span class="label">In[13]:=</span><pre><code><a class="fn" href="functions.html#WickVEV">WickVEV</a>[H, <a class="fn" href="functions.html#SpinSingletState">SpinSingletState</a>[]]</code></pre></div><div class="out" style="--axis: 24px"><span class="label">Out[13]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="10.043em" height="2.487em" role="img" aria-label="-2 t \chi_{12}^*-2 t \chi_{12}+\frac{U}{2}" style="vertical-align: -0.871em; margin: 0 -0.11em" viewBox="0 0 90.956 22.52">
 <defs>
 <g>
 <g id="m6bc244ee-glyph-0-0">
@@ -1573,8 +1598,8 @@ Eigenvalues[Normal[<span class="fn">FockMatrix</span>[H, <span class="fn">FockSe
 <use xlink:href="#m5354dde1-glyph-3-1" x="54.434218" y="8.371584"/>
 </g>
 </svg>,</span> a product of six fermions, needs a state that breaks time reversal too:</p>
-<div class="cell evaluated"><div class="in"><span class="label">In[14]:=</span><pre><code>{<span class="fn">WickVEV</span>[<span class="fn">SdotScrossS</span>[1, 2, 3], <span class="fn">GaussianState</span>[{<span class="string">&quot;SpinRotation&quot;</span>, <span class="string">&quot;Charge&quot;</span>}]],
- <span class="fn">WickVEV</span>[<span class="fn">SdotScrossS</span>[1, 2, 3], <span class="fn">GaussianState</span>[{<span class="string">&quot;SpinRotation&quot;</span>, <span class="string">&quot;Charge&quot;</span>, <span class="string">&quot;TimeReversal&quot;</span>}]]}</code></pre></div><div class="out" style="--axis: 26px"><span class="label">Out[14]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16.058em" height="2.859em" role="img" aria-label="\left\{\frac{3}{2} i \chi_{13} \chi_{12}^* \chi_{23}^*-\frac{3}{2} i \chi_{12} \chi_{23} \chi_{13}^*,0\right\}" style="vertical-align: -1.154em; margin: 0 -0.11em" viewBox="0 0 145.44 25.893">
+<div class="cell evaluated"><div class="in"><span class="label">In[14]:=</span><pre><code>{<a class="fn" href="functions.html#WickVEV">WickVEV</a>[<a class="fn" href="functions.html#SdotScrossS">SdotScrossS</a>[1, 2, 3], <a class="fn" href="functions.html#GaussianState">GaussianState</a>[{<span class="string">&quot;SpinRotation&quot;</span>, <span class="string">&quot;Charge&quot;</span>}]],
+ <a class="fn" href="functions.html#WickVEV">WickVEV</a>[<a class="fn" href="functions.html#SdotScrossS">SdotScrossS</a>[1, 2, 3], <a class="fn" href="functions.html#GaussianState">GaussianState</a>[{<span class="string">&quot;SpinRotation&quot;</span>, <span class="string">&quot;Charge&quot;</span>, <span class="string">&quot;TimeReversal&quot;</span>}]]}</code></pre></div><div class="out" style="--axis: 26px"><span class="label">Out[14]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16.058em" height="2.859em" role="img" aria-label="\left\{\frac{3}{2} i \chi_{13} \chi_{12}^* \chi_{23}^*-\frac{3}{2} i \chi_{12} \chi_{23} \chi_{13}^*,0\right\}" style="vertical-align: -1.154em; margin: 0 -0.11em" viewBox="0 0 145.44 25.893">
 <defs>
 <g>
 <g id="m89abb737-glyph-0-0">
@@ -1728,8 +1753,8 @@ Eigenvalues[Normal[<span class="fn">FockMatrix</span>[H, <span class="fn">FockSe
 <use xlink:href="#mb204d4ce-glyph-0-0" x="1.067352" y="5.654306"/>
 </g>
 </svg>:</span></p>
-<div class="cell evaluated"><div class="in"><span class="label">In[15]:=</span><pre><code>magnetic = <span class="fn">GaussianState</span>[{<span class="string">&quot;SpinRotationZ&quot;</span>, <span class="string">&quot;Charge&quot;</span>}, <span class="string">&quot;Filling&quot;</span> -&gt; 1/2, <span class="string">&quot;Magnetization&quot;</span> -&gt; m];
-<span class="fn">ToSpinChargeBasis</span>[<span class="fn">MeanField</span>[U <span class="fn">nOp</span>[1, <span class="fn">SpinUp</span>] ** <span class="fn">nOp</span>[1, <span class="fn">SpinDown</span>], magnetic]]</code></pre></div><div class="out" style="--axis: 24px"><span class="label">Out[16]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="13.934em" height="2.494em" role="img" aria-label="m^2 U-2 m S^z_{1} U+\frac{1}{2} n_{1} U-\frac{U}{4}" style="vertical-align: -0.871em; margin: 0 -0.11em" viewBox="0 0 126.203 22.585">
+<div class="cell evaluated"><div class="in"><span class="label">In[15]:=</span><pre><code>magnetic = <a class="fn" href="functions.html#GaussianState">GaussianState</a>[{<span class="string">&quot;SpinRotationZ&quot;</span>, <span class="string">&quot;Charge&quot;</span>}, <span class="string">&quot;Filling&quot;</span> -&gt; 1/2, <span class="string">&quot;Magnetization&quot;</span> -&gt; m];
+<a class="fn" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a>[<a class="fn" href="functions.html#MeanField">MeanField</a>[U <a class="fn" href="functions.html#nOp">nOp</a>[1, <a class="fn" href="functions.html#SpinUp">SpinUp</a>] ** <a class="fn" href="functions.html#nOp">nOp</a>[1, <a class="fn" href="functions.html#SpinDown">SpinDown</a>], magnetic]]</code></pre></div><div class="out" style="--axis: 24px"><span class="label">Out[16]=</span><div class="result"><svg stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="13.934em" height="2.494em" role="img" aria-label="m^2 U-2 m S^z_{1} U+\frac{1}{2} n_{1} U-\frac{U}{4}" style="vertical-align: -0.871em; margin: 0 -0.11em" viewBox="0 0 126.203 22.585">
 <defs>
 <g>
 <g id="m620e23d3-glyph-0-0">
@@ -1831,10 +1856,10 @@ Eigenvalues[Normal[<span class="fn">FockMatrix</span>[H, <span class="fn">FockSe
 </g>
 </svg></div></div></div>
 <p>On a larger cluster the matrices give the dynamics. The spectral function of a site of a six-site Hubbard ring at half filling, a Fock space of 4096 states, from the free electrons to the Mott insulator:</p>
-<div class="cell evaluated"><div class="in"><span class="label">In[17]:=</span><pre><code>ring[U_] := -Sum[<span class="fn">PlusHC</span>[<span class="fn">cDag</span>[i, s] ** <span class="fn">c</span>[Mod[i, 6] + 1, s]], {i, 6}, {s, <span class="fn">$Spins</span>}] +
-    U/2 Sum[(<span class="fn">nTotOp</span>[i] - 1)^2, {i, 6}];
-spectrum[U_] := With[{G = <span class="fn">LehmannGreen</span>[ring[U], <span class="fn">FockSpace</span>[Range[6]], {<span class="fn">c</span>[1, <span class="fn">SpinUp</span>]}]},
-    Table[{ω, -Im[<span class="fn">GreenMatrix</span>[G, ω + 0.1 I][[1, 1]]]/Pi}, {ω, -8, 8, 0.02}]];
+<div class="cell evaluated"><div class="in"><span class="label">In[17]:=</span><pre><code>ring[U_] := -Sum[<a class="fn" href="functions.html#PlusHC">PlusHC</a>[<a class="fn" href="functions.html#cDag">cDag</a>[i, s] ** <a class="fn" href="functions.html#c">c</a>[Mod[i, 6] + 1, s]], {i, 6}, {s, <a class="fn" href="functions.html#$Spins">$Spins</a>}] +
+    U/2 Sum[(<a class="fn" href="functions.html#nTotOp">nTotOp</a>[i] - 1)^2, {i, 6}];
+spectrum[U_] := With[{G = <a class="fn" href="functions.html#LehmannGreen">LehmannGreen</a>[ring[U], <a class="fn" href="functions.html#FockSpace">FockSpace</a>[Range[6]], {<a class="fn" href="functions.html#c">c</a>[1, <a class="fn" href="functions.html#SpinUp">SpinUp</a>]}]},
+    Table[{ω, -Im[<a class="fn" href="functions.html#GreenMatrix">GreenMatrix</a>[G, ω + 0.1 I][[1, 1]]]/Pi}, {ω, -8, 8, 0.02}]];
 ListLinePlot[Table[# + {0, U/4} &amp; /@ spectrum[U], {U, {9., 6., 3., 0.}}], Axes -&gt; False,
   PlotLabels -&gt; {<span class="string">&quot;U = 9t&quot;</span>, <span class="string">&quot;U = 6t&quot;</span>, <span class="string">&quot;U = 3t&quot;</span>, <span class="string">&quot;U = 0&quot;</span>}, Frame -&gt; {True, False, False, False},
   FrameLabel -&gt; {<span class="string">&quot;ω/t&quot;</span>, None}]</code></pre></div><div class="out"><span class="label">Out[19]=</span><div class="result"><svg role="img" aria-label="The spectral function of a six-site Hubbard ring for U = 0, 3, 6 and 9 t, one curve above the other: the four peaks of the free electrons move apart into two Hubbard bands, with a gap that grows with U" style="display: block; width: 760px; max-width: 100%; height: auto;" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 404 186">
@@ -1989,7 +2014,7 @@ Needs[<span class="string">&quot;FermiWick`Fock`&quot;</span>]         <span cla
 <div class="copyable"><pre><code id="copy-3">NotebookOpen[PacletObject[<span class="string">&quot;FermiWick&quot;</span>][<span class="string">&quot;AssetLocation&quot;</span>, <span class="string">&quot;Examples&quot;</span>]]</code></pre><button class="copy" type="button" data-copy="copy-3" aria-label="Copy this line">Copy</button></div>
 <p>In a notebook the package looks for a newer release on GitHub once a day; <code>$FermiWickUpdateCheck = False</code> before <code>Needs</code> turns this off (<a href="https://github.com/n4sd4q/FermiWick/blob/main/SECURITY.md"><code>SECURITY.md</code></a> says more). Other ways to install, and updating: the wiki’s <a href="https://github.com/n4sd4q/FermiWick/wiki/Installation">Installation</a> page.</p></div></section>
 <section id="docs"><h2>Documentation</h2>
-<ul class="rows documents"><li><span class="term"><a href="https://github.com/n4sd4q/FermiWick/blob/main/Examples.wl">Guided tour</a></span><span class="what">A notebook to run cell by cell, from the ladder operators to a solved model (<code>FermiWick/Examples.nb</code> in the paclet)</span><span class="kind">Notebook</span></li><li><span class="term"><a href="https://github.com/n4sd4q/FermiWick/wiki">Wiki</a></span><span class="what">Practical guides: writing operators, declaring a state, mean field, exact diagonalisation, LaTeX; a FAQ</span><span class="kind">On GitHub</span></li><li><span class="term"><a href="Showcase/FermiWick_Showcase.pdf">Showcase</a></span><span class="what">The package step by step, from the anticommutation relations to the parton mean field of a chiral spin model, the Brinkman–Rice transition and Hubbard clusters solved exactly</span><span class="kind">PDF, 20 pages</span></li><li><span class="term"><a href="Documentation/FermiWick_Manual.pdf">Manual</a></span><span class="what">Every function, option and convention, with examples</span><span class="kind">PDF, 18 pages</span></li><li><span class="term"><a href="https://github.com/n4sd4q/FermiWick/blob/main/CHANGELOG.md">Changelog</a></span><span class="what">What changed in each version</span><span class="kind">On GitHub</span></li></ul></section>
+<ul class="rows documents"><li><span class="term"><a href="https://github.com/n4sd4q/FermiWick/blob/main/Examples.wl">Guided tour</a></span><span class="what">A notebook to run cell by cell, from the ladder operators to a solved model (<code>FermiWick/Examples.nb</code> in the paclet)</span><span class="kind">Notebook</span></li><li><span class="term"><a href="https://github.com/n4sd4q/FermiWick/wiki">Wiki</a></span><span class="what">Practical guides: writing operators, declaring a state, mean field, exact diagonalisation, LaTeX; a FAQ</span><span class="kind">On GitHub</span></li><li><span class="term"><a href="Showcase/FermiWick_Showcase.pdf">Showcase</a></span><span class="what">The package step by step, from the anticommutation relations to the parton mean field of a chiral spin model, the Brinkman–Rice transition and Hubbard clusters solved exactly</span><span class="kind">PDF, 20 pages</span></li><li><span class="term"><a href="Documentation/FermiWick_Manual.pdf">Manual</a></span><span class="what">Every function, option and convention, with examples</span><span class="kind">PDF, 18 pages</span></li><li><span class="term"><a href="functions.html">Functions</a></span><span class="what">What each function does, in groups, with a field to find one</span><span class="kind">Interactive page</span></li><li><span class="term"><a href="https://github.com/n4sd4q/FermiWick/blob/main/CHANGELOG.md">Changelog</a></span><span class="what">What changed in each version</span><span class="kind">On GitHub</span></li></ul></section>
 <section id="checks"><h2>Checks</h2>
 <div class="text"><p>The tests (<code>math -script Tests/RunTests.wls</code>, 102 tests) check the algebra and the states, and the symbolic engine against the matrices: <code>WickVEV</code> and <code>MeanField</code> give the exact values in random Gibbs states of quadratic Hamiltonians with pairing, and the matrices agree with the Jordan–Wigner construction and with exact solutions of Hubbard clusters. <code>sh Development/check_docs.sh</code> runs the code of the showcase, the manual, the guided tour, the README and the wiki again, in fresh kernels, and compares it with what they print.</p></div></section>
 <section id="related"><h2>Related software</h2>

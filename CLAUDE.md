@@ -42,6 +42,9 @@ which is not versioned.
   (`ToString`) after it; `<!-- not run -->` before a block skips it; `--fill` writes the outputs where the page has `?`.
   Wiki math: no `\,` (`\thinspace`), no `<` or `>` (`\lt`, `\gt`: GitHub reads `<q` as a tag), no `)_`, `]_`, `}_`
   or `+_` (GitHub reads them as emphasis: subscript first).
+- `functions.html` — what each function does, on the website: the usage messages of the kernel in the groups of its comments
+  (`(* ------------ title *)` before the first message of a group), written by `make_site.py`; the names in the code of the
+  examples link to it.
 - `index.html` — the website (GitHub Pages serves main: https://n4sd4q.github.io/FermiWick/), **generated** by
   `python3 Development/make_site.py` from the README, `PacletInfo.wl`, `CITATION.cff` and the PDFs (formulas typeset by
   pdflatex, inlined as SVG); never edit it, run the script after changing its sources (`check_docs.sh` checks it). The script

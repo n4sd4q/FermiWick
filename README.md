@@ -237,6 +237,7 @@ turns this off ([`SECURITY.md`](SECURITY.md) says more). Other ways to install, 
 | [Wiki](https://github.com/n4sd4q/FermiWick/wiki) | practical guides: writing operators, declaring a state, mean field, exact diagonalisation, LaTeX; a FAQ |
 | [Showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) (PDF) | the package step by step, from the anticommutation relations to the parton mean field of a chiral spin model, the Brinkman–Rice transition and Hubbard clusters solved exactly |
 | [Manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) (PDF) | every function, option and convention, with examples |
+| [Functions](https://n4sd4q.github.io/FermiWick/functions.html) | what each function does, in groups, with a field to find one |
 | [Changelog](CHANGELOG.md) | what changed in each version |
 
 Every output printed in the documents is computed by the code shown before it.

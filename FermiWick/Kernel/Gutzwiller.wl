@@ -5,6 +5,7 @@
 
 BeginPackage["FermiWick`Gutzwiller`", {"FermiWick`"}];
 
+(* ----------------------------------------------------- Gutzwiller projectors *)
 GutzwillerProjector::usage = "GutzwillerProjector[i] = Sqrt[2] (Cos[\[Theta]] P1_i + Sin[\[Theta]] (P0_i + D_i)), the Gutzwiller operator at half filling \
 with the variational angle \[Theta] (\[Theta] = 0: projection on single occupation); with several sites it is the product.";
 \[Theta]::usage = "\[Theta] is the variational angle of GutzwillerProjector.";
