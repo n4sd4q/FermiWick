@@ -236,12 +236,12 @@ turns this off ([`SECURITY.md`](SECURITY.md) says more). Other ways to install, 
 
 | Document | Contents |
 |---|---|
-| [Website](https://n4sd4q.github.io/FermiWick/) | the package at a glance: what it does, the first example, installation, the documents |
+| [Website](https://n4sd4q.github.io/FermiWick/) | the package on one page: examples, what it does, installation, the documents |
 | [Guided tour](Examples.wl) | a notebook to run cell by cell, from the ladder operators to a solved model (`FermiWick/Examples.nb` in the paclet) |
-| [Wiki](https://github.com/n4sd4q/FermiWick/wiki) | practical guides: writing operators, declaring a state, mean field, exact diagonalisation, effective Hamiltonians, LaTeX; a FAQ |
+| [Guides](https://n4sd4q.github.io/FermiWick/guides/) | writing operators, declaring a state, mean field, exact diagonalisation, effective Hamiltonians, LaTeX; a FAQ (also as a [wiki](https://github.com/n4sd4q/FermiWick/wiki)) |
 | [Showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) (PDF) | the package step by step, from the anticommutation relations to the parton mean field of a chiral spin model, the Brinkman–Rice transition and Hubbard clusters solved exactly |
 | [Manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) (PDF) | every function, option and convention, with examples |
-| [Functions](https://n4sd4q.github.io/FermiWick/functions.html) | what each function does, in groups, with a field to find one |
+| [Functions](https://n4sd4q.github.io/FermiWick/guides/functions.html) | what each function does, by task and in groups, with an example and a search |
 | [Changelog](CHANGELOG.md) | what changed in each version |
 
 Every output printed in the documents is computed by the code shown before it.

@@ -42,15 +42,13 @@ which is not versioned.
   (`ToString`) after it; `<!-- not run -->` before a block skips it; `--fill` writes the outputs where the page has `?`.
   Wiki math: no `\,` (`\thinspace`), no `<` or `>` (`\lt`, `\gt`: GitHub reads `<q` as a tag), no `)_`, `]_`, `}_`
   or `+_` (GitHub reads them as emphasis: subscript first).
-- `functions.html` — what each function does, on the website: the usage messages of the kernel in the groups of its comments
-  (`(* ------------ title *)` before the first message of a group), written by `make_site.py`; the names in the code of the
-  examples link to it.
-- `index.html` — the website (GitHub Pages serves main: https://n4sd4q.github.io/FermiWick/), **generated** by
-  `python3 Development/make_site.py` from the README, `PacletInfo.wl`, `CITATION.cff` and the PDFs (formulas typeset by
-  pdflatex, inlined as SVG); never edit it, run the script after changing its sources (`check_docs.sh` checks it). The script
-  reads the README by its structure (the opening, the sections by their titles, "- Name: what it is" in What it does, the
-  number of tests in Checks) and stops with a message where it does not find it. `.nojekyll` (empty) lets Pages serve the
-  files as they are.
+- `index.html` and `guides/`: the website (GitHub Pages serves main: https://n4sd4q.github.io/FermiWick/), **generated** by
+  `python3 Development/make_site.py`, which calls the repository of the common site (github.com/n4sd4q/n4sd4q.github.io,
+  `design/layouts/publish.py`), a folder next to this one; never edit them. The words and the examples of the front page are there,
+  `design/layouts/content/fermiwick/content.toml`; `guides/` has the pages of `wiki/`, and `functions.html`: the usage messages of
+  the kernel in the groups of its comments (`(* ------------ title *)` before the first message of a group), each with its first
+  example in the manual, after the table *Which function do I need* of the FAQ. Run the script after changing any of these.
+  `.nojekyll` (empty) lets Pages serve the files as they are.
 - The common look of the packages: `Development/n4sd4q.sty` with `n4sd4q-palette.tex` (the style of the PDFs, read through
   `TEXINPUTS` by the build scripts), `Development/family_site.py`, `family.css`, `fonts.css` and `palette.json` (the website)
   and the logos in `Logo/` are copies of the files of the hub (github.com/n4sd4q/n4sd4q.github.io, `design/`): change them
