@@ -262,6 +262,10 @@ VerificationTest[With[{h = U Sum[DOp[d[m]], {m, 3}] + Sum[(U - 5 J/2) nTotOp[d[m
    Sort[Tally[Simplify[Eigenvalues[Normal[FockMatrix[h, FockSector[FockSpace[{d[1], d[2], d[3]}], "N" -> 2]]]]]]]],
   Sort[{{U - 3 J, 9}, {U - J, 5}, {U + 2 J, 1}}], TestID -> "Orbitals as sites: the multiplets of the Kanamori interaction"]
 (* the general form: a large part, a perturbation, a projector on the states at low energy *)
+VerificationTest[With[{heff = Expand[SchriefferWolff[{ud (DOp[1] + DOp[2]) + e nTotOp["p"] + uo DOp["p"], w Sum[PlusHC[cDag[i, s] ** c["p", s]], {i, 2}, {s, $Spins}]},
+      SingleOccupationProjector[1] ** SingleOccupationProjector[2] ** EmptyProjector["p"], 4]]},
+   {Simplify[Coefficient[heff, SdotS[1, 2]] - 4 w^4/e^2 (1/ud + 2/(2 e + uo))], Union[Cases[heff, _SdotS, Infinity]]}],
+  {0, {SdotS[1, 2]}}, TestID -> "SchriefferWolff: the superexchange through an oxygen, with states of other numbers of electrons at the same energy"]
 anderson = {\[Epsilon] nTotOp["d"] + U DOp["d"], w Sum[PlusHC[cDag["d", s] ** c[0, s]], {s, $Spins}]};
 VerificationTest[Simplify[SchriefferWolff[anderson, SingleOccupationProjector["d"], 2] - (\[Epsilon] + w^2/\[Epsilon] + 2 w^2 (1/(U + \[Epsilon]) - 1/\[Epsilon]) SdotS[0, "d"] - w^2/2 (1/\[Epsilon] + 1/(U + \[Epsilon])) nTotOp[0])],
   0, TestID -> "SchriefferWolff: from the Anderson to the Kondo model"]

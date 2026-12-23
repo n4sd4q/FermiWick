@@ -751,19 +751,23 @@ SchriefferWolff[H : Except[_List], U_ /; ! NumericQ[U] && ! ListQ[U], order : (_
     True, localStrings[total, OccupationBasis[sector][[low]], space["Sites"]]]];
 
 (* The general case: a large part H0 diagonal in the occupations, a perturbation V, and the states at low energy, those on which the projector is 1, all with
-   the same energy of H0. The whole Fock space of the cluster is used, so that the result holds for any number of electrons. *)
+   the same energy of H0. The whole Fock space of the cluster is used, so that the result holds for every number of electrons that the projector allows; the
+   other states count only if V can reach them, that is, if they have the number of electrons and the S^z of a state chosen, when V conserves them. *)
 SchriefferWolff[{H0_, V_}, projector_, order : (_Integer?Positive | {_Integer?Positive}), opts : OptionsPattern[]] :=
-  Module[{space = clusterOf[H0 + V + projector], sector, h, p, low, high, e0, gaps, v, orders, total, states, n = First[Flatten[{order}]]},
+  Module[{space = clusterOf[H0 + V + projector], sector, h, p, low, high, e0, gaps, v, orders, total, states, terms, labels, n = First[Flatten[{order}]]},
    sector = FockSector[space]; If[! FockSectorQ[sector], Return[$Failed]];
    {h, p} = fockOperator[{sector, sector}, fockTerms[space, #]] & /@ {H0, projector};
    If[! AllTrue[Join[h["NonzeroPositions"], p["NonzeroPositions"]], #[[1]] == #[[2]] &], Message[SchriefferWolff::diagonal, "{H0, projector}"]; Return[$Failed]];
-   {h, p} = Normal[Diagonal[#]] & /@ {h, p}; low = Flatten[Position[p, 1]]; high = Complement[Range[Length[h]], low];
+   {h, p} = Normal[Diagonal[#]] & /@ {h, p}; low = Flatten[Position[p, 1]]; terms = fockTerms[space, V];
+   labels = {If[AllTrue[terms, opDeltaN[#[[2]]] === 0 &], Total[#], 0], If[AllTrue[terms, opDeltaSz[space, #[[2]]] === 0 &], Total[#[[;; ;; 2]]] - Total[#[[2 ;; ;; 2]]], 0]} & /@
+     OccupationBasis[sector];
+   high = With[{reached = Union[labels[[low]]]}, Select[Complement[Range[Length[h]], low], MemberQ[reached, labels[[#]]] &]];
    If[low === {} || ! SubsetQ[{0, 1}, Union[p]], Message[SchriefferWolff::projector]; Return[$Failed]];
    e0 = h[[First[low]]];
    If[! AllTrue[h[[low]] - e0, PossibleZeroQ], Message[SchriefferWolff::level]; Return[$Failed]];
    gaps = Expand[h[[high]] - e0];
    If[AnyTrue[gaps, PossibleZeroQ], Message[SchriefferWolff::gap]; Return[$Failed]];
-   v = fockOperator[{sector, sector}, fockTerms[space, V]];
+   v = fockOperator[{sector, sector}, terms];
    orders = blochOrders[Normal[v[[low, low]]], v[[high, high]], Normal[v[[high, low]]], Normal[v[[low, high]]], 1/gaps, n];
    total = If[ListQ[order], Last[orders], Total[orders] + e0 IdentityMatrix[Length[low]]]; states = OccupationBasis[sector][[low]];
    If[TrueQ[OptionValue["Matrix"]], {Map[effectiveCoefficient, total, {2}], states}, localStrings[total, states, space["Sites"]]]];
@@ -816,6 +820,7 @@ independentRows[m_] := With[{r = RowReduce[Transpose[m]]}, Flatten[FirstPosition
    matrices on its states; the coefficients are found one site at a time, from the last one. An operator that changes the parity of the number of electrons
    on a site takes a sign from the electrons of the sites before it: O_1 ** O_2 acts as (O_1 (-1)^N_1) x O_2. *)
 localBasis[i_] := {                                                               (* {states of the site, operators}; a state is {n_up, n_down} *)
+   {{{0, 0}}, {1}}, {{{0, 1}}, {1}}, {{{1, 0}}, {1}}, {{{1, 1}}, {1}},                       (* one state only: nothing acts on this site *)
    {{{0, 1}, {1, 0}}, {1, SzOp[i], SpOp[i], SmOp[i]}},
    {{{0, 0}, {1, 1}}, {1, nTotOp[i], Bdag[i], B[i]}},
    {{{0, 0}, {0, 1}, {1, 0}}, {1, nTotOp[i], SzOp[i], SpOp[i], SmOp[i], cDag[i, SpinUp], cDag[i, SpinDown], c[i, SpinUp], c[i, SpinDown]}},
@@ -867,7 +872,7 @@ SchriefferWolff::diagonal = "The terms proportional to `1` must be diagonal in t
 SchriefferWolff::spins = "The lowest level of the terms proportional to `1` has empty or doubly occupied sites: the effective Hamiltonian is not one of spins. \"Matrix\" -> True gives its matrix.";
 SchriefferWolff::projector = "The projector must have the values 0 and 1 on the states of the occupations, and 1 at least on one.";
 SchriefferWolff::level = "The states chosen do not have the same energy in the large part of the Hamiltonian: put what splits them in the perturbation.";
-SchriefferWolff::gap = "Some of the other states have the same energy as those chosen.";
+SchriefferWolff::gap = "Some of the other states, with the same number of electrons, have the same energy as those chosen in the large part of the Hamiltonian.";
 SchriefferWolff::product = "The states chosen are not all the combinations of some states of each site: \"Matrix\" -> True gives the matrix.";
 SchriefferWolff::form = "The effective Hamiltonian could not be written with products of spin operators.";
 
