@@ -25,7 +25,7 @@ Do[
    Module[{res, got},
     res = Check[ToExpression[code], $Failed];
     If[res === $Failed, fail++; Print["FAIL block ", n, ": messages"],
-     If[expected === None, Print["ok   block ", n, " (no formula)"],
+     If[expected === None, Print["ok   block ", n, If[MemberQ[{Graphics, Legended}, Head[res]], " (a plot: python3 Development/readme_pictures.py)", " (no formula)"]],
       got = docPost[ToTeX[res]];
       If[StringDelete[got, " "] === StringDelete[fromGitHub[expected], " "], Print["ok   block ", n],
        fail++; Print["FAIL block ", n, "\n  README: ", fromGitHub[expected], "\n  gives:  ", got]]]]]],

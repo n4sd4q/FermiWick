@@ -115,6 +115,29 @@ ToSpinChargeBasis[1/2 Sum[cDag[i, s] ** c[i, r] ** cDag[j, r] ** c[j, s], {s, $S
 
 $$\mathbf S_{i}\cdot\mathbf S_{j}+\frac{1}{4} n_{i}n_{j}$$
 
+An exchange between spins also comes from hopping, at second order in $t/U$: two hops between singly occupied sites, through a state
+with a doubly occupied one. With one electron per site this is the superexchange, $J=4t^2/U$:
+
+```mathematica
+hop = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}];
+P = SingleOccupationProjector[1] ** SingleOccupationProjector[2];
+exchange = ToSpinChargeBasis[-P ** hop ** hop ** P/U];
+ToSpinChargeBasis[exchange /. {nTotOp[_] -> 1, DOp[_] -> 0}]
+```
+
+$$\frac{4 t^2 \mathbf S_{1}\cdot\mathbf S_{2}}{U}-\frac{t^2}{U}$$
+
+Three hops around a triangle threaded by a flux $\Phi$ give, at third order, a term that breaks time reversal, the scalar
+chirality:
+
+```mathematica
+hop = -t Sum[PlusHC[E^(I Φ/3) cDag[i, s] ** c[Mod[i, 3] + 1, s]], {i, 3}, {s, $Spins}];
+P = SingleOccupationProjector[1] ** SingleOccupationProjector[2] ** SingleOccupationProjector[3];
+Simplify[ExpToTrig[ToSpinChargeBasis[P ** hop ** hop ** hop ** P/U^2]]]
+```
+
+$$\frac{24 t^3 \mathbf S_{1}\cdot(\mathbf S_{2}\times\mathbf S_{3}) \sin (\Phi )}{U^2}$$
+
 The Hubbard dimer, written as on paper (the interaction in the form symmetric about half filling,
 $\frac U2\sum_i(n_i-1)^2$), is a matrix on the sector of two electrons with $S^z=0$. Its spectrum:
 
@@ -134,8 +157,8 @@ WickVEV[H, SpinSingletState[]]
 
 $$-2 t \chi_{12}^{\ast}-2 t \chi_{12}+\frac{U}{2}$$
 
-A state is declared by its symmetries, and they decide what survives. The scalar chirality
-$\mathbf S_1\cdot(\mathbf S_2\times\mathbf S_3)$, a product of six fermions, needs a state that breaks time reversal:
+A state is declared by its symmetries, and they decide what survives. The chirality
+$\mathbf S_1\cdot(\mathbf S_2\times\mathbf S_3)$, a product of six fermions, needs a state that breaks time reversal too:
 
 ```mathematica
 {WickVEV[SdotScrossS[1, 2, 3], GaussianState[{"SpinRotation", "Charge"}]],
@@ -153,6 +176,22 @@ ToSpinChargeBasis[MeanField[U nOp[1, SpinUp] ** nOp[1, SpinDown], magnetic]]
 ```
 
 $$m^2 U-2 m S^z_{1} U+\frac{1}{2} n_{1} U-\frac{U}{4}$$
+
+On a larger cluster the matrices give the dynamics. The spectral function of a site of a six-site Hubbard ring at half filling, a
+Fock space of 4096 states, from the free electrons to the Mott insulator:
+
+```mathematica
+ring[U_] := -Sum[PlusHC[cDag[i, s] ** c[Mod[i, 6] + 1, s]], {i, 6}, {s, $Spins}] +
+    U/2 Sum[(nTotOp[i] - 1)^2, {i, 6}];
+spectrum[U_] := With[{G = LehmannGreen[ring[U], FockSpace[Range[6]], {c[1, SpinUp]}]},
+    Table[{ω, -Im[GreenMatrix[G, ω + 0.1 I][[1, 1]]]/Pi}, {ω, -8, 8, 0.02}]];
+ListLinePlot[Table[# + {0, U/4} & /@ spectrum[U], {U, {9., 6., 3., 0.}}], Axes -> False,
+  PlotLabels -> {"U = 9t", "U = 6t", "U = 3t", "U = 0"}, Frame -> {True, False, False, False},
+  FrameLabel -> {"ω/t", None}]
+```
+
+<img src="Documentation/readme_spectral.svg" width="760" alt="The spectral function of a six-site Hubbard ring for U = 0, 3, 6 and 9 t, one
+curve above the other: the four peaks of the free electrons move apart into two Hubbard bands, with a gap that grows with U">
 
 `ToTeX` writes any of these results in LaTeX: the formulas of this page are its output.
 
@@ -219,7 +258,7 @@ Every output printed in the documents is computed by the code shown before it.
 
 ## Checks
 
-The tests (`math -script Tests/RunTests.wls`, 101 tests) check the algebra and the states, and the symbolic engine
+The tests (`math -script Tests/RunTests.wls`, 102 tests) check the algebra and the states, and the symbolic engine
 against the matrices: `WickVEV` and `MeanField` give the exact values in random Gibbs states of quadratic Hamiltonians
 with pairing, and the matrices agree with the Jordan–Wigner construction and with exact solutions of Hubbard clusters.
 `sh Development/check_docs.sh` runs the code of the showcase, the manual, the guided tour, the README and the wiki again,

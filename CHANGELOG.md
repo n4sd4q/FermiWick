@@ -13,6 +13,12 @@
 - The website and the README open with a result, Wick's theorem written out by `WickTeX`, and have a plainer look: the page
   is set as a notebook on paper, with the typefaces of the manual in the page itself, the labels of the cells in the margin
   and one colour. The logo is flat.
+- New examples in the README: the superexchange $J=4t^2/U$ from two hops between singly occupied sites, the scalar chirality
+  $24 t^3\sin\Phi/U^2$ from three hops around a triangle with a flux, and the spectral function of a six-site Hubbard ring, from
+  the free electrons to the Mott insulator.
+- A product `**` of numbers, left when values are put in place of operators (`nTotOp[_] -> 1` for one electron per site), is
+  their ordinary product in `NormalOrder`, `ToSpinChargeBasis`, `WickVEV` and the other functions; before, `1 ** 1` was kept.
+- `Development/check_docs.sh` runs the showcase, the manual, the tour and the README at the same time.
 
 ## 0.6.0 (2026-11-12)
 

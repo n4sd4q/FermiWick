@@ -4,15 +4,12 @@ A working list, roughly by value; strike or remove an item when it is done (the 
 
 ## Showcase and documents
 
-- **A teaser page** at the start of the showcase (and of the README): three results in a few lines each, before any
-  explanation: Wick's theorem drawn, the t–J model derived from the Hubbard model, a spectral function of a cluster.
-- **The t–J model from the Hubbard model**, the most iconic symbolic result missing: second-order perturbation theory in
-  t/U with the projectors on singly occupied sites (`SingleOccupationProjector`, `DOp`), the result recognized by
-  `ToSpinChargeBasis` as J (S·S − n n/4) with J = 4t²/U; then the three-site terms, and the ring exchange at fourth order
-  as a stretch goal. Possibly a function of its own (see below).
-- **Pictures.** The showcase has formulas only. Candidates: the spectral function A(ω) of a ring of four or six sites as
-  U grows (a waterfall, from `LehmannGreen` with a broadening), the entropy and the specific heat of the dimer against T
-  (from `PartitionFunction`), mean field against exact for the energy of a ring.
+- **The examples of the README in the showcase**: the superexchange J = 4t²/U and the chirality that a flux through a
+  triangle gives, both from the projectors on singly occupied sites, and the spectral function of a six-site ring as U grows.
+  Then the three-site terms of the t–J model away from half filling, and the ring exchange at fourth order as a stretch goal.
+  Possibly a function of its own (see below).
+- **Pictures.** The showcase has formulas only. Candidates, besides the spectral function: the entropy and the specific heat
+  of the dimer against T (from `PartitionFunction`), mean field against exact for the energy of a ring.
 - **Mean field against exact**, one page: the Hartree–Fock and the BCS mean field of a small cluster, solved
   self-consistently, compared with exact diagonalisation of the same cluster (energy, double occupancy, spin
   correlations): what the package is for, in one figure.
