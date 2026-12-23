@@ -3,7 +3,7 @@ gives the Hamiltonian of the spins from that of the electrons, to any order in t
 is the large parameter, choose the order. Every block on this page runs after
 
 ```mathematica
-Needs["FermiWick`"]; Needs["FermiWick`Fock`"]
+Needs["FermiWick`"]
 ```
 
 ## From Hubbard to Heisenberg
@@ -76,35 +76,54 @@ SchriefferWolff[-Sum[PlusHC[If[s === SpinUp, t1, t2] cDag[1, s] ** c[2, s]], {s,
 
 $$\frac{2 \text{t1} \text{t2} (S^-_{1}S^+_{2}+S^+_{1}S^-_{2})}{U}+S^z_{1}S^z_{2} \left(\frac{2 \text{t1}^2}{U}+\frac{2 \text{t2}^2}{U}\right)-\frac{\text{t1}^2}{2 U}-\frac{\text{t2}^2}{2 U}$$
 
-## Other fillings, and the matrix
+## From Anderson to Kondo
 
-By default there is one electron per site. With `"N" -> n` the number of electrons is another, and the states at low energy are
-not of spins alone: `"Matrix" -> True` gives the matrix between them, with their occupations. Two electrons on three sites in a
-row, in the order of the occupations $(n_{1\uparrow},n_{1\downarrow},n_{2\uparrow},\dots)$: besides the hopping of the hole, $-t$, there is that over two sites, of
-order $t^2/U$, the three-site term of the $t$–$J$ model:
+The transformation was introduced for a magnetic impurity (J. R. Schrieffer and P. A. Wolff, Phys. Rev. 149, 491 (1966)).
+In general there are a large part $H_0$, a perturbation $V$, and the states at low energy, which one chooses with a projector:
+`SchriefferWolff[{H0, V}, P, n]`. In the Anderson model $H_0$ is the level $\epsilon$ of the impurity `d` with its repulsion
+$U$, $V$ the hybridisation $w$ with the site `0` of the metal, and $P$ keeps one electron on the impurity:
 
 ```mathematica
-{matrix, states} = SchriefferWolff[hopping[{{1, 2}, {2, 3}}] + repulsion[3], U, 2, "N" -> 2, "Matrix" -> True];
-MatrixForm[matrix - U/2 IdentityMatrix[6]]
+H0 = ε nTotOp["d"] + U DOp["d"];
+V = w Sum[PlusHC[cDag["d", s] ** c[0, s]], {s, $Spins}];
+kondo = SchriefferWolff[{H0, V}, SingleOccupationProjector["d"], 2]
 ```
 
-```math
-\left(
-\begin{array}{cccccc}
- -\frac{2 t^2}{U} & \frac{2 t^2}{U} & -t & -\frac{t^2}{U} & 0 & \frac{t^2}{U} \\
- \frac{2 t^2}{U} & -\frac{2 t^2}{U} & 0 & \frac{t^2}{U} & -t & -\frac{t^2}{U} \\
- -t & 0 & 0 & -t & 0 & 0 \\
- -\frac{t^2}{U} & \frac{t^2}{U} & -t & -\frac{2 t^2}{U} & 0 & \frac{2 t^2}{U} \\
- 0 & -t & 0 & 0 & 0 & -t \\
- \frac{t^2}{U} & -\frac{t^2}{U} & 0 & \frac{2 t^2}{U} & -t & -\frac{2 t^2}{U} \\
-\end{array}
-\right)
+$$\mathbf S_{0}\cdot\mathbf S_{\text{d}} \left(\frac{2 w^2}{\varepsilon +U}-\frac{2 w^2}{\varepsilon }\right)+\varepsilon +n_{0} \left(-\frac{w^2}{2 (\varepsilon +U)}-\frac{w^2}{2 \varepsilon }\right)+\frac{w^2}{\varepsilon }$$
+
+The spin of the impurity and that of the electrons on the site `0` are coupled by
+$J=2w^2\left(\frac{1}{U+\epsilon}-\frac{1}{\epsilon}\right)$, antiferromagnetic for $-U \lt \epsilon \lt 0$, and the electrons feel
+a potential, which vanishes at the symmetric point $\epsilon=-U/2$.
+
+## Away from half filling: the t–J model
+
+With a projector on the states without doubly occupied sites the electrons can move. For two sites:
+
+```mathematica
+P = (1 - DOp[1]) ** (1 - DOp[2]);
+SchriefferWolff[{U (DOp[1] + DOp[2]), hopping[{{1, 2}}]}, P, 2]
+```
+
+$$-t (c^\dagger_{1\downarrow}c_{2\downarrow}+c^\dagger_{2\downarrow}c_{1\downarrow}+c^\dagger_{1\uparrow}c_{2\uparrow}+c^\dagger_{2\uparrow}c_{1\uparrow})+\frac{4 t^2 \mathbf S_{1}\cdot\mathbf S_{2}}{U}-\frac{t^2 n_{1}n_{2}}{U}$$
+
+This is the $t$–$J$ model, with $J=4t^2/U$, on the states that $P$ selects. On three sites the second order also moves an
+electron over two sites, past the one in the middle, with or without a flip of its spin.
+
+`"Matrix" -> True` gives, in place of the operators, the matrix between the states chosen and their occupations. In the Kondo
+problem above the states are eight, with the occupations $(n_{0\uparrow},n_{0\downarrow},n_{d\uparrow},n_{d\downarrow})$:
+
+```mathematica
+Last[SchriefferWolff[{H0, V}, SingleOccupationProjector["d"], 2, "Matrix" -> True]]
+```
+
+```text
+{{0, 0, 0, 1}, {0, 0, 1, 0}, {0, 1, 0, 1}, {0, 1, 1, 0}, {1, 0, 0, 1}, {1, 0, 1, 0}, {1, 1, 0, 1}, {1, 1, 1, 0}}
 ```
 
 ## What is computed
 
-$H=U h+V$, where $h$ is diagonal in the occupations. $P$ projects on the states of the lowest level of $h$ with the given number of
-electrons. The canonical transformation $e^{S}$, with $S$ anti-Hermitian and without elements inside $P$ or inside its complement,
+$H=H_0+V$, where $H_0$ is diagonal in the occupations. $P$ projects on the states chosen, which have the same energy in $H_0$: by default those of the lowest level of the
+terms proportional to $U$, with one electron per site (`"N" -> n` for another number). The canonical transformation $e^{S}$, with $S$ anti-Hermitian and without elements inside $P$ or inside its complement,
 decouples the two spaces, and
 
 ```math
@@ -114,12 +133,12 @@ H_{\rm eff}=P\,e^{S}\,H\,e^{-S}\,P .
 The package does not build $S$. It solves the equation of Bloch for the wave operator order by order in $V$, in exact arithmetic,
 and takes the Hermitian form of the result, which is the same operator (S. Bravyi, D. P. DiVincenzo and D. Loss,
 [Ann. Phys. 326, 2793 (2011)](https://arxiv.org/abs/1105.0675)). The matrix that comes out is then written with products of
-$\mathbf S_i\cdot\mathbf S_j$. In the tests it is compared with the transformation computed from the exact eigenstates: the difference is of
+$\mathbf S_i\cdot\mathbf S_j$, or of the local operators of each site. In the tests it is compared with the transformation computed from the exact eigenstates: the difference is of
 the order that follows the last one kept. The expansion in $t/U$ of the Hubbard model is that of A. H. MacDonald, S. M. Girvin and
 D. Yoshioka, Phys. Rev. B 37, 9753 (1988).
 
-- $H$ must be of first degree in $U$, with exact coefficients: numbers or real symbols. Give their values to the symbols afterwards.
-- The terms proportional to $U$ must be diagonal in the occupations: the repulsion on a site, or between sites. An exchange
+- The coefficients are exact, numbers or real symbols, and in the first form $H$ is of first degree in $U$. Give their values to the symbols afterwards.
+- The large part must be diagonal in the occupations: the energy of a level, the repulsion on a site or between sites. An exchange
   between orbitals (Hund's coupling) is not.
 - The cost grows with the number of states of the cluster: with the symmetry under spin rotations six sites have 20 states at low energy
   and 380 above them, eight have 70 and 4830.

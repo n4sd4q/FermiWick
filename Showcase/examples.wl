@@ -290,6 +290,11 @@ Coefficient[Expand[SchriefferWolff[square, U, 4]], {SdotS[1, 2], SdotS[1, 3], Sd
 triangle = -t Sum[PlusHC[E^(I \[CapitalPhi]/3) cDag[i, s] ** c[Mod[i, 3] + 1, s]], {i, 3}, {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 3}];
 SchriefferWolff[triangle, U, {3}]
 
+(* ::Example:: kondo *)
+impurity = \[Epsilon] nTotOp["d"] + U DOp["d"];
+mixing = w Sum[PlusHC[cDag["d", s] ** c[0, s]], {s, $Spins}];
+SchriefferWolff[{impurity, mixing}, SingleOccupationProjector["d"], 2]
+
 (* ::Example:: ring8 text *)
 nb[i_] := Mod[i - 1, 8] + 1;
 hop8 = -Sum[cDag[i, s] ** c[nb[i + 1], s] + cDag[nb[i + 1], s] ** c[i, s], {i, 8}, {s, $Spins}];

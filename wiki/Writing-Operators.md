@@ -8,8 +8,9 @@ Needs["FermiWick`"]
 ## Ladder operators
 
 `c[i, s]` annihilates a fermion on site `i` with spin `s`, and `cDag[i, s]` creates it. The spin is `SpinUp`, `SpinDown`
-(shown as ↑ and ↓) or a symbol; the site is a number or a symbol. `**` multiplies in the order written, and `NormalOrder`
-brings every creator to the left:
+(shown as ↑ and ↓) or a symbol; the site is a number, a symbol, or an expression such as `d[i, m]`, the orbital `m` of the
+atom `i` (a list stands for several sites). `**` multiplies in the order written, and `NormalOrder` brings every creator to
+the left:
 
 ```mathematica
 NormalOrder[c[1, SpinUp] ** cDag[1, SpinUp]]

@@ -3,7 +3,7 @@ sector with fixed quantum numbers: a model written as on paper is solved exactly
 symbolic result can be checked. Every block on this page runs after
 
 ```mathematica
-Needs["FermiWick`"]; Needs["FermiWick`Fock`"]
+Needs["FermiWick`"]
 ```
 
 ## Spaces and sectors
@@ -22,6 +22,31 @@ space = FockSpace[Range[4]];
 
 `"Counts" -> {{modes, n}, ...}` fixes the number of particles in any set of modes. `FockSpace[sites, "Orbitals" -> {...}]`
 has the modes `c[i, o, s]`, and `"Spins" -> None` gives spinless modes `c[i]`.
+
+### Several orbitals
+
+An orbital can also be a site of its own, with a name such as `d[i, m]` for the orbital `m` of the atom `i`. Densities,
+spins and pairs are then those of an orbital, and the interaction of an atom with Hund's coupling is written as on paper,
+
+$$H=U\sum_mD_m+\sum_{m\lt l}\left[\left(U-\frac{5J}{2}\right)n_mn_l-2J\thinspace \mathbf S_m\cdot\mathbf S_l+J\thinspace (B^\dagger_mB_l+B^\dagger_lB_m)\right]$$
+
+```mathematica
+atom[i_] := U Sum[DOp[d[i, m]], {m, 3}] + Sum[(U - 5 J/2) nTotOp[d[i, m]] ** nTotOp[d[i, l]] -
+     2 J SdotS[d[i, m], d[i, l]] + J PlusHC[Bdag[d[i, m]] ** B[d[i, l]]], {m, 3}, {l, m + 1, 3}];
+two = FockSector[FockSpace[Table[d[1, m], {m, 3}]], "N" -> 2];
+Tally[Simplify[Eigenvalues[Normal[FockMatrix[atom[1], two]]]]]
+```
+
+$$\left(
+\begin{array}{cc}
+ U-3 J & 9 \\
+ U-J & 5 \\
+ 2 J+U & 1 \\
+\end{array}
+\right)$$
+
+With two electrons in three orbitals the lowest level has nine states, three for the spin and three for the orbitals: the
+largest spin, as in Hund's first rule.
 
 ## The Hubbard dimer, analytically
 

@@ -12,9 +12,9 @@ Needs["FermiWick`"]
 | read a result as densities and spins | `ToSpinChargeBasis` (and back: `ToLadderBasis`) |
 | take an expectation value in a Gaussian state | `WickVEV` |
 | decouple an interaction | `MeanField`, then `OperatorCoefficients` for the fields |
-| solve a cluster exactly | `FockMatrix`, `LowestStates`, `FockExpectation` (``FermiWick`Fock` ``) |
-| find a Green's function or a spectral function | `LehmannGreen`, `GreenMatrix`, `SpectralFunction` (``FermiWick`Fock` ``) |
-| get the spin Hamiltonian at strong coupling | `SchriefferWolff` (``FermiWick`Fock` ``) |
+| solve a cluster exactly | `FockMatrix`, `LowestStates`, `FockExpectation` |
+| find a Green's function or a spectral function | `LehmannGreen`, `GreenMatrix`, `SpectralFunction` |
+| find the effective Hamiltonian at strong coupling | `SchriefferWolff` |
 | write LaTeX | `ToTeX`, `WickTeX` |
 
 ## Why does `c[i, s] ** cDag[j, s]` give no delta?

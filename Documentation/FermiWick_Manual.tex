@@ -12,11 +12,12 @@
 
 \section{Installation and loading}
 FermiWick is a paclet. Install the paclet of the latest \href{https://github.com/n4sd4q/FermiWick/releases}{release} once,
-then load it in every session, with the Gutzwiller and Fock modules when needed; the guided tour comes with the paclet:
+then load it in every session; the modules of the Gutzwiller projectors and of the matrices load by themselves, when one of their functions is first
+used. The guided tour comes with the paclet:
 \begin{tcblisting}{listing only, family input,
   listing options={language=WL, basicstyle=\ttfamily\fontsize{7.5pt}{9.6pt}\selectfont}}
 PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.6.0/FermiWick-0.6.0.paclet"]
-Needs["FermiWick`"]; Needs["FermiWick`Gutzwiller`"]; Needs["FermiWick`Fock`"];
+Needs["FermiWick`"]
 NotebookOpen[PacletObject["FermiWick"]["AssetLocation", "Examples"]]
 \end{tcblisting}
 To use a clone of the repository without installing, load its folder before \texttt{Needs}:
@@ -250,8 +251,7 @@ fixes the sum of the phases around the oriented loop to $\Phi$, eliminating one 
 \example{peierls}
 
 \section{Matrices and exact diagonalisation}
-Loaded by \texttt{Needs["FermiWick`Fock`"]}, in a cell of its own (the names must be known before the code that uses them
-is read):
+The functions of this section are those of the module \texttt{FermiWick`Fock`}, which loads by itself when one of them is first used, or by hand:
 \example{fockload}
 \textbf{Conventions.} The modes of a space are ladder operators of FermiWick, numbered site by site, then orbital by
 orbital, the spin fastest: $\alpha=(\text{site}-1)\,n_o n_s+(\text{orbital}-1)\,n_s+\text{spin}$, the order of
@@ -351,8 +351,12 @@ a spin Hamiltonian, written with \fn{SdotS}, and with \fn{SdotScrossS} when a fl
 rotations it is written with \fn{SzOp}, \fn{SpOp} and \fn{SmOp}. $H$ is an expression on a finite cluster, of first degree in $U$, with exact
 coefficients; its terms proportional to $U$ must be diagonal in the occupations.}
 \example{schriefferwolff}
+\fncont{\fn{SchriefferWolff[\{H0, V\}, P, n]} is the general case, with a large part $H_0$, a perturbation $V$ and the projector $P$ on the states at
+low energy, which have the same energy in $H_0$. The result holds on those states, for any number of electrons. From the Anderson model, with one
+electron on the impurity, comes the Kondo coupling:}
+\example{kondo}
 \fncont{\texttt{"N" -> n} takes another number of electrons, and \texttt{"Matrix" -> True} gives \texttt{\{matrix, occupations\}}, the matrix between
-the states of the lowest level, also when they are not of spins alone:}
+the states chosen, also when it has no simple form with operators:}
 \example{schriefferwolffmatrix}
 \fnentry{ParticleHoleOperator, TimeReversal}{\fn{ParticleHoleOperator[space, first, last]} is the unitary $P$ with
 $Pc_\alpha P^{-1}=c^\dagger_\alpha$ for the modes \texttt{first..last} (all by default): $\sigma^x$ on each of them times

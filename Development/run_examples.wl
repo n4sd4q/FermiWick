@@ -30,9 +30,9 @@ toText[s_String] := s;
 toText[e_] := StringReplace[ToString[e /. {Complex[a_Real, b_Real] :> Complex[sixDigits[a], sixDigits[b]], r_Real :> sixDigits[r]} /. FermiWick`GaussianState[a_Association] :> stateShown[Lookup[a, "Description", "..."]], InputForm,
      PageWidth -> 110], "DocsRunner`stateShown" | "stateShown" -> "GaussianState"];
 shown[code_] := StringReplace[code, Thread[("\\[" <> # <> "]" & /@ {"UpArrow", "DownArrow", "CapitalDelta", "Theta", "Nu", "Eta", "Chi",
-       "CenterDot", "Rho", "Kappa", "CurlyPhi", "CapitalPhi", "Sigma", "Mu", "CapitalOmega"}) ->
+       "CenterDot", "Rho", "Kappa", "CurlyPhi", "CapitalPhi", "Sigma", "Mu", "CapitalOmega", "Epsilon"}) ->
     {"\[UpArrow]", "\[DownArrow]", "\[CapitalDelta]", "\[Theta]", "\[Nu]", "\[Eta]", "\[Chi]", "\[CenterDot]", "\[Rho]", "\[Kappa]",
-     "\[CurlyPhi]", "\[CapitalPhi]", "\[Sigma]", "\[Mu]", "\[CapitalOmega]"}]];
+     "\[CurlyPhi]", "\[CapitalPhi]", "\[Sigma]", "\[Mu]", "\[CapitalOmega]", "\[Epsilon]"}]];
 
 text = Import[src, "Text"];
 blocks = StringCases[text, RegularExpression["\\(\\* ::Example:: (\\w+)( text| tex)? \\*\\)\\n([\\s\\S]*?)(?=\\(\\* ::Example::|\\z)"] :>

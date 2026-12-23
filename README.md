@@ -41,8 +41,8 @@ ring of six sites from free electrons to the Mott insulator"></a>
   rotations, charge, time reversal) or by rules, with normal and anomalous contractions.
 - Mean field: the Hartree–Fock–Bogoliubov Hamiltonian of an operator of four, six or more fermions, with its constant;
   Gutzwiller projectors, and projected expectation values in the Gutzwiller approximation.
-- Strong coupling: the spin Hamiltonian of a Hubbard model at any order in $t/U$, by the Schrieffer–Wolff transformation:
-  exchange, ring exchange, the chirality in a flux.
+- Strong coupling: effective Hamiltonians at any order by the Schrieffer–Wolff transformation: the exchange and the ring
+  exchange of a Hubbard model, the chirality in a flux, the Kondo coupling of an impurity.
 - Exact diagonalisation: the same expressions as sparse matrices on a Fock space or a symmetry sector: spectra, ground
   states, correlations, Green's functions and spectral functions, on clusters of up to about a million states.
 - LaTeX: any result, and Wick's theorem written out with its contractions drawn.
@@ -95,10 +95,10 @@ time evolution there are [QuSpin](https://quspin.github.io/QuSpin/) (Python) and
 
 ## A first example
 
-One session, from the ladder operators to a solved model (the matrices are a module of their own):
+One session, from the ladder operators to a solved model:
 
 ```mathematica
-Needs["FermiWick`"]; Needs["FermiWick`Fock`"]
+Needs["FermiWick`"]
 ```
 
 `c[i, s]` annihilates and `cDag[i, s]` creates a fermion on site `i` with spin `s`; `**`
@@ -216,9 +216,10 @@ and load it in every session:
 
 ```mathematica
 Needs["FermiWick`"]
-Needs["FermiWick`Gutzwiller`"]   (* Gutzwiller projectors, when needed *)
-Needs["FermiWick`Fock`"]         (* matrices and exact diagonalisation, when needed *)
 ```
+
+The matrices (``FermiWick`Fock` ``) and the Gutzwiller projectors (``FermiWick`Gutzwiller` ``) are modules, which load by
+themselves when one of their functions is first used.
 
 There are no dependencies; the package needs Mathematica 13.0 or later. The guided tour, a notebook to run cell by cell,
 comes with the paclet:

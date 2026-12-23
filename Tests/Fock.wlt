@@ -253,6 +253,31 @@ VerificationTest[Module[{h = -Sum[PlusHC[If[s === up, tu, td] cDag[b[[1]], s] **
 VerificationTest[{First[SchriefferWolff[hubbardU[{{1, 2}}, 2], U, 3, "N" -> 1, "Matrix" -> True]], Last[SchriefferWolff[hubbardU[{{1, 2}, {2, 3}}, 3], U, 2, "N" -> 2, "Matrix" -> True]]},
   {{{U/2, -t}, {-t, U/2}}, {{0, 0, 0, 1, 1, 0}, {0, 0, 1, 0, 0, 1}, {0, 1, 0, 0, 1, 0}, {0, 1, 1, 0, 0, 0}, {1, 0, 0, 0, 0, 1}, {1, 0, 0, 1, 0, 0}}},
   TestID -> "SchriefferWolff away from one electron per site: the matrix and its states"]
+(* every name of a module is declared in the main one, which loads the module when the name is used *)
+VerificationTest[With[{kernel = Import[FileNameJoin[{DirectoryName[FindFile["FermiWick`"]], "FermiWick.wl"}], "Text"]},
+   Select[Join[Names["FermiWick`Fock`*"], Names["FermiWick`Gutzwiller`*"]], StringFreeQ[kernel, "\"" <> # <> "\""] &]],
+  {"\[Theta]"}, TestID -> "The modules load by themselves: every name is declared"]
+(* an expression as the name of a site: the orbitals of an atom, with Hund's coupling *)
+VerificationTest[With[{h = U Sum[DOp[d[m]], {m, 3}] + Sum[(U - 5 J/2) nTotOp[d[m]] ** nTotOp[d[l]] - 2 J SdotS[d[m], d[l]] + J PlusHC[Bdag[d[m]] ** B[d[l]]], {m, 3}, {l, m + 1, 3}]},
+   Sort[Tally[Simplify[Eigenvalues[Normal[FockMatrix[h, FockSector[FockSpace[{d[1], d[2], d[3]}], "N" -> 2]]]]]]]],
+  Sort[{{U - 3 J, 9}, {U - J, 5}, {U + 2 J, 1}}], TestID -> "Orbitals as sites: the multiplets of the Kanamori interaction"]
+(* the general form: a large part, a perturbation, a projector on the states at low energy *)
+anderson = {\[Epsilon] nTotOp["d"] + U DOp["d"], w Sum[PlusHC[cDag["d", s] ** c[0, s]], {s, $Spins}]};
+VerificationTest[Simplify[SchriefferWolff[anderson, SingleOccupationProjector["d"], 2] - (\[Epsilon] + w^2/\[Epsilon] + 2 w^2 (1/(U + \[Epsilon]) - 1/\[Epsilon]) SdotS[0, "d"] - w^2/2 (1/\[Epsilon] + 1/(U + \[Epsilon])) nTotOp[0])],
+  0, TestID -> "SchriefferWolff: from the Anderson to the Kondo model"]
+tJ[l_] := {U Sum[DOp[i], {i, l}], -t Sum[PlusHC[cDag[i, s] ** c[i + 1, s]], {i, l - 1}, {s, $Spins}]}; notDouble[l_] := NonCommutativeMultiply @@ Table[1 - DOp[i], {i, l}];
+VerificationTest[Expand[SchriefferWolff[tJ[2], notDouble[2], 2] - (tJ[2][[2]] + 4 t^2/U SdotS[1, 2] - t^2/U nTotOp[1] ** nTotOp[2])],
+  0, TestID -> "SchriefferWolff: the t-J model"]
+VerificationTest[Table[Module[{h0 = x[[1, 1]], v = x[[1, 2]], p = x[[2]], n = x[[3]], e, m, states, sector, low},
+    e = SchriefferWolff[{h0, v}, p, n]; {m, states} = SchriefferWolff[{h0, v}, p, n, "Matrix" -> True];
+    sector = FockSector[FockSpace[Union[Cases[ToLadderBasis[h0 + v + p], (c | cDag)[i_, _] :> i, Infinity]]]];
+    low = Flatten[Position[OccupationBasis[sector], #] & /@ states];
+    Union[Flatten[Simplify[Normal[FockMatrix[e, {sector, sector}]][[low, low]] - m]]]],
+   {x, {{anderson + {0, -t Sum[PlusHC[cDag[0, s] ** c[1, s]], {s, $Spins}]}, SingleOccupationProjector["d"], 3}, {tJ[3], notDouble[3], 3},
+      {{-U Sum[DOp[i] - nTotOp[i]/2, {i, 2}], tJ[2][[2]]}, NonCommutativeMultiply @@ Table[1 - nTotOp[i] + 2 DOp[i], {i, 2}], 4}}}],
+  {{0}, {0}, {0}}, TestID -> "SchriefferWolff, general form: the operators give back the matrix (Kondo with a bath, t-J with three sites, pairs)"]
+VerificationTest[Quiet[{SchriefferWolff[anderson, nTotOp["d"], 2], SchriefferWolff[anderson + {\[Epsilon] nTotOp[0], 0}, SingleOccupationProjector["d"], 2], SchriefferWolff[anderson, SpOp["d"], 2]}],
+  ConstantArray[$Failed, 3], TestID -> "SchriefferWolff, general form: checks"]
 VerificationTest[With[{h = hubbardU[{{1, 2}}, 2]}, Quiet[{SchriefferWolff[N[h], U, 2], SchriefferWolff[h, V, 2], SchriefferWolff[h, U, 2, "N" -> 1], SchriefferWolff[h, U, 2, "N" -> 9], SchriefferWolff[h + c[1, up], U, 2],
      SchriefferWolff[h + U (cDag[1, up] ** c[2, up] + cDag[2, up] ** c[1, up]), U, 2], SchriefferWolff[c["a"] ** cDag["a"] U, U, 2]}]],
   ConstantArray[$Failed, 7], TestID -> "SchriefferWolff checks the Hamiltonian"]

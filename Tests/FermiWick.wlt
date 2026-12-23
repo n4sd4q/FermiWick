@@ -224,6 +224,9 @@ VerificationTest[{freshKernel["Needs[\"FermiWick`\"];"],
    freshKernel["$FermiWickUpdateCheck = False;\nNeeds[\"FermiWick`\"];\nPrint[ToString[{FermiWick`$FermiWickUpdateCheck, Names[\"Global`$FermiWickUpdateCheck\"]}, InputForm]];"],
    freshKernel["Needs[\"FermiWick`\"];\n$FermiWickUpdateCheck = False;\nGet[\"FermiWick`\"];\nPrint[ToString[$FermiWickUpdateCheck, InputForm]];"]},
   {"", "{False, {}}", "False"}, TestID -> "update check: a script loads the package printing nothing; the setting typed before loading is kept"]
+VerificationTest[{freshKernel["Needs[\"FermiWick`\"];\nPrint[FockSpace[{1, 2}][\"Dimension\"]];"],
+   freshKernel["Needs[\"FermiWick`\"];\nPrint[ToString[{GutzwillerProjector[i] /. \\[Theta] -> 0, $MessageList}, InputForm]];"]},
+  {"16", "{" <> ToString[GutzwillerProjector[i] /. \[Theta] -> 0, InputForm] <> ", {}}"}, TestID -> "the modules load by themselves when a function of theirs is used"]
 
 (* ---------------------------------------------------------------- values in place of operators *)
 VerificationTest[{ToSpinChargeBasis[4 SdotS[1, 2] - nTotOp[1] ** nTotOp[2] + 2 DOp[1] ** nTotOp[2] /. {nTotOp[_] -> 1, DOp[_] -> 0}],

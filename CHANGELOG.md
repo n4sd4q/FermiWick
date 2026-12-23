@@ -5,7 +5,11 @@
 - New: `SchriefferWolff[H, U, n]`, the effective Hamiltonian at large $U$ with one electron per site, to any order $n$ in the
   other terms of $H$, in exact arithmetic: the exchange, the ring exchange and the further couplings of the Hubbard model,
   written with `SdotS` (and `SdotScrossS`, when a flux breaks time reversal; with `SzOp`, `SpOp`, `SmOp` without the symmetry
-  under spin rotations). `{n}` gives the term of order $n$ alone, `"N"` and `"Matrix"` the matrix at another filling.
+  under spin rotations). `{n}` gives the term of order $n$ alone. `SchriefferWolff[{H0, V}, P, n]` is the general form, with a
+  projector on the states at low energy: the Kondo model from that of Anderson, the $t$–$J$ model with its three-site terms, the
+  pairs of the attractive Hubbard model.
+- The modules of the matrices and of the Gutzwiller projectors load by themselves, when one of their functions is first used:
+  ``Needs["FermiWick`"]`` is enough.
 - `LehmannGreen[H, sector, modes]`: the Green's function in the ground state of a sector by the Lanczos recursion, on much
   larger clusters than those whose Fock space can be diagonalised; `"Steps"` is the number of steps.
 - In `LehmannGreen` a mode may be a linear combination of the operators `c`: an orbital, a mode with given momentum.

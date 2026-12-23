@@ -1404,3 +1404,11 @@ If[TrueQ[$Notebooks],
 
 End[];
 EndPackage[];
+
+(* The two modules load by themselves, the first time that one of their names is used: Needs["FermiWick`"] is enough. When the package is loaded
+   again the names are known already. *)
+If[Names[#1 <> "*"] === {}, DeclarePackage[#1, #2]] & @@@ {
+   {"FermiWick`Fock`", {"FockSpace", "FockSpaceQ", "FockSector", "FockSectorQ", "ModeIndex", "OccupationBasis", "BasisState", "StateToKet",
+     "FockMatrix", "FockExpectation", "SpinSquared", "ParticleHoleOperator", "TimeReversal", "SectorBlock", "LowestStates", "LehmannGreen",
+     "SpectralFunction", "PartitionFunction", "GrandPotential", "GreenMatrix", "SchriefferWolff", "ClearFockCache", "$FockFullLimit", "$FockDenseLimit"}},
+   {"FermiWick`Gutzwiller`", {"GutzwillerProjector", "LocalSandwich", "GutzwillerVEV", "GutzwillerSimplify"}}};

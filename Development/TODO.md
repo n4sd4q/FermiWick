@@ -28,9 +28,8 @@ A working list, roughly by value; strike or remove an item when it is done (the 
   matrix, quasiparticle energies) and return the `GaussianState` of its ground or Gibbs state, with numbers. This closes
   the loop MeanField → state → MeanField and makes a built-in self-consistent solver possible
   (`SelfConsistentMeanField`), which the wiki now writes by hand.
-- **`SchriefferWolff` beyond spins**: away from half filling the matrix written with projected operators (the t–J model with its
-  three-site terms); a large part with several symbols (the Kondo coupling from the Anderson model) or not diagonal in the
-  occupations (Hund's coupling, for spin–orbital models).
+- **`SchriefferWolff` for spin–orbital models**: a large part that is not diagonal in the occupations (Hund's coupling), and sites
+  with several orbitals.
 - **Lattices**: a small builder for chains, ladders and square or triangular clusters with periodic boundaries and
   fluxes (the hopping lists that the documents write by hand), and Fourier modes c_k for rings.
 - More symmetries of `GaussianState`: translation (amplitudes that depend on the distance only) and inversion.

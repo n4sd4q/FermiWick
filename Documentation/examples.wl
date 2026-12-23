@@ -220,6 +220,11 @@ FullSimplify[T D[Log[Z], \[Mu]] /. \[Mu] -> 0]
 hop = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 2}];
 SchriefferWolff[hop, U, 4]
 
+(* ::Example:: kondo *)
+impurity = \[Epsilon] nTotOp["d"] + U DOp["d"];
+mixing = w Sum[PlusHC[cDag["d", s] ** c[0, s]], {s, $Spins}];
+SchriefferWolff[{impurity, mixing}, SingleOccupationProjector["d"], 2]
+
 (* ::Example:: schriefferwolffmatrix *)
 MatrixForm[First[SchriefferWolff[hop, U, 2, "N" -> 1, "Matrix" -> True]]]
 

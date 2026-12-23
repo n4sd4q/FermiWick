@@ -267,7 +267,7 @@ filling~\cite{ZGRS88}:
 % =====================================================================================================================
 \section{Matrices and exact diagonalisation}
 \pkg{FermiWick`Fock`} writes the operators of the previous sections as sparse matrices on the Fock space of a few sites,
-so that a cluster can be solved exactly and a symbolic result checked. It is loaded, in a cell of its own, by
+so that a cluster can be solved exactly and a symbolic result checked. It loads by itself when one of its functions is first used, or by hand:
 \example{fockload}
 A space is given by its sites (and orbitals, or no
 spin); its modes are the ladder operators, numbered site by site with the spin fastest, and a basis state is the string of
@@ -326,6 +326,9 @@ $(\mathbf S_1\cdot\mathbf S_2)(\mathbf S_3\cdot\mathbf S_4)$ and $(\mathbf S_1\c
 \example{effectivesquare}
 With a flux $\Phi$ through a triangle, the third order is the scalar chirality:
 \example{effectiveflux}
+The states at low energy can also be chosen, with a projector. For a magnetic impurity $d$ with a level $\epsilon$ and a repulsion $U$, hybridised with
+the site $0$ of a metal, one electron on the impurity leaves its spin, coupled to that of the metal, and a potential, which vanishes at $\epsilon=-U/2$:
+\example{kondo}
 
 Ground states come from \fn{LowestStates} (dense, or the Lanczos recursion on large sectors) and expectation values from
 \fn{FockExpectation}. On a ring of eight sites at half filling with $U=4t$ (a sector of dimension 4900), the energy per

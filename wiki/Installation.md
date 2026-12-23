@@ -18,11 +18,10 @@ In every session:
 Needs["FermiWick`"]
 ```
 
-and, when needed, the two modules:
+The matrices (``FermiWick`Fock` ``) and the Gutzwiller projectors (``FermiWick`Gutzwiller` ``) are modules, which load by
+themselves when one of their functions is first used; `Needs` loads them by hand. The version in use is
 
 ```mathematica
-Needs["FermiWick`Fock`"];         (* matrices and exact diagonalisation *)
-Needs["FermiWick`Gutzwiller`"];   (* Gutzwiller projectors *)
 $FermiWickVersion
 ```
 

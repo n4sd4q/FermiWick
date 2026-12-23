@@ -87,8 +87,10 @@ GreenMatrix::usage = "GreenMatrix[g, z] evaluates the Green's function g returne
 SchriefferWolff::usage = "SchriefferWolff[H, U, n] is the effective Hamiltonian of H at large U, with one electron per site, to order n in the terms of H \
 that do not contain U: H_eff = P e^S H e^-S P, where P projects on the lowest level of the terms proportional to U. For the Hubbard model it is a spin \
 Hamiltonian with all the couplings up to t^n/U^(n-1), written with SdotS (and SdotScrossS, when time reversal is broken); without the symmetry under spin \
-rotations it is written with SzOp, SpOp and SmOp. SchriefferWolff[H, U, {n}] is the term of order n alone. H is an expression of FermiWick on a finite \
-cluster, of first degree in U, with exact coefficients (numbers or real symbols); its terms proportional to U must be diagonal in the occupations of the \
+rotations it is written with SzOp, SpOp and SmOp. SchriefferWolff[H, U, {n}] is the term of order n alone. SchriefferWolff[{H0, V}, P, n] is the general case: a large part H0, a perturbation V, and the \
+projector P on the states at low energy, which have the same energy in H0; with P = SingleOccupationProjector on an impurity it gives the Kondo coupling from \
+the Anderson model. H is an expression of FermiWick on a finite \
+cluster, of first degree in U, with exact coefficients (numbers or real symbols); its terms proportional to U (or H0) must be diagonal in the occupations of the \
 modes. Options: \"N\" (the number of electrons, by default one per site) and \"Matrix\" (True: {matrix, occupations}, the matrix between the states of the \
 lowest level and their occupations, also when these are not one electron per site).";
 (* -------------------------------------------------- the cache and the limits *)
@@ -718,7 +720,7 @@ GreenMatrix[g_Association, z_] := Total[MapThread[#2/(z - #1) &, {g["Poles"], g[
    P H Omega is not Hermitian; with M = Omega^+ Omega = 1 + w^+ w, the Hermitian form M^(1/2) (P H Omega) M^(-1/2) (des Cloizeaux) is that of the
    canonical transformation e^S with S between P and Q only. Everything is exact. U counts the orders: the term of order k has 1/U^(k-1). *)
 Options[SchriefferWolff] = {"N" -> Automatic, "Matrix" -> False};
-SchriefferWolff[H_, U_ /; ! NumericQ[U] && ! ListQ[U], order : (_Integer?Positive | {_Integer?Positive}), opts : OptionsPattern[]] :=
+SchriefferWolff[H : Except[_List], U_ /; ! NumericQ[U] && ! ListQ[U], order : (_Integer?Positive | {_Integer?Positive}), opts : OptionsPattern[]] :=
   Module[{space = clusterOf[H], terms, large, small, electrons, n = First[Flatten[{order}]], spinRotations, sector, h, low, high, scale, blocks, orders, total},
    terms = fockTerms[space, H];
    If[AnyTrue[terms, opDeltaN[#[[2]]] =!= 0 &], Message[SchriefferWolff::number]; Return[$Failed]];
@@ -746,7 +748,25 @@ SchriefferWolff[H_, U_ /; ! NumericQ[U] && ! ListQ[U], order : (_Integer?Positiv
     TrueQ[OptionValue["Matrix"]], {Map[effectiveCoefficient, total, {2}], OccupationBasis[sector][[low]]},
     ! AllTrue[OccupationBasis[sector][[low]], AllTrue[Total[Partition[#, 2], {2}], # == 1 &] &], Message[SchriefferWolff::spins, U]; $Failed,
     spinRotations, spinInvariants[total, sector, low, space["Sites"], 1 + n (Max[Length[Union[Ceiling[Abs[#[[2]]]/2]]] & /@ small] - 1)],
-    True, spinStrings[total, space["Sites"]]]];
+    True, localStrings[total, OccupationBasis[sector][[low]], space["Sites"]]]];
+
+(* The general case: a large part H0 diagonal in the occupations, a perturbation V, and the states at low energy, those on which the projector is 1, all with
+   the same energy of H0. The whole Fock space of the cluster is used, so that the result holds for any number of electrons. *)
+SchriefferWolff[{H0_, V_}, projector_, order : (_Integer?Positive | {_Integer?Positive}), opts : OptionsPattern[]] :=
+  Module[{space = clusterOf[H0 + V + projector], sector, h, p, low, high, e0, gaps, v, orders, total, states, n = First[Flatten[{order}]]},
+   sector = FockSector[space]; If[! FockSectorQ[sector], Return[$Failed]];
+   {h, p} = fockOperator[{sector, sector}, fockTerms[space, #]] & /@ {H0, projector};
+   If[! AllTrue[Join[h["NonzeroPositions"], p["NonzeroPositions"]], #[[1]] == #[[2]] &], Message[SchriefferWolff::diagonal, "{H0, projector}"]; Return[$Failed]];
+   {h, p} = Normal[Diagonal[#]] & /@ {h, p}; low = Flatten[Position[p, 1]]; high = Complement[Range[Length[h]], low];
+   If[low === {} || ! SubsetQ[{0, 1}, Union[p]], Message[SchriefferWolff::projector]; Return[$Failed]];
+   e0 = h[[First[low]]];
+   If[! AllTrue[h[[low]] - e0, PossibleZeroQ], Message[SchriefferWolff::level]; Return[$Failed]];
+   gaps = Expand[h[[high]] - e0];
+   If[AnyTrue[gaps, PossibleZeroQ], Message[SchriefferWolff::gap]; Return[$Failed]];
+   v = fockOperator[{sector, sector}, fockTerms[space, V]];
+   orders = blochOrders[Normal[v[[low, low]]], v[[high, high]], Normal[v[[high, low]]], Normal[v[[low, high]]], 1/gaps, n];
+   total = If[ListQ[order], Last[orders], Total[orders] + e0 IdentityMatrix[Length[low]]]; states = OccupationBasis[sector][[low]];
+   If[TrueQ[OptionValue["Matrix"]], {Map[effectiveCoefficient, total, {2}], states}, localStrings[total, states, space["Sites"]]]];
 
 (* the space of the sites on which H acts *)
 clusterOf[H_] := Module[{modes = Union[Flatten[FermiWick`Private`iTermList[ToLadderBasis[H]][[All, 2]]] /. cDag -> c]},
@@ -792,15 +812,46 @@ matchings[{}] = {{}};
 matchings[{a_, rest__}] := Join @@ Table[Prepend[#, {a, b}] & /@ matchings[DeleteCases[{rest}, b]], {b, {rest}}];
 independentRows[m_] := With[{r = RowReduce[Transpose[m]]}, Flatten[FirstPosition[#, 1, Nothing] & /@ r]];
 
-(* Without that symmetry: every product of 1, S^z, S^+ and S^- on the sites. The states, one electron per site, are those of a tensor product, and the matrix
-   is a tensor with a row and a column index for each site; on a site, the coefficient of the operator o in m is Tr[o^+ m]/Tr[o^+ o]. *)
-spinStrings[matrix_, sites_] := Module[{l = Length[sites], tensor, onSite = {{1/2, 0, 0, 1/2}, {1, 0, 0, -1}, {0, 1, 0, 0}, {0, 0, 1, 0}}, strings},
-   tensor = ArrayReshape[Reverse[matrix, {1, 2}], ConstantArray[2, 2 l]];                           (* the up spin first: the basis has it last *)
-   tensor = ArrayReshape[Transpose[tensor, Join[2 Range[l] - 1, 2 Range[l]]], ConstantArray[4, l]];   (* the row and the column index of each site together *)
-   Do[tensor = Transpose[onSite . tensor, RotateRight[Range[l]]], {l}];                              (* the first site is transformed and goes last, l times *)
-   strings = Select[Flatten[MapIndexed[List, tensor, {l}], l - 1], ! PossibleZeroQ[Expand[First[#]]] &];
-   gathered[effectiveCoefficient /@ strings[[All, 1]],
-    MapThread[Replace[#1, {1 -> Nothing, 2 -> SzOp[#2], 3 -> SpOp[#2], 4 -> SmOp[#2]}] &, {#, sites}] & /@ strings[[All, 2]]]];
+(* A matrix between states that are all the combinations of some local ones is a sum of products of local operators. Each site has a basis of them, as many as the
+   matrices on its states; the coefficients are found one site at a time, from the last one. An operator that changes the parity of the number of electrons
+   on a site takes a sign from the electrons of the sites before it: O_1 ** O_2 acts as (O_1 (-1)^N_1) x O_2. *)
+localBasis[i_] := {                                                               (* {states of the site, operators}; a state is {n_up, n_down} *)
+   {{{0, 1}, {1, 0}}, {1, SzOp[i], SpOp[i], SmOp[i]}},
+   {{{0, 0}, {1, 1}}, {1, nTotOp[i], Bdag[i], B[i]}},
+   {{{0, 0}, {0, 1}, {1, 0}}, {1, nTotOp[i], SzOp[i], SpOp[i], SmOp[i], cDag[i, SpinUp], cDag[i, SpinDown], c[i, SpinUp], c[i, SpinDown]}},
+   {{{0, 0}, {0, 1}, {1, 0}, {1, 1}}, {1, nTotOp[i], SzOp[i], DOp[i], SpOp[i], SmOp[i], Bdag[i], B[i], cDag[i, SpinUp], cDag[i, SpinDown], c[i, SpinUp], c[i, SpinDown],
+     cDag[i, SpinUp] ** nOp[i, SpinDown], cDag[i, SpinDown] ** nOp[i, SpinUp], nOp[i, SpinDown] ** c[i, SpinUp], nOp[i, SpinUp] ** c[i, SpinDown]}}};
+oddQ[operator_] := ! FreeQ[operator, _c | _cDag];
+localStrings[matrix_, states_, sites_] := Module[{local = Transpose[Partition[#, 2] & /@ states], bases, found, terms},
+   found = Table[SelectFirst[localBasis[sites[[k]]], First[#] === Union[local[[k]]] &, None], {k, Length[sites]}];
+   If[MemberQ[found, None] || Length[states] != Times @@ (Length[First[#]] & /@ found), Message[SchriefferWolff::product]; Return[$Failed]];
+   (* the rows of the inverse give the coefficients from the elements of a matrix on the states of a site *)
+   bases = Table[With[{space1 = FockSpace[{sites[[k]]}], positions = 1 + FromDigits[#, 2] & /@ First[found[[k]]]},
+      {Last[found[[k]]], Inverse[Transpose[Flatten[Normal[FockMatrix[#, {FockSector[space1], FockSector[space1]}]][[positions, positions]]] & /@ (Last[found[[k]]] /. 1 -> 1 + 0 nTotOp[sites[[k]]])]],
+       Total[First[found[[k]]], {2}]}], {k, Length[sites]}];
+   terms = exchanges[{effectiveCoefficient[First[#]], Last[#]} & /@ (creatorsFirst /@ stringsOf[matrix, bases])];
+   gathered[terms[[All, 1]], terms[[All, 2]]]];
+(* the operators that change the parity stand on different sites and anticommute: those that create go first, as one writes a hopping *)
+creatorsFirst[{coefficient_, string_}] := Module[{at = Flatten[Position[string, _?oddQ, {1}, Heads -> False]], order, new = string},
+   order = Ordering[Boole[FreeQ[#, _cDag]] & /@ string[[at]]];
+   new[[at]] = string[[at[[order]]]]; {coefficient Signature[order], new}];
+(* S^z S^z on two sites, with S^+ S^- and S^- S^+ on the same sites, half its coefficient and the same other operators, is an exchange S.S *)
+exchanges[terms_] := Module[{all = AssociationThread[terms[[All, 2]], terms[[All, 1]]], flipped, list},
+   flipped[string_, {p_, q_}] := {ReplacePart[string, {p -> SpOp @@ string[[p]], q -> SmOp @@ string[[q]]}], ReplacePart[string, {p -> SmOp @@ string[[p]], q -> SpOp @@ string[[q]]}]};
+   Do[If[KeyExistsQ[all, string] && AllTrue[flipped[string, at], KeyExistsQ[all, #] && PossibleZeroQ[Expand[2 all[#] - all[string]]] &],
+      all[Delete[ReplacePart[string, First[at] -> SdotS @@ (First /@ string[[at]])], Last[at]]] = all[string];
+      KeyDropFrom[all, Append[flipped[string, at], string]]],
+    {string, Keys[all]}, {at, Subsets[Flatten[Position[string, _SzOp, {1}, Heads -> False]], {2}]}];
+   list = KeyValueMap[{#2, #1} &, all];
+   If[Length[list] < Length[terms], exchanges[list], list]];                        (* once more: a product of two exchanges *)
+stringsOf[m_, {}] := {{m[[1, 1]], {}}};
+stringsOf[m_, {before___, {operators_, inverse_, _}}] := Module[{d = Sqrt[Length[operators]], big, parts, sign},
+   big = Length[m]/d;
+   (* the elements between the states of the last site, for every pair of states of the others *)
+   parts = inverse . Table[m[[r ;; ;; d, s ;; ;; d]], {r, d}, {s, d}] ~Flatten~ 1;
+   sign = If[{before} === {}, {1}, (-1)^Flatten[Outer[Plus, Sequence @@ ({before}[[All, 3]])]]];
+   Join @@ MapThread[Function[{o, part}, With[{rest = Expand[If[oddQ[o], # sign & /@ part, part]]},
+       If[AllTrue[Flatten[rest], PossibleZeroQ], {}, {#[[1]], If[o === 1, #[[2]], Append[#[[2]], o]]} & /@ stringsOf[rest, {before}]]]], {operators, parts}]];
 
 (* the sum of the products of operators, those with the same coefficient written together: J (S_1.S_2 + S_2.S_3 + ...) *)
 gathered[coefficients_, products_] := With[{terms = Select[Transpose[{coefficients, productOf /@ products}], ! PossibleZeroQ[First[#]] &]},
@@ -814,6 +865,10 @@ SchriefferWolff::large = "The Hamiltonian must be the sum of a part proportional
 SchriefferWolff::electrons = "There are no states with `1` electrons in `2` modes.";
 SchriefferWolff::diagonal = "The terms proportional to `1` must be diagonal in the occupations of the modes.";
 SchriefferWolff::spins = "The lowest level of the terms proportional to `1` has empty or doubly occupied sites: the effective Hamiltonian is not one of spins. \"Matrix\" -> True gives its matrix.";
+SchriefferWolff::projector = "The projector must have the values 0 and 1 on the states of the occupations, and 1 at least on one.";
+SchriefferWolff::level = "The states chosen do not have the same energy in the large part of the Hamiltonian: put what splits them in the perturbation.";
+SchriefferWolff::gap = "Some of the other states have the same energy as those chosen.";
+SchriefferWolff::product = "The states chosen are not all the combinations of some states of each site: \"Matrix\" -> True gives the matrix.";
 SchriefferWolff::form = "The effective Hamiltonian could not be written with products of spin operators.";
 
 (* ================================================================= argument guards ======================================================== *)
