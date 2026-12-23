@@ -9,8 +9,8 @@ Needs["FermiWick`"]
 ## The general state
 
 `GaussianState[]` has every contraction, one amplitude each: the hopping
-$\chi^{\sigma\sigma'}_{ij}=\langle c^\dagger_{i\sigma}c_{j\sigma'}\rangle$ and the pairing
-$\Delta^{\sigma\sigma'}_{ij}=\langle c_{i\sigma}c_{j\sigma'}\rangle$. `ContractionTable` shows them between the modes of some
+$\chi_{ij}^{\sigma\sigma'}=\langle c^\dagger_{i\sigma}c_{j\sigma'}\rangle$ and the pairing
+$\Delta_{ij}^{\sigma\sigma'}=\langle c_{i\sigma}c_{j\sigma'}\rangle$. `ContractionTable` shows them between the modes of some
 sites, here 1↑, 1↓, 2↑, 2↓; first $\langle c^\dagger_a c_b\rangle$:
 
 ```mathematica
@@ -29,8 +29,8 @@ ContractionTable[general, {1, 2}, "Normal"]
 \right)
 ```
 
-Nothing is fixed: on one site the diagonal entries are the densities, $\langle n_{1\uparrow}\rangle=\chi^{\uparrow\uparrow}_{11}$ and
-$\langle n_{1\downarrow}\rangle=\chi^{\downarrow\downarrow}_{11}$, and the other one, $\langle c^\dagger_{1\uparrow}c_{1\downarrow}\rangle=\langle S^+_1\rangle$, a
+Nothing is fixed: on one site the diagonal entries are the densities, $\langle n_{1\uparrow}\rangle=\chi_{11}^{\uparrow\uparrow}$ and
+$\langle n_{1\downarrow}\rangle=\chi_{11}^{\downarrow\downarrow}$, and the other one, $\langle c^\dagger_{1\uparrow}c_{1\downarrow}\rangle=\langle S_1^+\rangle$, a
 transverse magnetization. Hermiticity, $\langle c^\dagger_bc_a\rangle=\langle c^\dagger_ac_b\rangle^{\ast}$, always holds: an amplitude is
 written with its modes in canonical order, the other order as its conjugate. Then $\langle c_ac_b\rangle$, antisymmetric, so
 that on one site only $\langle c_{1\uparrow}c_{1\downarrow}\rangle$ is left:
@@ -72,8 +72,8 @@ ContractionTable[GaussianState["Charge"], {1, 2}, "Anomalous"]
 ```
 
 **$S^z$ conserved** (`"SpinRotationZ"`, rotations about $z$): the hopping keeps the spin, one amplitude for each,
-$\chi^\uparrow_{ij}$ and $\chi^\downarrow_{ij}$; the pairing joins opposite spins, $\Delta^{\uparrow\downarrow}_{ij}$ and
-$\Delta^{\downarrow\uparrow}_{ij}$:
+$\chi^\uparrow_{ij}$ and $\chi^\downarrow_{ij}$; the pairing joins opposite spins, $\Delta_{ij}^{\uparrow\downarrow}$ and
+$\Delta_{ij}^{\downarrow\uparrow}$:
 
 ```mathematica
 sz = GaussianState["SpinRotationZ"];

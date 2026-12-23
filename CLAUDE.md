@@ -64,7 +64,8 @@ which is not versioned.
 - Every command shown in the documents gives exactly the output shown after it (computed by the scripts).
 - After a change: tests, then rebuild the showcase and the manual, look at the pages, update README and CHANGELOG.
 - README math: GitHub's Markdown runs before MathJax, so no literal `*` (write `^{\ast}`), no `\,` (write
-  `\thinspace`), braces as `\\{ \\}`. Check with `gh api markdown -f mode=gfm -f text="$(cat README.md)"`: every
+  `\thinspace`), braces as `\\{ \\}`. Check with `gh api markdown -f mode=gfm -f text="$(cat README.md)"`, or all the
+  pages at once with `design/check_math.py` of the hub (README.md and wiki/*.md): every
   `<math-renderer>` must contain the formula as written. Pictures need a background that reads on light and dark pages.
 - The README links the PDFs on GitHub Pages (`https://n4sd4q.github.io/FermiWick/Showcase/...pdf`), so that they open in
   the browser, not on GitHub's page of the file (as FunctionalDiagrams); `make_site.py` makes those links relative.

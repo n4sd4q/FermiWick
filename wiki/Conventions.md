@@ -16,18 +16,18 @@ gives them with every function.
 ## Contractions
 
 A Gaussian state has one amplitude for each contraction: the hopping
-$\chi^{\sigma\sigma'}_{ij}=\langle c^\dagger_{i\sigma}c_{j\sigma'}\rangle$ (`χ[i, j, s, t]`) and the pairing
-$\Delta^{\sigma\sigma'}_{ij}=\langle c_{i\sigma}c_{j\sigma'}\rangle$ (`Δ[i, j, s, t]`). A symmetry removes indices: with $S^z$ conserved
-$\chi^\sigma_{ij}$ (`χ[i, j, s]`) and $\Delta^{\uparrow\downarrow}_{ij}$, $\Delta^{\downarrow\uparrow}_{ij}$; with SU(2) $\chi_{ij}$ and the
+$\chi_{ij}^{\sigma\sigma'}=\langle c^\dagger_{i\sigma}c_{j\sigma'}\rangle$ (`χ[i, j, s, t]`) and the pairing
+$\Delta_{ij}^{\sigma\sigma'}=\langle c_{i\sigma}c_{j\sigma'}\rangle$ (`Δ[i, j, s, t]`). A symmetry removes indices: with $S^z$ conserved
+$\chi^\sigma_{ij}$ (`χ[i, j, s]`) and $\Delta_{ij}^{\uparrow\downarrow}$, $\Delta_{ij}^{\downarrow\uparrow}$; with SU(2) $\chi_{ij}$ and the
 singlet $\Delta_{ij}=\langle c_{i\uparrow}c_{j\downarrow}\rangle$, symmetric in the sites. Hermiticity gives
 $\langle c^\dagger_bc_a\rangle=\langle c^\dagger_ac_b\rangle^{\ast}$ and antisymmetry $\langle c_bc_a\rangle=-\langle c_ac_b\rangle$: an amplitude
 is written with its modes in canonical order (the sites, then the spins, ↑ first), the other order as its conjugate or its
-opposite. On a site, $\chi^{\sigma\sigma}_{ii}$ are the densities (`"Filling"`, `"Magnetization"`),
-$\chi^{\uparrow\downarrow}_{ii}=\langle S^+_i\rangle$ and $\Delta^{\uparrow\downarrow}_{ii}=\langle c_{i\uparrow}c_{i\downarrow}\rangle$ (`"OnSitePairing"`); with
+opposite. On a site, $\chi_{ii}^{\sigma\sigma}$ are the densities (`"Filling"`, `"Magnetization"`),
+$\chi_{ii}^{\uparrow\downarrow}=\langle S_i^+\rangle$ and $\Delta_{ii}^{\uparrow\downarrow}=\langle c_{i\uparrow}c_{i\downarrow}\rangle$ (`"OnSitePairing"`); with
 SU(2), $\chi_{ii}$ is the density per spin. Modes with more labels group them by type, the spins last:
 `χ[i, j, o, o', s, t]`. Time reversal, $T=i\sigma^yK$, makes the components of opposite spins conjugates of each other:
-$\chi^\downarrow_{ij}=\chi^{\uparrow\ast}_{ij}$, $\chi^{\downarrow\uparrow}_{ij}=-\chi^{\uparrow\downarrow\ast}_{ij}$,
-$\Delta^{\downarrow\uparrow}_{ij}=-\Delta^{\uparrow\downarrow\ast}_{ij}$, $\Delta^{\downarrow\downarrow}_{ij}=\Delta^{\uparrow\uparrow\ast}_{ij}$; with SU(2),
+$\chi^\downarrow_{ij}=\chi_{ij}^{\uparrow\ast}$, $\chi_{ij}^{\downarrow\uparrow}=-\chi_{ij}^{\uparrow\downarrow\ast}$,
+$\Delta_{ij}^{\downarrow\uparrow}=-\Delta_{ij}^{\uparrow\downarrow\ast}$, $\Delta_{ij}^{\downarrow\downarrow}=\Delta_{ij}^{\uparrow\uparrow\ast}$; with SU(2),
 $\chi$ and $\Delta$ are real.
 
 ## Wick's theorem and the mean field

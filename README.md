@@ -249,9 +249,9 @@ Every output printed in the documents is computed by the code shown before it.
   are different sites.
 * `a ** b` is the product in the given order; `a · b` (`\[CenterDot]`) is the product in normal order, with every
   `cDag` to the left of every `c`.
-* A Gaussian state has one amplitude for each contraction, the hopping $\chi^{\sigma\sigma'}_{ij}=\langle c^\dagger_{i\sigma}c_{j\sigma'}\rangle$
-  and the pairing $\Delta^{\sigma\sigma'}_{ij}=\langle c_{i\sigma}c_{j\sigma'}\rangle$; a symmetry removes indices: with $S^z$ conserved
-  $\chi^\sigma_{ij}$ and $\Delta^{\uparrow\downarrow}_{ij}$, $\Delta^{\downarrow\uparrow}_{ij}$, with SU(2) $\chi_{ij}$ and the singlet
+* A Gaussian state has one amplitude for each contraction, the hopping $\chi_{ij}^{\sigma\sigma'}=\langle c_{i\sigma}^\dagger c_{j\sigma'}\rangle$
+  and the pairing $\Delta_{ij}^{\sigma\sigma'}=\langle c_{i\sigma}c_{j\sigma'}\rangle$; a symmetry removes indices: with $S^z$ conserved
+  $\chi^\sigma_{ij}$ and $\Delta_{ij}^{\uparrow\downarrow}$, $\Delta_{ij}^{\downarrow\uparrow}$, with SU(2) $\chi_{ij}$ and the singlet
   $\Delta_{ij}=\langle c_{i\uparrow}c_{j\downarrow}\rangle$. The other order of the modes is the conjugate, $\chi_{ji}=\chi_{ij}^{\ast}$, or the
   opposite, $\langle c_bc_a\rangle=-\langle c_ac_b\rangle$.
 
