@@ -13,5 +13,6 @@ import family_site
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 if __name__ == "__main__":
-    page = family_site.package_page(ROOT, "FermiWick", kernels=["FermiWick.wl", "Fock.wl", "Gutzwiller.wl"], axis="75%")
+    page = family_site.package_page(ROOT, "FermiWick", info="FermiWick/PacletInfo.wl", axis="75%",
+                                    kernels=["FermiWick/Kernel/%s.wl" % f for f in ("FermiWick", "Fock", "Gutzwiller")])
     family_site.write(page, os.path.join(ROOT, "index.html"))
