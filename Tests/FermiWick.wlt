@@ -225,6 +225,11 @@ VerificationTest[{freshKernel["Needs[\"FermiWick`\"];"],
    freshKernel["Needs[\"FermiWick`\"];\n$FermiWickUpdateCheck = False;\nGet[\"FermiWick`\"];\nPrint[ToString[$FermiWickUpdateCheck, InputForm]];"]},
   {"", "{False, {}}", "False"}, TestID -> "update check: a script loads the package printing nothing; the setting typed before loading is kept"]
 
+(* ---------------------------------------------------------------- values in place of operators *)
+VerificationTest[{ToSpinChargeBasis[4 SdotS[1, 2] - nTotOp[1] ** nTotOp[2] + 2 DOp[1] ** nTotOp[2] /. {nTotOp[_] -> 1, DOp[_] -> 0}],
+   NormalOrder[a nTotOp[1] ** nTotOp[2] ** cDag[3, up] /. nTotOp[_] -> x], WickVEV[t nTotOp[1] ** nTotOp[2]/U /. nTotOp[_] -> 1, SpinSingletState[]]},
+  {4 SdotS[1, 2] - 1, a x^2 cDag[3, up], t/U}, TestID -> "a product of numbers left by a replacement is their ordinary product"]
+
 (* ---------------------------------------------------------------- adjoints of defined operators *)
 VerificationTest[DefineOperator[PairD, 2, (c[#1, up] ** c[#2, dn] - c[#1, dn] ** c[#2, up])/2 &, Subscript["P", Row[{#1, #2}]] &];
   {Dagger[HopT[1, 2]], Dagger[SdotS[1, 2]], Dagger[PairD[1, 2]], Dagger[Dagger[PairD[1, 2]]],

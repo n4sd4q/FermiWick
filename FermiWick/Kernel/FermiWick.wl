@@ -182,6 +182,8 @@ $DefinedOperators = <||>;
 (* ========================================================================================== *)
 
 iScalarQ[x_] := FreeQ[x, $opPattern];
+(*a coefficient: a product ** of numbers, left when values are put in place of operators, is their ordinary product*)
+iCoefficient[x_] := If[FreeQ[x, NonCommutativeMultiply], x, x /. NonCommutativeMultiply -> Times];
 
 (*Expansion of **, done structurally: iTerms[expr] is the list of {coefficient, list of operators}, a product being the
   Cartesian product of the terms of its factors (no pattern matching on the Flat head)*)
@@ -191,11 +193,11 @@ iTerms[x_NonCommutativeMultiply] :=
 iTerms[x_Times] :=
   With[{sc = Select[x, iScalarQ], op = Select[x, ! iScalarQ[#] &]},
    Which[
-    op === 1, {{x, {}}},
+    op === 1, {{iCoefficient[x], {}}},
     Head[op] === Times && sc === 1, (Message[iExtractOperators::times, x]; iProductTerms[iTerms /@ List @@ op]),
-    True, Map[{sc #[[1]], #[[2]]} &, iTerms[op]]]];
+    True, With[{coef = iCoefficient[sc]}, Map[{coef #[[1]], #[[2]]} &, iTerms[op]]]]];
 iTerms[Power[b_, k_Integer?Positive]] /; ! iScalarQ[b] := iProductTerms[ConstantArray[iTerms[b], k]];
-iTerms[x_?iScalarQ] := {{x, {}}};
+iTerms[x_?iScalarQ] := {{iCoefficient[x], {}}};
 iTerms[x_] := {{1, {x}}};
 iProductTerms[lists_List] :=
   Fold[Function[{acc, l}, Flatten[Outer[{#1[[1]] #2[[1]], Join[#1[[2]], #2[[2]]]} &, acc, l, 1], 1]], {{1, {}}}, lists];

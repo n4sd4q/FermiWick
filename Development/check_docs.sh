@@ -5,24 +5,28 @@
 #  - the first example of the README gives the formulas printed after its code;
 #  - every page of the wiki (wiki/*.md) gives what it shows after each block (Development/check_wiki.wl), the pages at the
 #    same time.
+# The first three run at the same time, each in its own kernel; then the pages of the wiki.
 # Run from anywhere:  sh Development/check_docs.sh      (exit status 0 when everything passes)
 cd "$(dirname "$0")/.." || exit 1
 status=0
 tmp=$(mktemp -d)
 for doc in Showcase Documentation; do
-  SRC=$doc/examples.wl OUT=$tmp/$doc math -script Development/run_examples.wl > $tmp/$doc.log 2>&1
+  SRC=$doc/examples.wl OUT=$tmp/$doc math -script Development/run_examples.wl > $tmp/$doc.log 2>&1 &
+done
+math -script Examples.wl > $tmp/tour.log 2>&1 &
+{ math -script Development/check_readme.wl > $tmp/readme.log 2>&1; echo $? > $tmp/readme.status; } &
+wait
+for doc in Showcase Documentation; do
   n=$(ls $doc/examples | wc -l)
   if diff -r -q $doc/examples $tmp/$doc > $tmp/$doc.diff; then echo "ok   $doc: $n files, all as published"
   else echo "FAIL $doc: outputs differ from the published ones:"; sed 's/^/     /' $tmp/$doc.diff; status=1; fi
 done
-out=$(math -script Examples.wl 2>&1 | grep -v '^$')
+out=$(grep -v '^$' $tmp/tour.log)
 if [ -z "$out" ]; then echo "ok   Examples.wl: runs without messages"; else echo "FAIL Examples.wl:"; echo "$out" | head -20; status=1; fi
-math -script Development/check_readme.wl | grep -v '^$' | sed 's/^/     /' || status=1
-math -script Development/check_readme.wl > /dev/null 2>&1 || status=1
+grep -v '^$' $tmp/readme.log | sed 's/^/     /'; [ "$(cat $tmp/readme.status)" = 0 ] || status=1
 for page in wiki/*.md; do math -script Development/check_wiki.wl "$page" > "$tmp/wiki_$(basename "$page").log" 2>&1 & done; wait
 for page in wiki/*.md; do log="$tmp/wiki_$(basename "$page").log"; tail -1 "$log" | sed 's/^/     /'
   grep -q '^ok ' "$log" || { grep -v '^$' "$log" | head -20 | sed 's/^/     /'; status=1; }; done
-python3 Development/make_site.py --check | sed 's/^/ok   /' || status=1
-python3 Development/make_site.py --check > /dev/null 2>&1 || status=1
+if out=$(python3 Development/make_site.py --check 2>&1); then echo "ok   $out"; else echo "FAIL $out"; status=1; fi
 rm -rf $tmp
 exit $status
