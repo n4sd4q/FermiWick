@@ -18,7 +18,11 @@ which is not versioned.
 - `Showcase/` and `Documentation/` — LaTeX sources; the examples (`examples.wl`, blocks `(* ::Example:: name *)`) are run
   by `Development/run_examples.wl`, which writes `examples/NAME.wl` (code) and `NAME.tex`/`NAME.txt` (output).
   `Showcase/build_pdf.sh`, `Documentation/build_manual.sh` compute the examples and typeset. Common style:
-  `Development/style.tex` (on `n4sd4q.sty`, the Orchid colours of the palette). Logo: `Logo/` (SVG; the PDFs are made with rsvg-convert).
+  `Development/style.tex` (on `n4sd4q.sty`, the Orchid colours of the palette). Logo: `Logo/` (SVG, flat: the drawing on the
+  accent; the PDFs are made with rsvg-convert).
+- `README.md` opens with a result: the code, and its output as `Documentation/readme_wick.svg`, drawn by
+  `python3 Development/make_readme_picture.py` from the output computed for the showcase (`readme_wick_narrow.svg` is the same
+  formula on several lines, for the website in a narrow window). `Development/check_readme.wl` checks that the code gives it.
 - `Examples.wl` — the guided tour (cells marked as in a package); `FermiWick/Examples.nb` is generated from it by
   `math -script Development/make_notebook.wl` (saved with Visible -> True). Edit the `.wl`, never the `.nb`.
 - `Development/check_docs.sh` — runs every documented command again in fresh kernels (showcase, manual, tour, README) and
@@ -41,11 +45,15 @@ which is not versioned.
   or `+_` (GitHub reads them as emphasis: subscript first).
 - `index.html` — the website (GitHub Pages serves main: https://n4sd4q.github.io/FermiWick/), **generated** by
   `python3 Development/make_site.py` from the README, `PacletInfo.wl`, `CITATION.cff` and the PDFs (formulas typeset by
-  pdflatex, inlined as SVG); never edit it, run the script after changing its sources (`check_docs.sh` checks it). `.nojekyll`
-  (empty) lets Pages serve the files as they are.
+  pdflatex, inlined as SVG); never edit it, run the script after changing its sources (`check_docs.sh` checks it). The script
+  reads the README by its structure (the opening, the sections by their titles, "- Name: what it is" in What it does, the
+  number of tests in Checks) and stops with a message where it does not find it. `.nojekyll` (empty) lets Pages serve the
+  files as they are.
 - The common look of the packages: `Development/n4sd4q.sty` with `n4sd4q-palette.tex` (the style of the PDFs, read through
-  `TEXINPUTS` by the build scripts), `Development/family.css` and `Development/palette.json` (the website) and the logos in
-  `Logo/` are copies of the files of the hub (github.com/n4sd4q/n4sd4q.github.io, `design/`): change them there, then copy.
+  `TEXINPUTS` by the build scripts), `Development/family_site.py`, `family.css`, `fonts.css` and `palette.json` (the website)
+  and the logos in `Logo/` are copies of the files of the hub (github.com/n4sd4q/n4sd4q.github.io, `design/`): change them
+  there, then copy (`design/copy_to_packages.sh`). A page reads as a notebook on paper: one left edge, the labels `In[n]:=`
+  and `Out[n]=` in the margin, the brackets of the cells on the right, one colour, no boxes, bands or shadows.
 - License: GPL-3.0-or-later with the additional terms of `NOTICE` (as FunctionalDiagrams).
 
 ## Rules

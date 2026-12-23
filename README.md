@@ -1,56 +1,50 @@
-<p align="center">
-  <img src="Logo/FermiWick_logo.svg" width="120" alt="FermiWick logo: two Wick contractions of c c-dagger c c-dagger, drawn as brackets with arrows from the creator (open circle) to the annihilator (filled circle)">
-</p>
+<img src="Logo/FermiWick_logo.svg" align="right" width="88" alt="FermiWick logo: two Wick contractions of c c-dagger c c-dagger, drawn as brackets with arrows from the creator (open circle) to the annihilator (filled circle)">
 
-<h1 align="center">FermiWick</h1>
+# FermiWick
 
-<p align="center">
-  <b>Wick's theorem, mean field, Gutzwiller projectors and exact diagonalisation for fermions</b><br>
-  a Wolfram Language package for ladder operators, as symbols and as matrices
-</p>
+Fermion operators, as symbols and as matrices: Wick's theorem, mean field, Gutzwiller projectors and exact
+diagonalisation, in the Wolfram Language.
 
-<p align="center">
-  <a href="https://github.com/n4sd4q/FermiWick/releases/latest"><img src="https://img.shields.io/github/v/release/n4sd4q/FermiWick?label=release&color=8A2880" alt="latest release"></a>
-  <img src="https://img.shields.io/badge/Mathematica-13.0%2B-8A2880" alt="Mathematica 13.0 or later">
-  <a href="Tests"><img src="https://img.shields.io/badge/tests-101%20passed-2E7D32" alt="101 tests passed"></a>
-  <img src="https://img.shields.io/badge/license-GPL--3.0--or--later-8A2880" alt="GNU GPL v3 or later">
-</p>
+```mathematica
+WickTeX[cDag[1, SpinUp] ** cDag[2, SpinDown] ** c[3, SpinDown] ** c[4, SpinUp],
+  SpinSingletState["Pairing" -> Δ]]
+```
 
-<p align="center">
-  <a href="https://n4sd4q.github.io/FermiWick/"><b>Website</b></a>&nbsp;·
-  <a href="https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf"><b>Showcase</b></a>&nbsp;·
-  <a href="https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf"><b>Manual</b></a>&nbsp;·
-  <a href="Examples.wl"><b>Guided&nbsp;tour</b></a>&nbsp;·
-  <a href="https://github.com/n4sd4q/FermiWick/wiki"><b>Wiki</b></a>&nbsp;·
-  <a href="#installation"><b>Installation</b></a>
-</p>
+<img src="Documentation/readme_wick.svg" width="760" alt="Wick's theorem for c-dagger 1 up, c-dagger 2 down, c 3 down, c 4 up
+in a pairing state: two pairings drawn as contractions, equal to Delta 34 Delta 12 star plus chi 14 chi 23">
 
-FermiWick lets you write fermion operators as on paper — ladder operators, a Hamiltonian, a product of any length, with
-sites and spins as symbols — and does the algebra for you: normal order, spin operators recognized in the result,
-expectation values by Wick's theorem in the state you assume, mean-field Hamiltonians, and the exact matrix of the same
-expression, to solve a small cluster.
+In a spin-singlet state with pairing, the normal contractions $\chi$ and the anomalous ones $\Delta$ survive. `WickTeX`
+writes the theorem out in LaTeX, with its contractions drawn.
 
-<p align="center">
-  <a href="https://n4sd4q.github.io/FermiWick/Media/demo.mp4"><img src="Media/demo_preview.webp" width="720" alt="Preview of the demo video:
-  ladder operators, spins, the Hubbard dimer solved exactly, expectation values in the state you assume, the mean field and
-  Wick's theorem written out"></a>
-</p>
+You write fermion operators as on paper: ladder operators, a Hamiltonian, a product of any length, with sites and spins as
+symbols. FermiWick does the algebra. It brings products to normal order and recognizes the spin operators in the result; it
+takes expectation values by Wick's theorem in the state you assume; it gives mean-field Hamiltonians, and the exact matrix
+of the same expression, to solve a small cluster.
+
+The [website](https://n4sd4q.github.io/FermiWick/) shows the package on one page. The
+[showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) goes through the physics and the
+[manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) describes every function (both PDF); the
+[guided tour](Examples.wl) is a notebook, the [wiki](https://github.com/n4sd4q/FermiWick/wiki) has the recipes, and one line
+[installs it](#installation).
+
+<a href="https://n4sd4q.github.io/FermiWick/Media/demo.mp4"><img src="Media/demo_preview.webp" width="760" alt="Preview of the
+demo video: ladder operators, spins, the Hubbard dimer solved exactly, its Green's function, expectation values in the state
+you assume, the mean field, Gutzwiller projectors and Wick's theorem written out"></a>
 
 ## What it does
 
-- **Ladder operators as on paper.** `c[i, s]` and `cDag[i, s]`, with sites and spins as symbols, or modes with any
-  labels: orbitals, momenta, labels of your own; products, sums, "+ h.c.".
-- **Normal order, spins recognized.** Products in normal order, the local operators (densities, spins, double
-  occupancy) kept compact, and the operators on several sites recognized: $\mathbf S_i\cdot\mathbf S_j$, the
-  chirality, operators of your own.
-- **Wick's theorem in the state you assume.** Expectation values of products of any length in a Gaussian state declared
-  by its symmetries — spin rotations, charge, time reversal — or by rules, with normal and anomalous contractions.
-- **Mean field of any order.** The Hartree–Fock–Bogoliubov Hamiltonian of an operator of four, six or more fermions,
-  with its constant; Gutzwiller projectors, and projected expectation values in the Gutzwiller approximation.
-- **Exact diagonalisation.** The same expressions as sparse matrices on a Fock space or a symmetry sector: spectra,
-  ground states, correlations, Green's functions. A Hubbard ring of twelve sites at half filling, 853 776 states, is
-  written as a matrix in about four seconds.
-- **LaTeX.** Any result, and Wick's theorem written out with its contractions drawn.
+- Ladder operators: `c[i, s]` and `cDag[i, s]`, with sites and spins as symbols, or modes with any labels (orbitals,
+  momenta, labels of your own); products, sums and "+ h.c." as on paper.
+- Normal order: the local operators (densities, spins, double occupancy) are kept compact, and those on several sites
+  are recognized: $\mathbf S_i\cdot\mathbf S_j$, the chirality, operators of your own.
+- Wick's theorem: expectation values of products of any length in a Gaussian state declared by its symmetries (spin
+  rotations, charge, time reversal) or by rules, with normal and anomalous contractions.
+- Mean field: the Hartree–Fock–Bogoliubov Hamiltonian of an operator of four, six or more fermions, with its constant;
+  Gutzwiller projectors, and projected expectation values in the Gutzwiller approximation.
+- Exact diagonalisation: the same expressions as sparse matrices on a Fock space or a symmetry sector: spectra, ground
+  states, correlations, Green's functions. A Hubbard ring of twelve sites at half filling, 853 776 states, is written as a
+  matrix in about four seconds.
+- LaTeX: any result, and Wick's theorem written out with its contractions drawn.
 
 Sites and spins are symbols, so a result holds on any lattice; with numbers for the sites, the same expression is a
 matrix, and every symbolic result can be checked exactly.
@@ -92,7 +86,7 @@ matrix, and every symbolic result can be checked exactly.
 
 </details>
 
-**Scope.** Spin-½ fermions, and modes with any labels; exact symbolic expressions, and matrices on clusters of up to
+FermiWick treats spin-½ fermions, and modes with any labels: exact symbolic expressions, and matrices on clusters of up to
 about a million states. Bosons and lattice symmetries (momentum, point group) are outside its scope.
 
 ## A first example
@@ -103,7 +97,7 @@ One session, from the ladder operators to a solved model (the matrices are a mod
 Needs["FermiWick`"]; Needs["FermiWick`Fock`"]
 ```
 
-**Ladder operators.** `c[i, s]` annihilates and `cDag[i, s]` creates a fermion on site `i` with spin `s`; `**`
+`c[i, s]` annihilates and `cDag[i, s]` creates a fermion on site `i` with spin `s`; `**`
 multiplies in the order written, and `NormalOrder` brings the creators to the left:
 
 ```mathematica
@@ -112,7 +106,8 @@ NormalOrder[c[1, SpinUp] ** cDag[1, SpinUp]]
 
 $$1-c^\dagger_{1\uparrow}c_{1\uparrow}$$
 
-**Spins.** Products of ladder operators are read back as spins and densities, with the sites left as symbols:
+Products of ladder operators are read back as spins and densities, with the sites left as symbols. This one is the exchange
+of two electrons:
 
 ```mathematica
 ToSpinChargeBasis[1/2 Sum[cDag[i, s] ** c[i, r] ** cDag[j, r] ** c[j, s], {s, $Spins}, {r, $Spins}]]
@@ -120,8 +115,8 @@ ToSpinChargeBasis[1/2 Sum[cDag[i, s] ** c[i, r] ** cDag[j, r] ** c[j, s], {s, $S
 
 $$\mathbf S_{i}\cdot\mathbf S_{j}+\frac{1}{4} n_{i}n_{j}$$
 
-**A model, solved exactly.** The Hubbard dimer, written as on paper (the interaction in the form symmetric about half
-filling, $\frac U2\sum_i(n_i-1)^2$), is a matrix on the sector of two electrons with $S^z=0$; its spectrum:
+The Hubbard dimer, written as on paper (the interaction in the form symmetric about half filling,
+$\frac U2\sum_i(n_i-1)^2$), is a matrix on the sector of two electrons with $S^z=0$. Its spectrum:
 
 ```mathematica
 H = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 2}];
@@ -130,8 +125,8 @@ Eigenvalues[Normal[FockMatrix[H, FockSector[FockSpace[{1, 2}], "N" -> 2, "Sz" ->
 
 $$\left\\{0,U,\frac{1}{2} \left(U-\sqrt{16 t^2+U^2}\right),\frac{1}{2} \left(\sqrt{16 t^2+U^2}+U\right)\right\\}$$
 
-**Expectation values.** By Wick's theorem, in a Gaussian state, a state fixed by its contractions: `SpinSingletState[]`
-is the one invariant under spin rotations, with hopping amplitudes $\chi_{ij}$. The energy of the dimer in it:
+Expectation values are taken by Wick's theorem in a Gaussian state, a state fixed by its contractions. `SpinSingletState[]`
+is the one invariant under spin rotations, with hopping amplitudes $\chi_{ij}$; the energy of the dimer in it:
 
 ```mathematica
 WickVEV[H, SpinSingletState[]]
@@ -139,8 +134,8 @@ WickVEV[H, SpinSingletState[]]
 
 $$-2 t \chi_{12}^{\ast}-2 t \chi_{12}+\frac{U}{2}$$
 
-**The state you assume.** A state is declared by its symmetries, and they decide what survives: the scalar chirality
-$\mathbf S_1\cdot(\mathbf S_2\times\mathbf S_3)$, a product of six fermions, needs a state that breaks time reversal.
+A state is declared by its symmetries, and they decide what survives. The scalar chirality
+$\mathbf S_1\cdot(\mathbf S_2\times\mathbf S_3)$, a product of six fermions, needs a state that breaks time reversal:
 
 ```mathematica
 {WickVEV[SdotScrossS[1, 2, 3], GaussianState[{"SpinRotation", "Charge"}]],
@@ -149,8 +144,8 @@ $\mathbf S_1\cdot(\mathbf S_2\times\mathbf S_3)$, a product of six fermions, nee
 
 $$\left\\{\frac{3}{2} i \chi_{13} \chi_{12}^{\ast} \chi_{23}^{\ast}-\frac{3}{2} i \chi_{12} \chi_{23} \chi_{13}^{\ast},0\right\\}$$
 
-**Mean field.** The Hartree–Fock–Bogoliubov Hamiltonian of any operator: the Hubbard interaction of a site, in a state
-with magnetization $m$ along $z$.
+`MeanField` gives the Hartree–Fock–Bogoliubov Hamiltonian of any operator. Here it is the Hubbard interaction of a site, in
+a state with magnetization $m$ along $z$:
 
 ```mathematica
 magnetic = GaussianState[{"SpinRotationZ", "Charge"}, "Filling" -> 1/2, "Magnetization" -> m];
@@ -159,16 +154,9 @@ ToSpinChargeBasis[MeanField[U nOp[1, SpinUp] ** nOp[1, SpinDown], magnetic]]
 
 $$m^2 U-2 m S^z_{1} U+\frac{1}{2} n_{1} U-\frac{U}{4}$$
 
-**LaTeX.** Any result in LaTeX; `WickTeX` writes Wick's theorem out, with the contractions drawn:
+`ToTeX` writes any of these results in LaTeX: the formulas of this page are its output.
 
-```mathematica
-WickTeX[cDag[1, SpinUp] ** cDag[2, SpinDown] ** c[3, SpinDown] ** c[4, SpinUp], SpinSingletState["Pairing" -> Δ]]
-```
-
-<p align="center"><img src="Documentation/readme_wick.svg" width="640" alt="Wick's theorem for c-dagger 1 up, c-dagger 2 down,
-c 3 down, c 4 up in a pairing state: two pairings drawn as contractions, equal to Delta 34 Delta 12 star plus chi 14 chi 23"></p>
-
-**Next.** The [guided tour](Examples.wl) builds all this up step by step; the
+The [guided tour](Examples.wl) builds all this up step by step; the
 [wiki](https://github.com/n4sd4q/FermiWick/wiki) has the recipes (writing operators, declaring a state, mean field,
 exact diagonalisation, LaTeX); the [showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) goes
 through the physics, and the [manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) describes

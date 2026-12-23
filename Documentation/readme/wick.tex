@@ -1,7 +1,12 @@
-% The picture of Wick's theorem in the README, drawn by python3 Development/make_readme_picture.py (a transparent page:
-% the script puts the ink in the colour of the text of the page).
-\documentclass[border={8pt 8pt 8pt 16pt}]{standalone}
-\usepackage{amsmath,xcolor,simpler-wick}
+% The picture of Wick's theorem in the README and at the top of the website, drawn by
+% python3 Development/make_readme_picture.py (a transparent page: the script puts the ink in the colour of the text of the
+% page, the contractions in that of the package). \wicktheorem is the output of WickTeX, computed for the showcase.
+\documentclass[border={0pt 2pt 0pt 10pt}]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,xcolor}
+\usepackage[offset=1.25em, sep=4pt]{simpler-wick}
+\newcommand{\wicktheorem}{\input{../../Showcase/examples/wicktex_typeset.tex}}
 \begin{document}
-$\displaystyle\input{../../Showcase/examples/wicktex_typeset.tex}$
+$\displaystyle\wicktheorem$
 \end{document}
