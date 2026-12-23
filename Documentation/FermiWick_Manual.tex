@@ -308,8 +308,8 @@ sector $\to$ matrix. The result is an association with \texttt{"Poles"}, \texttt
 \texttt{"Temperature"} and, when they are defined, \texttt{"GroundEnergy"}, \texttt{"GroundSectors"}, \texttt{"Degeneracy"},
 \texttt{"GrandPotential"}; \fn{GreenMatrix[g, z]} evaluates it at a complex frequency. At zero temperature (the default) the
 weights average over the degenerate ground multiplet,
-$G_{ab}(z)=\langle c_a(z-H+E_0)^{-1}c^\dagger_b\rangle+\langle c^\dagger_b(z+H-E_0)^{-1}c_a\rangle$; the residues add up to the identity
-(the last entry below):}
+$G_{ab}(z)=\langle c_a(z-H+E_0)^{-1}c^\dagger_b\rangle+\langle c^\dagger_b(z+H-E_0)^{-1}c_a\rangle$; the residues add up to the identity.
+The energy of the ground state, its degeneracy, the poles and the sum of the residues:}
 \example{lehmann}
 \example{greenmatrix}
 \fncont{\texttt{"Temperature" -> T}, a number or a symbol, weighs every state with $e^{-(E_n-\mu N_n)/T}/Z$, and

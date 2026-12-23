@@ -24,8 +24,10 @@ docPost[t_String] := StringReplace[t, {
 ketPost[t_String] := StringReplace[t, RegularExpression["\\|([^|]*?)\\\\rangle"] :>
     "|" <> StringReplace["$1", {"\\uparrow" -> "{\\uparrow}", "\\downarrow" -> "{\\downarrow}"}] <> "\\rangle"];
 toTeX[e_] := docPost[ketPost[ToTeX[e /. Ket[k : {{_} ..}] :> Ket[Flatten[k]]]]];
+(* numbers with six digits, and zero for what is only rounding, so that an output is the same on every computer *)
+sixDigits[r_] := If[Abs[r] < 10^-10, 0., N[Round[r, 10^(Floor[Log10[Abs[r]]] - 5)]]];
 toText[s_String] := s;
-toText[e_] := StringReplace[ToString[e /. FermiWick`GaussianState[a_Association] :> stateShown[Lookup[a, "Description", "..."]], InputForm,
+toText[e_] := StringReplace[ToString[e /. {Complex[a_Real, b_Real] :> Complex[sixDigits[a], sixDigits[b]], r_Real :> sixDigits[r]} /. FermiWick`GaussianState[a_Association] :> stateShown[Lookup[a, "Description", "..."]], InputForm,
      PageWidth -> 110], "DocsRunner`stateShown" | "stateShown" -> "GaussianState"];
 shown[code_] := StringReplace[code, Thread[("\\[" <> # <> "]" & /@ {"UpArrow", "DownArrow", "CapitalDelta", "Theta", "Nu", "Eta", "Chi",
        "CenterDot", "Rho", "Kappa", "CurlyPhi", "CapitalPhi", "Sigma", "Mu", "CapitalOmega"}) ->

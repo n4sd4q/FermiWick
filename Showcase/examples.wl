@@ -295,13 +295,13 @@ nb[i_] := Mod[i - 1, 8] + 1;
 hop8 = -Sum[cDag[i, s] ** c[nb[i + 1], s] + cDag[nb[i + 1], s] ** c[i, s], {i, 8}, {s, $Spins}];
 half = FockSector[FockSpace[Range[8]], "N" -> 8, "Sz" -> 0];
 {e, v} = LowestStates[FockMatrix[hop8 + 4 Sum[DOp[i], {i, 8}], half], 1];
-N[Round[10^4 {First[e]/8, FockExpectation[DOp[1], First[v], half],
-    FockExpectation[SdotS[1, 2], First[v], half]}]/10^4]
+{First[e]/8, FockExpectation[DOp[1], First[v], half],
+ FockExpectation[SdotS[1, 2], First[v], half]}
 
 (* ::Example:: lehmann text *)
 ring4 = -Sum[PlusHC[cDag[i, s] ** c[Mod[i, 4] + 1, s]], {i, 4}, {s, $Spins}] + 2 Sum[(nTotOp[i] - 1)^2, {i, 4}];
 g4 = LehmannGreen[ring4, FockSpace[Range[4]], {c[1, "\[UpArrow]"]}, "Temperature" -> 1/2, "ChemicalPotential" -> 0];
-{N[Round[10^4 g4["GrandPotential"]]/10^4], Length[g4["Poles"]], N[Round[10^4 Im[GreenMatrix[g4, I Pi/2][[1, 1]]]]/10^4]}
+{g4["GrandPotential"], Length[g4["Poles"]], Im[GreenMatrix[g4, I Pi/2][[1, 1]]]}
 
 (* ::Example:: wickexact text *)
 six = FockSector[FockSpace[Range[8]], "N" -> 6, "Sz" -> 0];
