@@ -1,5 +1,6 @@
 \documentclass[11pt,a4paper]{article}
 \input{../Development/style.tex}
+\lstset{emph={BdGMatrix,SelfConsistentState}, emphstyle=\color{keyword}}   % coloured as the other names of the package
 \familysetup{document=Showcase}
 
 \begin{document}
@@ -8,10 +9,10 @@ projectors, strong-coupling expansions, small clusters}{version 0.7.0 \textperio
 
 \begin{familyabstract}
 FermiWick is a Wolfram Language package for the algebra of fermion ladder operators. This document goes through
-all it does, in the order of a calculation: the algebra of the operators (normal order, local operators, the
+the main steps, in the order of a calculation: the algebra of the operators (normal order, local operators, the
 spin--charge basis and the recognition of spin operators); the contractions of a Gaussian state, declared by rules or
 taken from ready-made states, and Wick's theorem; the mean-field Hamiltonian of an operator of any order; Gutzwiller
-projectors; and the same operators as matrices, for exact diagonalisation. The code of each section uses only what the
+projectors; and the same operators as matrices, for exact diagonalisation and effective Hamiltonians. The code of each section uses only what the
 previous ones introduced.
 \end{familyabstract}
 
@@ -211,7 +212,7 @@ Hopping and pairing in a product of four operators: the string, and the string t
 \example{wicktex}
 \extypeset{wicktex}
 Only the non-local contractions of a loop around a triangle; overlapping contractions are drawn at different heights:
-\example{wicktexloop}
+\excode{wicktexloop}
 \extypeset{wicktexloop}
 
 % =====================================================================================================================
@@ -243,6 +244,20 @@ identically:
 \example{hermitianmf}
 \example{variational}
 
+\subsection{Solving the mean field}
+\fn{BdGMatrix} writes a quadratic Hamiltonian, with or without pairing, as a matrix, the Bogoliubov--de Gennes matrix $M$ of
+$h=\frac12\Psi^\dagger M\Psi+\text{constant}$. For two sites without spin, at the energy $\varepsilon$, joined by a hopping $t$ and by a pairing $\Delta$,
+$\Psi=(c_1,c_2,c^\dagger_1,c^\dagger_2)$, and the eigenvalues of $M$ are the energies of the quasiparticles, in pairs of opposite sign:
+\example{bdg}
+With numbers in place of the symbols, \fn{GaussianState[h]} is the ground state of a quadratic Hamiltonian, or its thermal
+state at \texttt{"Temperature" -> T}.
+
+The mean-field Hamiltonian of an interacting $H$ depends on the state, which must in turn be its ground state.
+\fn{SelfConsistentState[H, h]} solves this condition on a finite cluster, starting from the state of a quadratic
+Hamiltonian $h$, which chooses the symmetry to be broken. For the Hubbard dimer, with hopping $t$ and repulsion $U$, a
+staggered field gives the antiferromagnet, whose magnetization is $\sqrt{1/4-t^2/U^2}$ for $U>2t$; here $t=1$ and $U=4$:
+\example{selfconsistent}
+
 % =====================================================================================================================
 \section{Gutzwiller projectors}\label{sec:gutzwiller}
 \pkg{FermiWick`Gutzwiller`} adds the half-filling Gutzwiller operator
@@ -269,6 +284,8 @@ filling~\cite{ZGRS88}:
 \pkg{FermiWick`Fock`} writes the operators of the previous sections as sparse matrices on the Fock space of a few sites,
 so that a cluster can be solved exactly and a symbolic result checked. It loads by itself when one of its functions is first used, or by hand:
 \example{fockload}
+\vspace{2.2ex plus 0.6ex minus 0.3ex}   % the space above a title, which a cell without output takes away
+\subsection{Fock spaces and spectra}
 A space is given by its sites (and orbitals, or no
 spin); its modes are the ladder operators, numbered site by site with the spin fastest, and a basis state is the string of
 their occupations, the first mode being the most significant bit:
@@ -284,6 +301,8 @@ The eigenvectors are exact as well, and \fn{StateToKet} writes a state with the 
 state, the lowest of the four energies for all $t,U>0$ (the numbers only rank them), is a singlet whose weight on the
 doubly occupied sites falls as $U$ grows:
 \example{dimerground}
+
+\subsection{Thermodynamics and Green's function of the dimer}
 At a finite temperature everything follows from the grand-canonical partition function
 $Z(T,\mu)=\mathrm{Tr}\,e^{-(H-\mu N)/T}$, the trace over the whole Fock space (here sixteen states) at the temperature $T$
 and the chemical potential $\mu$, both variables. \fn{PartitionFunction} gives it exactly, as a sum over the levels of every
@@ -312,10 +331,11 @@ electron, measured from $\mu$. At a temperature $T$ every state of the Fock spac
 the transitions between excited states add poles. The matrix is still diagonal, each orbital with
 $G(z)=\frac1Z\sum_pB_p/(z-\varepsilon_p)$, and $B_p$ is a sum of Boltzmann factors. The bonding orbital has four poles
 $\varepsilon_p$; the table gives them with their $B_p$:
-\example{dimergreenT}
+{\renewcommand{\arraystretch}{2.9}\example{dimergreenT}}   % room between the rows, which hold fractions
 The antibonding orbital has the other four, those of the bonding orbital with $t\to-t$: changing the sign of $c_2$ maps one
 orbital onto the other.
 
+\subsection{Effective Hamiltonians}
 At large $U$ only the spins are left. \fn{SchriefferWolff} eliminates the doubly occupied sites by a canonical
 transformation, order by order in $t/U$, and writes what remains with spin operators. For the dimer the terms are those of the series
 of $J=\frac12\big(\sqrt{U^2+16t^2}-U\big)$, the distance between the singlet and the triplet in the spectrum above:
@@ -330,6 +350,7 @@ The states at low energy can also be chosen, with a projector. For a magnetic im
 the site $0$ of a metal, one electron on the impurity leaves its spin, coupled to that of the metal, and a potential, which vanishes at $\epsilon=-U/2$:
 \example{kondo}
 
+\subsection{Larger clusters, and Wick's theorem checked}
 Ground states come from \fn{LowestStates} (dense, or the Lanczos recursion on large sectors) and expectation values from
 \fn{FockExpectation}. On a ring of eight sites at half filling with $U=4t$ (a sector of dimension 4900), the energy per
 site, the double occupancy and the correlation of neighbouring spins are
@@ -352,6 +373,11 @@ matrices: the matrix of an expression equals that of its normal order and of its
 \fn{MeanField} give the exact values in a random Gibbs state of a quadratic Hamiltonian with pairing, on three sites with
 spin and on two sites with two orbitals. It checks the matrices themselves against the Jordan--Wigner construction, and
 exact diagonalisation on the Hubbard dimer, a magnetic plaquette and Hubbard rings: the residuals are below $10^{-10}$.
+
+Three subjects are not shown here, but in the guides of the website:
+\href{https://n4sd4q.github.io/FermiWick/guides/open-systems.html}{open systems}, with averages in the steady state (\fn{LindbladVEV});
+\href{https://n4sd4q.github.io/FermiWick/guides/exact-diagonalisation.html#pauli-strings}{qubits}, with the operators written as Pauli strings (\fn{ToPauliStrings});
+and \href{https://n4sd4q.github.io/FermiWick/guides/exact-diagonalisation.html#entanglement}{entanglement}, with the entropy of some of the sites (\fn{EntanglementEntropy}).
 
 \begin{thebibliography}{9}\small
 \bibitem{AZHA88} I.~Affleck, Z.~Zou, T.~Hsu, and P.~W.~Anderson, Phys.\ Rev.\ B {\bf 38}, 745 (1988).

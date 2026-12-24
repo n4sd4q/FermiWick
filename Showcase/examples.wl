@@ -208,6 +208,15 @@ HermitianOperatorQ[MeanField[-Jc SdotScrossS[1, 2, 3], state]]
 (* ::Example:: variational *)
 Simplify[WickVEV[MeanField[SdotScrossS[1, 2, 3], state], state] - WickVEV[SdotScrossS[1, 2, 3], state]]
 
+(* ::Example:: bdg *)
+dots = \[Epsilon] (cDag[1] ** c[1] + cDag[2] ** c[2]) + PlusHC[t cDag[1] ** c[2] + \[CapitalDelta] cDag[1] ** cDag[2]];
+BdGMatrix[dots]
+
+(* ::Example:: selfconsistent text *)
+dimerU4 = -Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + 4/2 Sum[(nTotOp[i] - 1)^2, {i, 2}];
+antiferromagnet = SelfConsistentState[dimerU4, SzOp[1] - SzOp[2]];
+Round[{WickVEV[SzOp[2], antiferromagnet], Sqrt[1/4 - 1/4.^2]}, 0.0001]
+
 (* ::Example:: quadratic *)
 MeanField[cDag[1, "\[UpArrow]"] ** c[2, "\[UpArrow]"] + cDag[2, "\[UpArrow]"] ** c[1, "\[UpArrow]"]]
 
