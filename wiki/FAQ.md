@@ -12,7 +12,12 @@ Needs["FermiWick`"]
 | read a result as densities and spins | `ToSpinChargeBasis` (and back: `ToLadderBasis`) |
 | take an expectation value in a Gaussian state | `WickVEV` |
 | decouple an interaction | `MeanField`, then `OperatorCoefficients` for the fields |
+| solve a mean field self-consistently | `SelfConsistentState` |
+| find the quasiparticles of a quadratic Hamiltonian, or its state | `BdGMatrix`, `GaussianState` |
 | solve a cluster exactly | `FockMatrix`, `LowestStates`, `FockExpectation` |
+| find the steady state of an open system | `LindbladVEV`; `EquationsOfMotion` |
+| find the entanglement of some sites | `EntanglementEntropy`, `ReducedDensityMatrix` |
+| write an operator with Pauli matrices | `ToPauliStrings` (and back: `FromPauliStrings`) |
 | find a Green's function or a spectral function | `LehmannGreen`, `GreenMatrix`, `SpectralFunction` |
 | find the effective Hamiltonian at strong coupling | `SchriefferWolff` |
 | write LaTeX | `ToTeX`, `WickTeX` |

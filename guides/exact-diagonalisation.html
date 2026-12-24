@@ -17,7 +17,7 @@
 </svg>FermiWick</a><a href="index.html" aria-current="page">Guides</a><a href="functions.html">Functions</a><a href="https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf">Manual (PDF)</a><a href="https://github.com/n4sd4q/FermiWick">GitHub</a></nav></div>
 <div class="frame">
 <aside><div class="search" hidden><input type="search" id="query" placeholder="Search" aria-label="Search the guides and the functions" autocomplete="off" spellcheck="false"><ul id="results" aria-live="polite"></ul></div>
-<nav aria-label="Guides"><h2>Start</h2><ul><li><a href="installation.html">Installation</a></li><li><a href="writing-operators.html">Writing operators</a></li><li><a href="faq.html">FAQ</a></li></ul><h2>Recipes</h2><ul><li><a href="declaring-a-state.html">Declaring a state</a></li><li><a href="mean-field.html">Mean field</a></li><li><a href="exact-diagonalisation.html" aria-current="page">Exact diagonalisation</a><ul><li><a href="#spaces-and-sectors">Spaces and sectors</a></li><li><a href="#the-hubbard-dimer-analytically">The Hubbard dimer, analytically</a></li><li><a href="#with-numbers">With numbers</a></li><li><a href="#a-hubbard-ring">A Hubbard ring</a></li><li><a href="#the-spectral-function-of-a-larger-cluster">The spectral function of a larger cluster</a></li><li><a href="#a-spin-model-in-its-own-space">A spin model, in its own space</a></li><li><a href="#thermodynamics-and-the-greens-function-with-numbers">Thermodynamics and the Green&#x27;s function, with numbers</a></li><li><a href="#checking-a-symbolic-result">Checking a symbolic result</a></li></ul></li><li><a href="effective-hamiltonians.html">Effective Hamiltonians</a></li><li><a href="gutzwiller-projectors.html">Gutzwiller projectors</a></li><li><a href="latex-output.html">LaTeX output</a></li><li><a href="working-in-scripts.html">Working in scripts</a></li></ul><h2>Reference</h2><ul><li><a href="conventions.html">Conventions</a></li></ul></nav></aside>
+<nav aria-label="Guides"><h2>Start</h2><ul><li><a href="installation.html">Installation</a></li><li><a href="writing-operators.html">Writing operators</a></li><li><a href="faq.html">FAQ</a></li></ul><h2>Recipes</h2><ul><li><a href="declaring-a-state.html">Declaring a state</a></li><li><a href="mean-field.html">Mean field</a></li><li><a href="superconductors.html">Superconductors</a></li><li><a href="effective-hamiltonians.html">Effective Hamiltonians</a></li><li><a href="exact-diagonalisation.html" aria-current="page">Exact diagonalisation</a><ul><li><a href="#spaces-and-sectors">Spaces and sectors</a></li><li><a href="#the-hubbard-dimer-analytically">The Hubbard dimer, analytically</a></li><li><a href="#with-numbers">With numbers</a></li><li><a href="#a-hubbard-ring">A Hubbard ring</a></li><li><a href="#the-spectral-function-of-a-larger-cluster">The spectral function of a larger cluster</a></li><li><a href="#a-spin-model-in-its-own-space">A spin model, in its own space</a></li><li><a href="#entanglement">Entanglement</a></li><li><a href="#pauli-strings">Pauli strings</a></li><li><a href="#thermodynamics-and-the-greens-function-with-numbers">Thermodynamics and the Green&#x27;s function, with numbers</a></li><li><a href="#checking-a-symbolic-result">Checking a symbolic result</a></li></ul></li><li><a href="open-systems.html">Open systems</a></li><li><a href="gutzwiller-projectors.html">Gutzwiller projectors</a></li><li><a href="latex-output.html">LaTeX output</a></li><li><a href="working-in-scripts.html">Working in scripts</a></li></ul><h2>Reference</h2><ul><li><a href="conventions.html">Conventions</a></li></ul></nav></aside>
 <main id="text">
 <h1>Exact diagonalisation</h1>
 <p><code>FermiWick`Fock` </code> writes any expression of the package as a sparse matrix, on the Fock space of a few sites or on a sector with fixed quantum numbers: a model written as on paper is solved exactly, in closed form when it is small, and a symbolic result can be checked. Every block on this page runs after</p>
@@ -4984,6 +4984,67 @@ half = FockSector[FockSpace[Range[0, 9]], "N" -&gt; 10, "Sz" -&gt; 0];
 <div class="code"><pre><code>spins = FockSector[FockSpace[Range[10]], "Sz" -&gt; 0, "Counts" -&gt; Table[{{c[i, SpinUp], c[i, SpinDown]}, 1}, {i, 10}]];
 {spins["Dimension"], First[First[LowestStates[FockMatrix[Sum[SdotS[i, Mod[i, 10] + 1], {i, 10}], spins], 1]]]}</code></pre><button type="button" data-copy>Copy</button></div>
 <pre class="out"><code>{252, -4.51545}</code></pre>
+<h2 id="entanglement"><a href="#entanglement">Entanglement</a></h2>
+<p><code>EntanglementEntropy[v, sector, sites]</code> is the von Neumann entropy of some sites in the state <code>v</code>, from their <code>ReducedDensityMatrix</code>, with the signs that come from the fermions of the other sites. A site of the Hubbard ring at half filling goes from the four states of a metal, <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\log4" style="width:2.260em;height:1.210em;vertical-align:-0.382em;margin:0 -0.10em" viewBox="0 0 22.512 12.06">
+<defs>
+<g>
+<g id="mc0f90372a-glyph-0-0">
+<path d="M 0.234375 -6.59375 L 0.78125 -6.59375 C 0.96875 -6.59375 1.03125 -6.484375 1.03125 -6.1875 L 1.03125 -1.015625 C 1.03125 -0.390625 1 -0.3125 0.671875 -0.296875 L 0.203125 -0.265625 L 0.203125 0.03125 C 1.203125 0 1.203125 0 1.453125 0 C 1.703125 0 1.703125 0 2.703125 0.03125 L 2.703125 -0.265625 L 2.25 -0.296875 C 1.90625 -0.3125 1.875 -0.390625 1.875 -1.015625 L 1.875 -7.15625 L 1.78125 -7.234375 C 1.34375 -7.0625 1.015625 -6.984375 0.234375 -6.875 Z M 0.234375 -6.59375 "/>
+</g>
+<g id="mc0f90372a-glyph-0-1">
+<path d="M 2.78125 -4.671875 C 1.328125 -4.671875 0.3125 -3.65625 0.3125 -2.15625 C 0.3125 -0.75 1.203125 0.203125 2.5 0.203125 C 4.03125 0.203125 5.125 -0.875 5.125 -2.359375 C 5.125 -3.703125 4.140625 -4.671875 2.78125 -4.671875 Z M 2.609375 -4.34375 C 3.515625 -4.34375 4.203125 -3.34375 4.203125 -2 C 4.203125 -0.84375 3.6875 -0.125 2.875 -0.125 C 1.90625 -0.125 1.25 -1.09375 1.25 -2.5 C 1.25 -3.703125 1.71875 -4.34375 2.609375 -4.34375 Z M 2.609375 -4.34375 "/>
+</g>
+<g id="mc0f90372a-glyph-0-2">
+<path d="M 5.171875 -3.765625 L 5.421875 -4.171875 L 5.390625 -4.296875 L 3.96875 -4.25 C 3.59375 -4.5625 3.234375 -4.671875 2.75 -4.671875 C 2.3125 -4.671875 1.796875 -4.53125 1.390625 -4.296875 C 0.84375 -3.984375 0.546875 -3.484375 0.546875 -2.875 C 0.546875 -2.140625 1 -1.640625 1.75 -1.5625 L 0.953125 -0.953125 C 0.859375 -0.796875 0.8125 -0.671875 0.8125 -0.515625 C 0.8125 -0.234375 0.984375 -0.078125 1.46875 0.0625 L 0.59375 0.53125 C 0.453125 0.609375 0.3125 0.984375 0.3125 1.28125 C 0.3125 2.1875 1.203125 2.828125 2.46875 2.828125 C 3.984375 2.828125 5.15625 1.875 5.15625 0.65625 C 5.15625 -0.0625 4.6875 -0.5625 3.984375 -0.5625 L 2.390625 -0.5625 C 1.875 -0.5625 1.640625 -0.671875 1.640625 -0.953125 C 1.640625 -1.078125 1.71875 -1.1875 1.96875 -1.40625 C 2.03125 -1.453125 2.046875 -1.46875 2.09375 -1.515625 C 2.1875 -1.5 2.25 -1.5 2.328125 -1.5 C 2.765625 -1.5 3.296875 -1.6875 3.703125 -1.96875 C 4.140625 -2.296875 4.359375 -2.703125 4.359375 -3.234375 C 4.359375 -3.421875 4.34375 -3.5625 4.25 -3.765625 Z M 2.390625 -4.34375 C 3.078125 -4.34375 3.53125 -3.78125 3.53125 -2.9375 C 3.53125 -2.28125 3.109375 -1.828125 2.5 -1.828125 C 1.828125 -1.828125 1.390625 -2.359375 1.390625 -3.125 C 1.390625 -3.890625 1.75 -4.34375 2.390625 -4.34375 Z M 2.859375 0.140625 C 3.984375 0.140625 4.375 0.375 4.375 1.015625 C 4.375 1.875 3.59375 2.515625 2.546875 2.515625 C 1.671875 2.515625 1.078125 2 1.078125 1.265625 C 1.078125 0.8125 1.328125 0.40625 1.734375 0.234375 C 1.890625 0.15625 2.171875 0.140625 2.859375 0.140625 Z M 2.859375 0.140625 "/>
+</g>
+<g id="mc0f90372a-glyph-0-3">
+<path d="M 2.796875 -1.796875 L 2.796875 -1.0625 C 2.796875 -0.453125 2.6875 -0.3125 2.1875 -0.296875 L 1.578125 -0.265625 L 1.578125 0.03125 C 2.90625 0 2.90625 0 3.140625 0 C 3.375 0 3.375 0 4.703125 0.03125 L 4.703125 -0.265625 L 4.234375 -0.296875 C 3.734375 -0.328125 3.625 -0.453125 3.625 -1.0625 L 3.625 -1.796875 C 4.21875 -1.796875 4.421875 -1.796875 4.703125 -1.765625 L 4.703125 -2.46875 C 4.234375 -2.4375 4.046875 -2.4375 3.890625 -2.4375 L 3.625 -2.4375 L 3.625 -3.828125 C 3.625 -5.609375 3.65625 -6.453125 3.703125 -6.875 L 3.578125 -6.921875 L 2.84375 -6.65625 L 0.015625 -2.03125 L 0.125 -1.796875 Z M 2.796875 -2.4375 L 0.640625 -2.4375 L 2.796875 -5.953125 Z M 2.796875 -2.4375 "/>
+</g>
+</g>
+</defs>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#mc0f90372a-glyph-0-0" x="0.996" y="8.254"/>
+<use xlink:href="#mc0f90372a-glyph-0-1" x="3.895117" y="8.254"/>
+<use xlink:href="#mc0f90372a-glyph-0-2" x="9.334696" y="8.254"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#mc0f90372a-glyph-0-3" x="16.537656" y="8.254"/>
+</g>
+</svg>,</span> to the two of a spin, <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\log2" style="width:2.260em;height:1.210em;vertical-align:-0.382em;margin:0 -0.10em" viewBox="0 0 22.512 12.06">
+<defs>
+<g>
+<g id="macb2db7ea-glyph-0-0">
+<path d="M 0.234375 -6.59375 L 0.78125 -6.59375 C 0.96875 -6.59375 1.03125 -6.484375 1.03125 -6.1875 L 1.03125 -1.015625 C 1.03125 -0.390625 1 -0.3125 0.671875 -0.296875 L 0.203125 -0.265625 L 0.203125 0.03125 C 1.203125 0 1.203125 0 1.453125 0 C 1.703125 0 1.703125 0 2.703125 0.03125 L 2.703125 -0.265625 L 2.25 -0.296875 C 1.90625 -0.3125 1.875 -0.390625 1.875 -1.015625 L 1.875 -7.15625 L 1.78125 -7.234375 C 1.34375 -7.0625 1.015625 -6.984375 0.234375 -6.875 Z M 0.234375 -6.59375 "/>
+</g>
+<g id="macb2db7ea-glyph-0-1">
+<path d="M 2.78125 -4.671875 C 1.328125 -4.671875 0.3125 -3.65625 0.3125 -2.15625 C 0.3125 -0.75 1.203125 0.203125 2.5 0.203125 C 4.03125 0.203125 5.125 -0.875 5.125 -2.359375 C 5.125 -3.703125 4.140625 -4.671875 2.78125 -4.671875 Z M 2.609375 -4.34375 C 3.515625 -4.34375 4.203125 -3.34375 4.203125 -2 C 4.203125 -0.84375 3.6875 -0.125 2.875 -0.125 C 1.90625 -0.125 1.25 -1.09375 1.25 -2.5 C 1.25 -3.703125 1.71875 -4.34375 2.609375 -4.34375 Z M 2.609375 -4.34375 "/>
+</g>
+<g id="macb2db7ea-glyph-0-2">
+<path d="M 5.171875 -3.765625 L 5.421875 -4.171875 L 5.390625 -4.296875 L 3.96875 -4.25 C 3.59375 -4.5625 3.234375 -4.671875 2.75 -4.671875 C 2.3125 -4.671875 1.796875 -4.53125 1.390625 -4.296875 C 0.84375 -3.984375 0.546875 -3.484375 0.546875 -2.875 C 0.546875 -2.140625 1 -1.640625 1.75 -1.5625 L 0.953125 -0.953125 C 0.859375 -0.796875 0.8125 -0.671875 0.8125 -0.515625 C 0.8125 -0.234375 0.984375 -0.078125 1.46875 0.0625 L 0.59375 0.53125 C 0.453125 0.609375 0.3125 0.984375 0.3125 1.28125 C 0.3125 2.1875 1.203125 2.828125 2.46875 2.828125 C 3.984375 2.828125 5.15625 1.875 5.15625 0.65625 C 5.15625 -0.0625 4.6875 -0.5625 3.984375 -0.5625 L 2.390625 -0.5625 C 1.875 -0.5625 1.640625 -0.671875 1.640625 -0.953125 C 1.640625 -1.078125 1.71875 -1.1875 1.96875 -1.40625 C 2.03125 -1.453125 2.046875 -1.46875 2.09375 -1.515625 C 2.1875 -1.5 2.25 -1.5 2.328125 -1.5 C 2.765625 -1.5 3.296875 -1.6875 3.703125 -1.96875 C 4.140625 -2.296875 4.359375 -2.703125 4.359375 -3.234375 C 4.359375 -3.421875 4.34375 -3.5625 4.25 -3.765625 Z M 2.390625 -4.34375 C 3.078125 -4.34375 3.53125 -3.78125 3.53125 -2.9375 C 3.53125 -2.28125 3.109375 -1.828125 2.5 -1.828125 C 1.828125 -1.828125 1.390625 -2.359375 1.390625 -3.125 C 1.390625 -3.890625 1.75 -4.34375 2.390625 -4.34375 Z M 2.859375 0.140625 C 3.984375 0.140625 4.375 0.375 4.375 1.015625 C 4.375 1.875 3.59375 2.515625 2.546875 2.515625 C 1.671875 2.515625 1.078125 2 1.078125 1.265625 C 1.078125 0.8125 1.328125 0.40625 1.734375 0.234375 C 1.890625 0.15625 2.171875 0.140625 2.859375 0.140625 Z M 2.859375 0.140625 "/>
+</g>
+<g id="macb2db7ea-glyph-0-3">
+<path d="M 0.15625 -0.234375 L 0.15625 0.03125 C 2.03125 0 2.03125 0 2.375 0 C 2.734375 0 2.734375 0 4.671875 0.03125 C 4.640625 -0.171875 4.640625 -0.28125 4.640625 -0.421875 C 4.640625 -0.546875 4.640625 -0.640625 4.671875 -0.875 C 3.515625 -0.8125 3.0625 -0.8125 1.21875 -0.765625 L 3.03125 -2.6875 C 4 -3.71875 4.296875 -4.265625 4.296875 -5.015625 C 4.296875 -6.15625 3.515625 -6.875 2.25 -6.875 C 1.53125 -6.875 1.046875 -6.671875 0.5625 -6.171875 L 0.390625 -4.8125 L 0.671875 -4.8125 L 0.8125 -5.28125 C 0.96875 -5.859375 1.328125 -6.09375 2 -6.09375 C 2.84375 -6.09375 3.40625 -5.5625 3.40625 -4.71875 C 3.40625 -3.96875 2.984375 -3.234375 1.859375 -2.03125 Z M 0.15625 -0.234375 "/>
+</g>
+</g>
+</defs>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#macb2db7ea-glyph-0-0" x="0.996" y="8.254"/>
+<use xlink:href="#macb2db7ea-glyph-0-1" x="3.895117" y="8.254"/>
+<use xlink:href="#macb2db7ea-glyph-0-2" x="9.334696" y="8.254"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#macb2db7ea-glyph-0-3" x="16.537656" y="8.254"/>
+</g>
+</svg>:</span></p>
+<div class="code"><pre><code>hubbardRing[U_] := -Sum[PlusHC[cDag[i, s] ** c[Mod[i, 6] + 1, s]], {i, 6}, {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 6}];
+six = FockSector[FockSpace[Range[6]], "N" -&gt; 6, "Sz" -&gt; 0];
+entropy[U_] := EntanglementEntropy[LowestStates[FockMatrix[N[hubbardRing[U]], six], 1][[2, 1]], six, {1}];
+Round[{entropy[0], entropy[4], entropy[100], Log[4.], Log[2.]}, 0.0001]</code></pre><button type="button" data-copy>Copy</button></div>
+<pre class="out"><code>{1.3863, 1.2227, 0.698, 1.3863, 0.6931}</code></pre>
+<h2 id="pauli-strings"><a href="#pauli-strings">Pauli strings</a></h2>
+<p><code>ToPauliStrings</code> writes an operator with the Pauli matrices of the Jordan–Wigner transformation, one for each mode of the space, as one does to put it on a quantum computer; <code>FromPauliStrings</code> is the inverse, and turns a spin chain into fermions. The hopping and the repulsion of a Hubbard dimer:</p>
+<div class="code"><pre><code>ToPauliStrings[-t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U DOp[1], FockSpace[{1, 2}]] // InputForm</code></pre><button type="button" data-copy>Copy</button></div>
+<pre class="out"><code>&lt;|"IIII" -&gt; U/4, "IXZX" -&gt; -1/2*t, "IYZY" -&gt; -1/2*t, "IZII" -&gt; -1/4*U, "XZXI" -&gt; -1/2*t, "YZYI" -&gt; -1/2*t, "ZIII" -&gt; -1/4*U, "ZZII" -&gt; U/4|&gt;</code></pre>
 <h2 id="thermodynamics-and-the-greens-function-with-numbers"><a href="#thermodynamics-and-the-greens-function-with-numbers">Thermodynamics and the Green’s function, with numbers</a></h2>
 <p>With numbers the same functions work on larger clusters; at a temperature every sector is diagonalised in full. The ring of four sites above (256 states) at <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="T = t/2" style="width:3.753em;height:1.046em;vertical-align:-0.217em;margin:0 -0.10em" viewBox="0 0 37.385 10.421">
 <defs>
@@ -5066,7 +5127,7 @@ free = First[Last[LowestStates[FockMatrix[ring[6] /. DOp[_] -&gt; 0, freeSector]
 chi = FockExpectation[cDag[1, SpinUp] ** c[2, SpinUp], free, freeSector];
 {WickVEV[SdotS[1, 2], SpinSingletState[]] /. χ[1, 2] -&gt; chi, FockExpectation[SdotS[1, 2], free, freeSector]}</code></pre><button type="button" data-copy>Copy</button></div>
 <pre class="out"><code>{-0.166667, -0.166667}</code></pre>
-<nav class="near" aria-label="Previous and next guide"><a class="back" href="mean-field.html"><span>Previous</span>Mean field</a><a class="on" href="effective-hamiltonians.html"><span>Next</span>Effective Hamiltonians</a></nav>
+<nav class="near" aria-label="Previous and next guide"><a class="back" href="effective-hamiltonians.html"><span>Previous</span>Effective Hamiltonians</a><a class="on" href="open-systems.html"><span>Next</span>Open systems</a></nav>
 </main>
 </div>
 <script src="search.js"></script>
