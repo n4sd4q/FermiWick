@@ -76,6 +76,26 @@ lowest /@ {0.2, 0.8}
 
 At the smaller field the lowest energy is the gap; at the larger one there is a level at zero, with the gap above it. The transition is at $B^2=\mu^2+\Delta^2$, here $B=0.5$.
 
+## An interacting chain
+
+A Hamiltonian with pairing and with an interaction is a matrix like any other, on the whole Fock space. For the Kitaev chain with a repulsion $W$ between neighbours
+[Katsura, Schuricht and Takahashi (2015)](https://doi.org/10.1103/PhysRevB.92.115137) found a chemical potential, $\mu=4\sqrt{W^2+tW+(t^2-\Delta^2)/4}$ (half of it on the two ends), at which a finite chain has two ground states of exactly the same
+energy, $-(L-1)(t+W)$, with an even and an odd number of electrons:
+
+```mathematica
+h[j_] := 2 cDag[j] ** c[j] - 1;
+kitaev[L_, μ_] := Sum[PlusHC[-cDag[j] ** c[j + 1] + c[j] ** c[j + 1]/2] + h[j] ** h[j + 1]/2, {j, L - 1}] - μ/2 (Sum[h[j], {j, L}] - (h[1] + h[L])/2);
+special = 4 Sqrt[1/4 + 1/2 + (1 - 1/4)/4];                        (* t = 1, Δ = 1/2, W = 1/2 *)
+levels[μ_] := Round[Take[Sort[Re[Eigenvalues[N[Normal[FockMatrix[kitaev[6, μ], FockSpace[Range[6], "Spins" -> None]]]]]]], 3], 0.0001];
+levels /@ {special, special + 1/2}
+```
+
+```text
+{{-7.5, -7.5, -7.149}, {-8.6636, -8.3082, -8.0434}}
+```
+
+Away from that point the two energies are split, by an amount that vanishes with the length of the chain.
+
 ## The self-consistent mean field
 
 `SelfConsistentState[H, h]` solves the Hartree–Fock–Bogoliubov equations of an interacting Hamiltonian on a finite cluster. The quadratic Hamiltonian $h$ gives the first guess, and with it the symmetry that is

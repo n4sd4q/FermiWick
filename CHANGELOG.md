@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Documents: in the guides, the ferromagnetism of three electrons on a plaquette, the hydrogen molecule from its integrals, an interacting Kitaev chain.
+
 ## 0.7.0 (2026-12-24)
 
 - New: `SchriefferWolff[H, U, n]`, the effective Hamiltonian at large $U$ with one electron per site, to any order $n$ in the other terms of $H$, in

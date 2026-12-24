@@ -286,6 +286,32 @@ spins = FockSector[FockSpace[Range[10]], "Sz" -> 0, "Counts" -> Table[{{c[i, Spi
 {252, -4.51545}
 ```
 
+## Ferromagnetism on a plaquette
+
+Three electrons on a square of four sites: one hole in a half-filled band. At infinite repulsion the ground state has the largest spin, by the theorem of
+[Nagaoka (1966)](https://doi.org/10.1103/PhysRev.147.392); at finite $U$ there is a critical value, and four quantum dots have shown it
+([Dehollain et al., 2020](https://doi.org/10.1038/s41586-020-2051-0)). In the state of spin 3/2 the electrons do not interact, and the energy is $-2t$. The states of spin 1/2 reach that energy where the determinant of
+$H+2t$ on them vanishes; adding $\mathbf S^2-\frac34$ leaves these states as they are and moves the others away.
+
+```mathematica
+plaquette = -Sum[PlusHC[cDag[i, s] ** c[Mod[i, 4] + 1, s]], {i, 4}, {s, $Spins}] + U Sum[DOp[i], {i, 4}];
+three = FockSector[FockSpace[Range[4]], "N" -> 3, "Sz" -> 1/2];
+Factor[Det[Normal[FockMatrix[plaquette + 2, three] + SpinSquared[three] - 3/4 IdentityMatrix[three["Dimension"]]]]]
+```
+
+$$4725 U^5 (U+2)^2 (U+4) \left(U^2-16 U-48\right)^2$$
+
+The only positive root is $U_c=(8+4\sqrt7)\thinspace t\simeq18.6\thinspace t$. The spin of the ground state on the two sides of it, as $S(S+1)$:
+
+```mathematica
+spin[u_] := With[{v = LowestStates[N[FockMatrix[plaquette /. U -> u, three]], 1][[2, 1]]}, v . SpinSquared[three] . v];
+Round[{spin[18], spin[19]}, 0.0001]
+```
+
+```text
+{0.75, 3.75}
+```
+
 ## Entanglement
 
 `EntanglementEntropy[v, sector, sites]` is the von Neumann entropy of some sites in the state `v`, from their `ReducedDensityMatrix`, with the signs that come from the fermions of the other sites. A site of the Hubbard ring at
@@ -314,6 +340,24 @@ ToPauliStrings[-t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U DOp[1], Fo
 ```text
 <|"IIII" -> U/4, "IXZX" -> -1/2*t, "IYZY" -> -1/2*t, "IZII" -> -1/4*U, "XZXI" -> -1/2*t, "YZYI" -> -1/2*t, "ZIII" -> -1/4*U, "ZZII" -> U/4|>
 ```
+
+A molecule is written in the same way from its integrals. This is hydrogen near its equilibrium distance, in the two orbitals of the minimal basis STO-3G, bonding and antibonding, with the integrals of
+[Seeley, Richard and Love (2012)](https://doi.org/10.1063/1.4768229) in hartree. The energy of Hartree–Fock is an expectation value by Wick's theorem, in the state with two electrons in the first orbital; the exact one is the lowest eigenvalue.
+
+```mathematica
+energy = {-1.252477, -0.475934}; coulomb = {{0.674493, 0.663472}, {0.663472, 0.697397}}; exchange = 0.181287; nuclei = 0.713776;
+molecule = nuclei + Sum[energy[[a]] nTotOp[a] + coulomb[[a, a]] DOp[a], {a, 2}] +
+   (coulomb[[1, 2]] - exchange/2) nTotOp[1] ** nTotOp[2] - 2 exchange SdotS[1, 2] + exchange PlusHC[Bdag[1] ** B[2]];
+hartreeFock = GaussianState[{{cDag[i_, s_], c[j_, r_]} :> If[i === j === 1, KroneckerDelta[s, r], 0]}];
+electrons = FockSector[FockSpace[{1, 2}], "N" -> 2];
+Round[{WickVEV[molecule, hartreeFock], First[First[LowestStates[FockMatrix[molecule, electrons], 1]]], Length[ToPauliStrings[molecule, FockSpace[{1, 2}]]]}, 0.0001]
+```
+
+```text
+{-1.1167, -1.1373, 15.}
+```
+
+The last number is that of the Pauli strings of the Hamiltonian, on four qubits.
 
 ## Thermodynamics and the Green's function, with numbers
 
