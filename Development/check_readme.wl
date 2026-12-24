@@ -11,7 +11,7 @@ readme = Import[FileNameJoin[{root, "README.md"}], "Text", CharacterEncoding -> 
 fail = 0;
 fill = MemberQ[$CommandLine, "--fill"];
 drawn = Import[FileNameJoin[{root, "Showcase", "examples", "wicktex_typeset.tex"}], "Text"];
-section = First[StringSplit[readme, "\n## ", 2]] <> "\n\n" <> First[StringCases[readme, "## Examples" ~~ Shortest[x__] ~~ "\n## " :> x]];
+section = First[StringSplit[readme, "\n## ", 2]] <> "\n\n" <> First[StringCases[readme, "## A first example" ~~ Shortest[x__] ~~ "\n## " :> x]];
 (*the code blocks, each with the formula that follows it before the next block (or None)*)
 pieces = StringCases[section, RegularExpression["```mathematica\\n([\\s\\S]*?)```"] :> "$1"];
 formulas = Map[First[StringCases[#, RegularExpression["^```[\\s\\S]*?```([\\s\\S]*?)(?:```|$)"] :> "$1"], ""] &,
