@@ -2,56 +2,49 @@
 
 # FermiWick
 
-Fermion operators, as symbols and as matrices: Wick's theorem, mean field, Gutzwiller projectors and exact
-diagonalisation, in the Wolfram Language.
+A Mathematica package for calculations with fermion operators: Wick's theorem and mean field in any Gaussian state,
+strong-coupling expansions written with spin operators, Lindblad equations, exact diagonalisation of small clusters.
 
 ```mathematica
-WickTeX[cDag[1, SpinUp] ** cDag[2, SpinDown] ** c[3, SpinDown] ** c[4, SpinUp],
-  SpinSingletState["Pairing" -> Δ]]
+triangle = -t Sum[PlusHC[E^(I Φ/3) cDag[i, s] ** c[Mod[i, 3] + 1, s]], {i, 3}, {s, $Spins}] +
+    U/2 Sum[(nTotOp[i] - 1)^2, {i, 3}];
+SchriefferWolff[triangle, U, {3}]
 ```
 
-<img src="Documentation/readme_wick.svg" width="760" alt="Wick's theorem for c-dagger 1 up, c-dagger 2 down, c 3 down, c 4 up
-in a pairing state: two pairings drawn as contractions, equal to Delta 34 Delta 12 star plus chi 14 chi 23">
+$$\frac{24 t^3 \mathbf S_{1}\cdot(\mathbf S_{2}\times\mathbf S_{3}) \sin (\Phi )}{U^2}$$
 
-In a spin-singlet state with pairing, the normal contractions $\chi$ and the anomalous ones $\Delta$ survive. `WickTeX`
-writes the theorem out in LaTeX, with its contractions drawn.
+This is the half-filled Hubbard model on a triangle threaded by a flux $\Phi$, reduced to its spins: at third order in the hopping the
+flux couples to the scalar chirality ([Sen and Chitra, 1995](https://doi.org/10.1103/PhysRevB.51.1922)). `c` and `cDag` are the ladder
+operators, `**` is their product, `PlusHC` adds the Hermitian conjugate and `nTotOp` is the density of a site.
 
-You write fermion operators as on paper: ladder operators, a Hamiltonian, a product of any length, with sites and spins as
-symbols. FermiWick does the algebra. It brings products to normal order and recognizes the spin operators in the result; it
-takes expectation values by Wick's theorem in the state you assume; it gives mean-field Hamiltonians, and the exact matrix
-of the same expression, to solve a small cluster.
+Operators are sums and products of `c` and `cDag`, with sites and spins as symbols. The package brings them to normal order and
+recognises the spin operators in the result, takes expectation values by Wick's theorem in a Gaussian state whose symmetries you choose,
+and derives mean-field and strong-coupling Hamiltonians, all with symbolic coefficients. The same expression can be written as a sparse
+matrix, to diagonalise a small cluster or to check a symbolic result.
 
-The [website](https://n4sd4q.github.io/FermiWick/) shows the package on one page. The
-[showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) goes through the physics and the
-[manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) describes every function (both PDF); the
-[guided tour](Examples.wl) is a notebook, the [wiki](https://github.com/n4sd4q/FermiWick/wiki) has the recipes, and one line
-[installs it](#installation).
-
-<a href="https://n4sd4q.github.io/FermiWick/Media/demo.mp4"><img src="Media/demo_preview.webp" width="760" alt="Preview of the
-demo video: Wick's theorem, normal order, superexchange, a flux through a triangle, the Hubbard dimer, the mean field, and a
-ring of six sites from free electrons to the Mott insulator"></a>
+To start, [install the package](#installation) and open the guided tour, a notebook to run cell by cell. The
+[website](https://n4sd4q.github.io/FermiWick/) shows the package on one page, the [guides](https://github.com/n4sd4q/FermiWick/wiki)
+treat one task each, and the [manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) describes every function.
 
 ## What it does
 
-- Ladder operators: `c[i, s]` and `cDag[i, s]`, with sites and spins as symbols, or modes with any labels (orbitals,
-  momenta, labels of your own); products, sums and "+ h.c." as on paper.
-- Normal order: the local operators (densities, spins, double occupancy) are kept compact, and those on several sites
-  are recognized: $\mathbf S_i\cdot\mathbf S_j$, the chirality, operators of your own.
-- Wick's theorem: expectation values of products of any length in a Gaussian state declared by its symmetries (spin
-  rotations, charge, time reversal) or by rules, with normal and anomalous contractions.
-- Mean field: the Hartree–Fock–Bogoliubov Hamiltonian of an operator of four, six or more fermions, with its constant;
-  Gutzwiller projectors, and projected expectation values in the Gutzwiller approximation.
-- Strong coupling: effective Hamiltonians at any order by the Schrieffer–Wolff transformation: the exchange and the ring
-  exchange of a Hubbard model, the chirality in a flux, the Kondo coupling of an impurity.
-- Exact diagonalisation: the same expressions as sparse matrices on a Fock space or a symmetry sector: spectra, ground
-  states, correlations, Green's functions and spectral functions, on clusters of up to about a million states.
+- Normal order: any product in normal order, or written with densities, spins and double occupancies; exchange, chirality and
+  user-defined operators are recognised.
+- Wick's theorem: expectation values of products of any length in a Gaussian state, with normal and anomalous contractions. The symmetries of
+  the state, or explicit rules, say which amplitudes there are.
+- Mean field: the Hartree–Fock–Bogoliubov Hamiltonian of an operator with any number of fermions, with its constant; its self-consistent state,
+  also at finite temperature; the Bogoliubov–de Gennes matrix and the state of a quadratic Hamiltonian.
+- Strong coupling: effective Hamiltonians at any order by the Schrieffer–Wolff transformation: exchange, ring exchange and chirality, the
+  Kondo coupling, the $t$–$J$ model, orbitals with spin–orbit coupling, SU($N$) flavours, superconducting contacts.
+- Gutzwiller projectors of any form, with expectation values in the Gutzwiller approximation.
+- Open systems: the equations of motion of the averages with the Lindblad equation, and their steady state in closed form.
+- Exact diagonalisation: sparse matrices on the Fock space or at fixed $N$ and $S^z$, of up to about a million states: spectra, correlations,
+  thermodynamics, Green's functions, reduced density matrices and entanglement.
+- Qubits: the Jordan–Wigner transformation of an operator into Pauli strings, with symbolic coefficients, and back.
 - LaTeX: any result, and Wick's theorem written out with its contractions drawn.
 
-Sites and spins are symbols, so a result holds on any lattice; with numbers for the sites, the same expression is a
-matrix, and every symbolic result can be checked exactly.
-
 <details>
-<summary>Everything it does, with the names of the functions</summary>
+<summary>The functions, by task</summary>
 
 **Operators**
 - `c[i, s]`, `cDag[i, s]`, `SpinUp`, `SpinDown`, `$Spins`; local operators `nOp`, `nTotOp`, `SzOp`, `SpOp`, `SmOp`, `DOp`, `B`, `Bdag`, `SpinOperator`;
@@ -66,6 +59,10 @@ matrix, and every symbolic result can be checked exactly.
   `ContractionTable`, `SpinSingletState`, `StateSelect` with `LocalPairQ` and `AnomalousPairQ`,
   `Contraction`, `$State`
 - `WickVEV` (options `"MaxOrder"`, `"NormalOrder"`), `VerifyNormalOrder`, `MeanField`
+- quadratic Hamiltonians: `BdGMatrix`, `GaussianState[h]` (its ground state or thermal state), `SelfConsistentState`
+
+**Open systems**
+- `EquationsOfMotion`, `LindbladVEV`
 
 **LaTeX**
 - `ToTeX`, `WickPairings`, `WickTeX`
@@ -83,35 +80,27 @@ matrix, and every symbolic result can be checked exactly.
 - `FockSpace`, `FockSector`, `ModeIndex`, `FockMatrix`, `FockExpectation`, `OccupationBasis`, `BasisState`, `StateToKet`
 - `LowestStates`, `LehmannGreen`, `GreenMatrix`, `SpectralFunction` (zero or finite temperature, numbers or symbols),
   `PartitionFunction`, `GrandPotential`, `SpinSquared`, `ParticleHoleOperator`, `TimeReversal`, `SectorBlock`
+- `ReducedDensityMatrix`, `EntanglementEntropy`; `ToPauliStrings`, `FromPauliStrings` (the Jordan–Wigner transformation)
 - `SchriefferWolff`
 - `ClearFockCache`, `$FockFullLimit`, `$FockDenseLimit`
 
 </details>
 
-FermiWick treats spin-½ fermions, and modes with any labels: exact symbolic expressions, and matrices on clusters of up to
-about a million states. Bosons and lattice symmetries (momentum, point group) are outside its scope: for larger clusters or
-time evolution there are [QuSpin](https://quspin.github.io/QuSpin/) (Python) and
+FermiWick treats spin-½ fermions, and modes with any labels. There are no bosons, hence no slave bosons or phonons, and no symmetries of a
+lattice (momentum, point group): for larger clusters or time evolution there are [QuSpin](https://quspin.github.io/QuSpin/) (Python) and
 [XDiag](https://awietek.github.io/xdiag/) (C++ and Julia).
 
-## A first example
+## Examples
 
-One session, from the ladder operators to a solved model:
+The inputs below can be run one after the other in a new notebook.
 
 ```mathematica
 Needs["FermiWick`"]
 ```
 
-`c[i, s]` annihilates and `cDag[i, s]` creates a fermion on site `i` with spin `s`; `**`
-multiplies in the order written, and `NormalOrder` brings the creators to the left:
+### From electrons to spins
 
-```mathematica
-NormalOrder[c[1, SpinUp] ** cDag[1, SpinUp]]
-```
-
-$$1-c^\dagger_{1\uparrow}c_{1\uparrow}$$
-
-Products of ladder operators are read back as spins and densities, with the sites left as symbols. This one is the exchange
-of two electrons:
+Products of ladder operators are read back as spins and densities, for any two sites. This one is the exchange of two electrons:
 
 ```mathematica
 ToSpinChargeBasis[1/2 Sum[cDag[i, s] ** c[i, r] ** cDag[j, r] ** c[j, s], {s, $Spins}, {r, $Spins}]]
@@ -119,49 +108,45 @@ ToSpinChargeBasis[1/2 Sum[cDag[i, s] ** c[i, r] ** cDag[j, r] ** c[j, s], {s, $S
 
 $$\mathbf S_{i}\cdot\mathbf S_{j}+\frac{1}{4} n_{i}n_{j}$$
 
-At strong coupling, with one electron per site, only the spins are left. `SchriefferWolff` gives their Hamiltonian from that of
-the electrons, to any order in the hopping: here at second order, for four sites on a square, the superexchange $J=4t^2/U$ (at
-fourth order the exchange along the diagonals and the ring exchange follow):
+The commutator of two exchanges is the energy current of the Heisenberg chain:
+
+```mathematica
+ToSpinChargeBasis[I OperatorCommutator[J SdotS[1, 2], J SdotS[2, 3]]]
+```
+
+$$J^2 \mathbf S_{1}\cdot(\mathbf S_{2}\times\mathbf S_{3})$$
+
+### Ring exchange on a plaquette
+
+`SchriefferWolff[H, U, n]` eliminates the doubly occupied sites of a half-filled cluster by a canonical transformation, to order $n$ in the
+hopping. At fourth order the four spins of a square are coupled together:
 
 ```mathematica
 square = -t Sum[PlusHC[cDag[i, s] ** c[Mod[i, 4] + 1, s]], {i, 4}, {s, $Spins}] +
     U/2 Sum[(nTotOp[i] - 1)^2, {i, 4}];
-SchriefferWolff[square, U, 2]
+SchriefferWolff[square, U, 4]
 ```
 
-$$\frac{4 t^2 (\mathbf S_{1}\cdot\mathbf S_{2}+\mathbf S_{1}\cdot\mathbf S_{4}+\mathbf S_{2}\cdot\mathbf S_{3}+\mathbf S_{3}\cdot\mathbf S_{4})}{U}-\frac{4 t^2}{U}$$
+$$\begin{aligned}&-\frac{80 t^4 (\mathbf S_{1}\cdot\mathbf S_{3})(\mathbf S_{2}\cdot\mathbf S_{4})}{U^3}+\frac{80 t^4 ((\mathbf S_{1}\cdot\mathbf S_{2})(\mathbf S_{3}\cdot\mathbf S_{4})+(\mathbf S_{1}\cdot\mathbf S_{4})(\mathbf S_{2}\cdot\mathbf S_{3}))}{U^3}+\frac{4 t^4 (\mathbf S_{1}\cdot\mathbf S_{3}+\mathbf S_{2}\cdot\mathbf S_{4})}{U^3}\\\\&+(\mathbf S_{1}\cdot\mathbf S_{2}+\mathbf S_{1}\cdot\mathbf S_{4}+\mathbf S_{2}\cdot\mathbf S_{3}+\mathbf S_{3}\cdot\mathbf S_{4}) \left(\frac{4 t^2}{U}-\frac{20 t^4}{U^3}\right)+\frac{13 t^4}{U^3}-\frac{4 t^2}{U}\end{aligned}$$
 
-A flux $\Phi$ through a triangle breaks time reversal; the term of third order is the scalar chirality:
+On the square lattice each bond belongs to two plaquettes, and $-20t^4/U^3$ becomes the $-24t^4/U^3$ of
+[MacDonald, Girvin and Yoshioka (1988)](https://doi.org/10.1103/PhysRevB.37.9753). With a projector on other states at low energy the same
+function gives the Kondo coupling of an impurity, the $t$–$J$ model with its three-site term, the Kitaev exchange of spin–orbit coupled
+orbitals ([guide](https://github.com/n4sd4q/FermiWick/wiki/Effective-Hamiltonians)).
+
+### Partons of a spin liquid
+
+If `c` is the fermionic parton of a spin, the energy of a bond in a spin-singlet state with hopping $\chi$ and pairing $\Delta$ is
 
 ```mathematica
-triangle = -t Sum[PlusHC[E^(I Φ/3) cDag[i, s] ** c[Mod[i, 3] + 1, s]], {i, 3}, {s, $Spins}] +
-    U/2 Sum[(nTotOp[i] - 1)^2, {i, 3}];
-SchriefferWolff[triangle, U, {3}]
+WickVEV[J SdotS[i, j], SpinSingletState["Pairing" -> Δ]]
 ```
 
-$$\frac{24 t^3 \mathbf S_{1}\cdot(\mathbf S_{2}\times\mathbf S_{3}) \sin (\Phi )}{U^2}$$
+$$-\frac{3}{2} J \Delta_{ij} \Delta_{ij}^{\ast}-\frac{3}{2} J \chi_{ij} \chi_{ij}^{\ast}$$
 
-The Hubbard dimer, written as on paper (the interaction in the form symmetric about half filling,
-$\frac U2\sum_i(n_i-1)^2$), is a matrix on the sector of two electrons with $S^z=0$. Its spectrum:
-
-```mathematica
-H = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 2}];
-Eigenvalues[Normal[FockMatrix[H, FockSector[FockSpace[{1, 2}], "N" -> 2, "Sz" -> 0]]]]
-```
-
-$$\left\\{0,U,\frac{1}{2} \left(U-\sqrt{16 t^2+U^2}\right),\frac{1}{2} \left(\sqrt{16 t^2+U^2}+U\right)\right\\}$$
-
-Expectation values are taken by Wick's theorem in a Gaussian state, a state fixed by its contractions. `SpinSingletState[]`
-is the one invariant under spin rotations, with hopping amplitudes $\chi_{ij}$; the energy of the dimer in it:
-
-```mathematica
-WickVEV[H, SpinSingletState[]]
-```
-
-$$-2 t \chi_{12}^{\ast}-2 t \chi_{12}+\frac{U}{2}$$
-
-A state is declared by its symmetries, and they decide what survives. The chirality
-$\mathbf S_1\cdot(\mathbf S_2\times\mathbf S_3)$, a product of six fermions, needs a state that breaks time reversal too:
+with the same weight for the two, as the SU(2) gauge symmetry requires. The symmetries of the state decide which contractions vanish: the
+scalar chirality, a product of six fermions, is $3\thinspace\mathrm{Im}(\chi_{12}\chi_{23}\chi_{31})$, the flux of the partons through the triangle, and
+it is zero in a state invariant under time reversal:
 
 ```mathematica
 {WickVEV[SdotScrossS[1, 2, 3], GaussianState[{"SpinRotation", "Charge"}]],
@@ -170,39 +155,72 @@ $\mathbf S_1\cdot(\mathbf S_2\times\mathbf S_3)$, a product of six fermions, nee
 
 $$\left\\{\frac{3}{2} i \chi_{13} \chi_{12}^{\ast} \chi_{23}^{\ast}-\frac{3}{2} i \chi_{12} \chi_{23} \chi_{13}^{\ast},0\right\\}$$
 
-`MeanField` gives the Hartree–Fock–Bogoliubov Hamiltonian of any operator. Here it is the Hubbard interaction of a site, in
-a state with magnetization $m$ along $z$:
+`MeanField` gives the mean-field Hamiltonian of the same operators in the same states.
+
+### Majorana modes of a wire
+
+A superconducting wire with spin–orbit coupling in a magnetic field $B$. `BdGMatrix` gives the Bogoliubov–de Gennes matrix, whose
+eigenvalues are the energies of the quasiparticles:
 
 ```mathematica
-magnetic = GaussianState[{"SpinRotationZ", "Charge"}, "Filling" -> 1/2, "Magnetization" -> m];
-ToSpinChargeBasis[MeanField[U nOp[1, SpinUp] ** nOp[1, SpinDown], magnetic]]
+wire = Sum[PlusHC[-Sum[cDag[i, s] ** c[i + 1, s], {s, $Spins}] +
+      1/2 (cDag[i, SpinUp] ** c[i + 1, SpinDown] - cDag[i, SpinDown] ** c[i + 1, SpinUp])], {i, 59}] +
+   Sum[1.7 nTotOp[i] + 2 B SzOp[i] + 0.4 PlusHC[Bdag[i]], {i, 60}];
+M = BdGMatrix[wire];
+levels = Table[Sort[Abs[Eigenvalues[M /. B -> field]]][[;; 28 ;; 2]], {field, 0., 1.2, 0.02}];
+ListLinePlot[Transpose[levels], DataRange -> {0, 1.2}, AxesLabel -> {"B/t", "E/t"}]
 ```
 
-$$m^2 U-2 m S^z_{1} U+\frac{1}{2} n_{1} U-\frac{U}{4}$$
+<picture><source media="(prefers-color-scheme: dark)" srcset="Documentation/readme_wire_dark.svg"><img src="Documentation/readme_wire_light.svg" width="520" alt="The lowest energies of the wire against the magnetic field: the gap closes near B = 0.5 t, and beyond it one level stays at zero energy"></picture>
 
-On a larger cluster the matrices give the dynamics. The spectral function of a site of a six-site Hubbard ring at half filling, a
-Fock space of 4096 states, from the free electrons to the Mott insulator:
+Beyond the field at which the gap closes a level of zero energy is left, a Majorana mode at each end. `GaussianState[h]` gives the ground state
+or the thermal state of such a Hamiltonian, for `WickVEV`, and `SelfConsistentState[H, h]` the mean field of an interacting one.
+
+### The current through a chain
+
+The Lindblad equation, solved with symbols: a chain between a source and a drain, with dephasing at the rate $\gamma$ on every site. This is the
+resistance for two, three and four sites, in units of the hopping:
 
 ```mathematica
-ring[U_] := -Sum[PlusHC[cDag[i, s] ** c[Mod[i, 6] + 1, s]], {i, 6}, {s, $Spins}] +
-    U/2 Sum[(nTotOp[i] - 1)^2, {i, 6}];
-spectrum[U_] := SpectralFunction[
-    LehmannGreen[ring[U], FockSpace[Range[6]], {c[1, SpinUp]}], Range[-8, 8, 0.02], 0.1];
-ListLinePlot[Table[spectrum[U] + U/4, {U, {9., 6., 3., 0.}}], DataRange -> {-8, 8}, Axes -> False,
-  PlotLabels -> {"U = 9t", "U = 6t", "U = 3t", "U = 0"}, Frame -> {True, False, False, False},
-  FrameLabel -> {"ω/t", None}]
+n[i_] := cDag[i] ** c[i];
+current[L_] := LindbladVEV[Γ n[L], -Sum[PlusHC[cDag[i] ** c[i + 1]], {i, L - 1}],
+   Join[{{Γ, cDag[1]}, {Γ, c[L]}}, Table[{γ, n[i]}, {i, L}]]];
+Table[Expand[1/current[L]], {L, 2, 4}]
 ```
 
-<img src="Documentation/readme_spectral.svg" width="760" alt="The spectral function of a six-site Hubbard ring for U = 0, 3, 6 and 9 t, one
-curve above the other: the four peaks of the free electrons move apart into two Hubbard bands, with a gap that grows with U">
+$$\left\\{\frac{\gamma }{2}+\frac{\Gamma }{2}+\frac{2}{\Gamma },\gamma +\frac{\Gamma }{2}+\frac{2}{\Gamma },\frac{3 \gamma }{2}+\frac{\Gamma }{2}+\frac{2}{\Gamma }\right\\}$$
 
-`ToTeX` writes any of these results in LaTeX: the formulas of this page are its output.
+The part due to the dephasing grows with the length: Ohm's law.
 
-The [guided tour](Examples.wl) builds all this up step by step; the
-[wiki](https://github.com/n4sd4q/FermiWick/wiki) has the recipes (writing operators, declaring a state, mean field,
-exact diagonalisation, effective Hamiltonians, LaTeX); the [showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) goes
-through the physics, and the [manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) describes
-every function. ``?FermiWick`*`` lists the functions and `?Name` explains each one.
+### The Hubbard dimer and larger clusters
+
+On the sector of two electrons with $S^z=0$ the Hubbard dimer is a matrix of four states:
+
+```mathematica
+dimer = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 2}];
+Eigenvalues[Normal[FockMatrix[dimer, FockSector[FockSpace[{1, 2}], "N" -> 2, "Sz" -> 0]]]]
+```
+
+$$\left\\{0,U,\frac{1}{2} \left(U-\sqrt{16 t^2+U^2}\right),\frac{1}{2} \left(\sqrt{16 t^2+U^2}+U\right)\right\\}$$
+
+With numbers, `LehmannGreen` and `SpectralFunction` use the Lanczos recursion on clusters of up to ten sites or so: this is the spectral function of the
+Hubbard model on the square lattice at half filling, $U=8t$, from the tilted cluster of ten sites with twisted boundary conditions, and its density of states
+(the input is on the [website](https://n4sd4q.github.io/FermiWick/)).
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="Documentation/readme_bands_dark.svg"><img src="Documentation/readme_bands_light.svg" width="560" alt="Spectral function of the Hubbard model along Gamma, X, M, Gamma, with two bands and a gap, and beside it the density of states on the same energy axis"></picture>
+
+### LaTeX
+
+`ToTeX` writes any of these results in LaTeX: the formulas of this page are its output. `WickTeX` writes Wick's theorem out, with its
+contractions drawn:
+
+```mathematica
+WickTeX[cDag[1, SpinUp] ** cDag[2, SpinDown] ** c[3, SpinDown] ** c[4, SpinUp],
+  SpinSingletState["Pairing" -> Δ]]
+```
+
+<img src="Documentation/readme_wick.svg" width="760" alt="Wick's theorem for c-dagger 1 up, c-dagger 2 down, c 3 down, c 4 up
+in a pairing state: two pairings drawn as contractions, equal to Delta 34 Delta 12 star plus chi 14 chi 23">
 
 ## Installation
 
@@ -236,15 +254,13 @@ turns this off ([`SECURITY.md`](SECURITY.md) says more). Other ways to install, 
 
 | Document | Contents |
 |---|---|
+| [Guided tour](Examples.wl) | a notebook to run cell by cell (`FermiWick/Examples.nb` in the paclet) |
 | [Website](https://n4sd4q.github.io/FermiWick/) | the package on one page: examples, what it does, installation, the documents |
-| [Guided tour](Examples.wl) | a notebook to run cell by cell, from the ladder operators to a solved model (`FermiWick/Examples.nb` in the paclet) |
-| [Guides](https://n4sd4q.github.io/FermiWick/guides/) | writing operators, declaring a state, mean field, exact diagonalisation, effective Hamiltonians, LaTeX; a FAQ (also as a [wiki](https://github.com/n4sd4q/FermiWick/wiki)) |
-| [Showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) (PDF) | the package step by step, from the anticommutation relations to the parton mean field of a chiral spin model, the Brinkman–Rice transition and Hubbard clusters solved exactly |
+| [Guides](https://n4sd4q.github.io/FermiWick/guides/) | writing operators, declaring a state, mean field, superconductors, effective Hamiltonians, exact diagonalisation, open systems, LaTeX; a FAQ (also as a [wiki](https://github.com/n4sd4q/FermiWick/wiki)) |
+| [Showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) (PDF) | worked examples: Wick's theorem, mean field, Gutzwiller projectors, strong-coupling expansions, small clusters |
 | [Manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) (PDF) | every function, option and convention, with examples |
 | [Functions](https://n4sd4q.github.io/FermiWick/guides/functions.html) | what each function does, by task and in groups, with an example and a search |
 | [Changelog](CHANGELOG.md) | what changed in each version |
-
-Every output printed in the documents is computed by the code shown before it.
 
 <details>
 <summary>Conventions in brief</summary>
@@ -263,24 +279,22 @@ Every output printed in the documents is computed by the code shown before it.
 
 ## Checks
 
-The tests (`math -script Tests/RunTests.wls`, 126 tests) check the algebra and the states, and the symbolic engine
-against the matrices: `WickVEV` and `MeanField` give the exact values in random Gibbs states of quadratic Hamiltonians
-with pairing, `SchriefferWolff` converges order by order to the canonical transformation computed from the exact
-eigenstates, and the matrices agree with the Jordan–Wigner construction and with exact solutions of Hubbard clusters.
-`sh Development/check_docs.sh` runs the code of the showcase, the manual, the guided tour, the README and the wiki again,
-in fresh kernels, and compares it with what they print.
+The symbolic results are compared with exact matrices on small clusters: `WickVEV` and `MeanField` in random Gibbs states of quadratic Hamiltonians with
+pairing, `SchriefferWolff`, order by order, with the canonical transformation computed from the exact eigenstates, `GaussianState` with the exact ground states.
+The matrices agree with the Jordan–Wigner construction and with exact solutions of Hubbard clusters. The tests are in `Tests/`
+(`math -script Tests/RunTests.wls`), and `sh Development/check_docs.sh` runs the code of the documents again and compares it with what they print.
 
 ## Related software
 
-[SNEG](https://github.com/rokzitko/sneg) (Žitko, Comput. Phys. Commun. **182**, 2259 (2011)) is the closest relative:
-second quantization in Mathematica, with bosons, Majorana fermions, arbitrary spin and exact diagonalization; its Wick
-contractions are taken in the vacuum or in the Fermi sea. [QuantumAlgebra.jl](https://github.com/jfeist/QuantumAlgebra.jl)
-(Julia) handles equations of motion and cumulant expansions; [wick&d](https://github.com/fevangelista/wickd),
-[SeQuant](https://github.com/ValeevGroup/SeQuant), [pdaggerq](https://github.com/edeprince3/pdaggerq),
-[drudge](https://github.com/tschijnmo/drudge) and SymPy's
-[secondquant](https://docs.sympy.org/latest/modules/physics/secondquant.html) are built for the coupled-cluster equations
-of quantum chemistry. FermiWick adds Wick's theorem in a Gaussian state that you declare, with anomalous contractions,
-the mean field of any order, Gutzwiller projectors, and the same operators as exact matrices.
+[SNEG](https://github.com/rokzitko/sneg) (Žitko, Comput. Phys. Commun. **182**, 2259 (2011)) is the closest relative: second quantisation in Mathematica,
+with bosons, Majorana fermions, arbitrary spin and exact diagonalisation, and Wick contractions in the vacuum or in the Fermi sea.
+[DiracQ](https://arxiv.org/abs/1301.4494) does commutators of many-body operators. With respect to them FermiWick adds expectation values and mean field in any
+Gaussian state, with anomalous contractions, and strong-coupling expansions written with spin operators. In Python,
+[Pymablock](https://pymablock.readthedocs.io/) does the Schrieffer–Wolff transformation of matrices, [QuTiP](https://qutip.org/) the dynamics of open systems,
+[OpenFermion](https://github.com/quantumlib/OpenFermion) the mapping of molecules on qubits. [QuantumAlgebra.jl](https://github.com/jfeist/QuantumAlgebra.jl)
+(Julia) handles equations of motion and cumulant expansions; [wick&d](https://github.com/fevangelista/wickd), [SeQuant](https://github.com/ValeevGroup/SeQuant),
+[pdaggerq](https://github.com/edeprince3/pdaggerq) and SymPy's [secondquant](https://docs.sympy.org/latest/modules/physics/secondquant.html) are built for the
+equations of quantum chemistry.
 
 ## Citing
 
