@@ -74,7 +74,7 @@ starting vectors, with H diagonalised in their span, so that degenerate multiple
 LehmannGreen::usage = "LehmannGreen[H, space, modes] computes the single-particle Green's function of the number-conserving Hamiltonian H on the whole \
 Fock space, in the Lehmann representation: G_ab(z) = Sum_{n, m} (w_n + w_m) <n|c_a|m> <m|c_b^dagger|n> / (z - (E_m - E_n)), for the modes a, b in modes \
 (ladder operators c[...], linear combinations of them, or mode indices). H is an expression of FermiWick, a matrix on the whole space or a function sector -> matrix, with numbers or \
-with symbols (small clusters: every sector is diagonalised exactly). \"Temperature\" -> T weighs the states with e^(-(E - \[Mu] N)/T)/Z, T a number or a \
+with symbols (small clusters: every sector is diagonalised exactly). \"Temperature\" -> T weights the states with e^(-(E - \[Mu] N)/T)/Z, T a number or a \
 symbol; at T = 0 (the default) G_ab(z) = <c_a (z - H + E0)^-1 c_b^dagger> + <c_b^dagger (z + H - E0)^-1 c_a>, averaged over the degenerate ground \
 multiplet (with symbols, the lowest level for every value allowed by \"Assumptions\"). \"ChemicalPotential\" -> \[Mu] uses H - \[Mu] N. The result is an \
 association with \"Temperature\", \"Poles\", \"Residues\", \"Modes\" and, when they are defined, \"GroundEnergy\", \"GroundSectors\", \"Degeneracy\" and \
