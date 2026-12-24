@@ -42,7 +42,7 @@ $$-\frac{3}{4} J \chi_{ij}^{\ast}$$
 
 ## Any order
 
-An operator of six fermions is no harder. The hopping field that the chirality $J\thinspace \mathbf S_i\cdot(\mathbf S_j\times\mathbf S_k)$
+An operator of six fermions is treated in the same way. The hopping field that the chirality $J\thinspace \mathbf S_i\cdot(\mathbf S_j\times\mathbf S_k)$
 produces on the bond $i\to j$ is the product of the amplitudes along the other two sides of the triangle:
 
 ```mathematica

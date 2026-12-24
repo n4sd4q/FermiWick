@@ -1,5 +1,5 @@
 ``FermiWick`Fock` `` writes any expression of the package as a sparse matrix, on the Fock space of a few sites or on a
-sector with fixed quantum numbers: a model written as on paper is solved exactly, in closed form when it is small, and a
+sector with fixed quantum numbers: a model is solved exactly, in closed form when it is small, and a
 symbolic result can be checked. Every block on this page runs after
 
 ```mathematica
@@ -20,13 +20,14 @@ space = FockSpace[Range[4]];
 {256, 36}
 ```
 
+With an odd number of electrons $S^z$ is half-integer, `"N" -> 3, "Sz" -> 1/2`; a sector without states has dimension 0.
 `"Counts" -> {{modes, n}, ...}` fixes the number of particles in any set of modes. `FockSpace[sites, "Orbitals" -> {...}]`
 has the modes `c[i, o, s]`, and `"Spins" -> None` gives spinless modes `c[i]`.
 
 ### Several orbitals
 
 An orbital can also be a site of its own, with a name such as `d[i, m]` for the orbital `m` of the atom `i`. Densities,
-spins and pairs are then those of an orbital, and the interaction of an atom with Hund's coupling is written as on paper,
+spins and pairs are then those of an orbital, and the interaction of an atom with Hund's coupling is
 
 $$H=U\sum_mD_m+\sum_{m\lt l}\left[\left(U-\frac{5J}{2}\right)n_mn_l-2J\thinspace \mathbf S_m\cdot\mathbf S_l+J\thinspace (B^\dagger_mB_l+B^\dagger_lB_m)\right]$$
 
@@ -314,8 +315,8 @@ Round[{spin[18], spin[19]}, 0.0001]
 
 ## Entanglement
 
-`EntanglementEntropy[v, sector, sites]` is the von Neumann entropy of some sites in the state `v`, from their `ReducedDensityMatrix`, with the signs that come from the fermions of the other sites. A site of the Hubbard ring at
-half filling goes from the four states of a metal, $\log4$, to the two of a spin, $\log2$:
+`EntanglementEntropy[v, sector, sites]` is the von Neumann entropy of some sites in the state `v`, from their `ReducedDensityMatrix`, with the signs that come from the fermions of the other sites. As $U$ grows, the entropy of one site of the
+Hubbard ring at half filling goes from $\log4$, four equally likely states, to $\log2$, the two states of a spin:
 
 ```mathematica
 hubbardRing[U_] := -Sum[PlusHC[cDag[i, s] ** c[Mod[i, 6] + 1, s]], {i, 6}, {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 6}];

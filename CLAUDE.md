@@ -28,11 +28,11 @@ which is not versioned.
 - `Development/check_docs.sh` — runs every documented command again in fresh kernels (showcase, manual, tour, README) and
   compares with what the documents show; it must pass before a commit that touches the kernel or the documents.
 - `Media/` — the demo video `demo.mp4` (1920×1080, 60 fps, H.264, under a minute), its looping preview `demo_preview.webp`
-  (960×540, at the top of the README, linking the video) and its poster `demo_poster.png`, made by
+  (960×540) and its poster `demo_poster.png`, made by
   `python3 Development/make_demo_video.py`: the session of the README, whose code, outputs and pictures it reads, as a
   notebook that writes itself. The scenes are listed in the script; how they are filmed is in `Development/family_video.py`,
   a copy of the hub's. Run it again when the examples of the README change, and look at the frames (`--frames` writes the end
-  of each scene to `build/video`). The website shows the video under its hero.
+  of each scene to `build/video`).
 - `Development/operators_table.tex` — the table of the composite operators, included by the showcase and the manual.
 - `wiki/` — the GitHub wiki (practical guides and a FAQ, as FunctionalDiagrams): `Home.md`, `_Sidebar.md` (every page),
   `_Footer.md`, `Page-Name.md` (no `#` title but on Home), links `[text](Page-Name)`. `.github/workflows/wiki.yml` mirrors
@@ -42,7 +42,7 @@ which is not versioned.
   (`ToString`) after it; `<!-- not run -->` before a block skips it; `--fill` writes the outputs where the page has `?`.
   Wiki math: no `\,` (`\thinspace`), no `<` or `>` (`\lt`, `\gt`: GitHub reads `<q` as a tag), no `)_`, `]_`, `}_`
   or `+_` (GitHub reads them as emphasis: subscript first).
-- `index.html` and `guides/`: the website (GitHub Pages serves main: https://n4sd4q.github.io/FermiWick/), **generated** by
+- `index.html`, `404.html` and `guides/`: the website (GitHub Pages serves main: https://n4sd4q.github.io/FermiWick/), **generated** by
   `python3 Development/make_site.py`, which calls the repository of the common site (github.com/n4sd4q/n4sd4q.github.io,
   `design/layouts/publish.py`), a folder next to this one; never edit them. The words and the examples of the front page are there,
   `design/layouts/content/fermiwick/content.toml`; `guides/` has the pages of `wiki/`, and `functions.html`: the usage messages of

@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FermiWick: Superconductors</title>
-<meta name="description" content="Pairing, Bogoliubov–de Gennes matrices, Majorana modes, self-consistent states. Every block on this page runs after">
+<meta name="description" content="Bogoliubov–de Gennes matrices, Majorana modes, the self-consistent state, a junction through a dot">
+<meta property="og:title" content="FermiWick: Superconductors">
+<meta property="og:description" content="Bogoliubov–de Gennes matrices, Majorana modes, the self-consistent state, a junction through a dot">
+<meta property="og:url" content="https://n4sd4q.github.io/FermiWick/guides/superconductors.html">
+<meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+PHRpdGxlPkZlcm1pV2ljayBsb2dvOiBXaWNrIGNvbnRyYWN0aW9ucyBvZiBjIGMtZGFnZ2VyIGMgYy1kYWdnZXIsIGJyYWNrZXRzIHdpdGggYXJyb3dzIGZyb20gdGhlIGNyZWF0b3IgKG9wZW4gY2lyY2xlKSB0byB0aGUgYW5uaWhpbGF0b3IgKGZpbGxlZCBjaXJjbGUpPC90aXRsZT4KPHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHJ4PSIxNiIgZmlsbD0iIzhBMjg4MCIvPgo8ZyBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTI0IDg4LjAgVjQ0IFEyNCAyOSAzOSAyOSBIODkgUTEwNCAyOSAxMDQgNDQgVjg2LjkiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI3LjUiLz48cGF0aCBkPSJNNTAgODYuOSBWNjUgUTUwIDU0IDYxIDU0IEg2NyBRNzggNTQgNzggNjUgVjg4LjAiIHN0cm9rZT0iI0Y3QjVEQSIgc3Ryb2tlLXdpZHRoPSI3LjUiLz48L2c+CjxwYXRoIGQ9Ik0gNTcuNSAyOS4wIEwgNjkuNSAyMS41IEwgNjkuNSAzNi41IFoiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTSA3MC41IDU0LjAgTCA1OS4zIDQ3LjAgTCA1OS4zIDYxLjAgWiIgZmlsbD0iI0Y3QjVEQSIgc3Ryb2tlPSIjRjdCNURBIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPGNpcmNsZSBjeD0iMjQiIGN5PSI5NSIgcj0iOC41IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI5NSIgcj0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjdCNURBIiBzdHJva2Utd2lkdGg9IjQuMiIvPjxjaXJjbGUgY3g9Ijc4IiBjeT0iOTUiIHI9IjguNSIgZmlsbD0iI0Y3QjVEQSIvPjxjaXJjbGUgY3g9IjEwNCIgY3k9Ijk1IiByPSI3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iNC4yIi8+Cjwvc3ZnPgo=">
 <link rel="stylesheet" href="docs.css">
 </head>
@@ -1026,7 +1030,7 @@ Round[{WickVEV[SzOp[2], antiferromagnet], Sqrt[1/4 - 1/16.]}, 0.0001]</code></pr
 </g>
 </svg>,</span> it is zero.</p>
 <h2 id="a-junction-through-a-quantum-dot"><a href="#a-junction-through-a-quantum-dot">A junction through a quantum dot</a></h2>
-<p>The perturbation of <code>SchriefferWolff</code> need not conserve the number of electrons. Two superconductors, each with a quasiparticle of energy <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="g" style="width:0.747em;height:0.960em;vertical-align:-0.376em;margin:0 -0.10em" viewBox="0 0 7.442 9.564">
+<p>The perturbation of <code>SchriefferWolff</code> need not conserve the number of electrons. Two superconductors, each reduced to one quasiparticle level at the energy <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="g" style="width:0.747em;height:0.960em;vertical-align:-0.376em;margin:0 -0.10em" viewBox="0 0 7.442 9.564">
 <defs>
 <g>
 <g id="ma2d475bad-glyph-0-0">
@@ -1037,7 +1041,7 @@ Round[{WickVEV[SzOp[2], antiferromagnet], Sqrt[1/4 - 1/16.]}, 0.0001]</code></pr
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#ma2d475bad-glyph-0-0" x="1.34" y="5.813"/>
 </g>
-</svg>,</span> exchange pairs through a dot at fourth order in the tunnelling <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="w" style="width:0.947em;height:0.693em;vertical-align:-0.109em;margin:0 -0.10em" viewBox="0 0 9.434 6.904">
+</svg></span> of the gap, exchange pairs through a dot at fourth order in the tunnelling <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="w" style="width:0.947em;height:0.693em;vertical-align:-0.109em;margin:0 -0.10em" viewBox="0 0 9.434 6.904">
 <defs>
 <g>
 <g id="m2aee1e5cd-glyph-0-0">
@@ -1161,7 +1165,7 @@ Factor[Coefficient[Expand[TrigReduce[ExpToTrig[energy]]], Cos[φ]]]</code></pre>
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#m2638ca437-glyph-0-0" x="1.121" y="5.913"/>
 </g>
-</svg></span> (<a href="https://doi.org/10.1103/PhysRevB.43.3740">Spivak and Kivelson, 1991</a>); with an empty dot it is negative.</p>
+</svg>,</span> a π junction (<a href="https://doi.org/10.1103/PhysRevB.43.3740">Spivak and Kivelson, 1991</a>); with an empty dot it is negative.</p>
 <h2 id="greens-functions"><a href="#greens-functions">Green’s functions</a></h2>
 <p><code>LehmannGreen</code> needs a Hamiltonian that conserves the number of electrons. With a pairing term one can diagonalise <code>FockMatrix[H, space]</code> on the whole Fock space; and when <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="S^z" style="width:1.187em;height:0.949em;vertical-align:-0.119em;margin:0 -0.10em" viewBox="0 0 11.83 9.459">
 <defs>
@@ -1195,18 +1199,22 @@ document.querySelectorAll('[data-copy]').forEach(function (button) {
     if (navigator.clipboard) navigator.clipboard.writeText(code.textContent).then(function () { say('Copied'); }, select); else select();
   });
 });
-// the search: every section of the guides and every function is an entry of PAGES (search.js); an entry must have all the words
+// the search: every section of the guides and every function is an entry of PAGES (search.js); an entry must have all the words.
+// A dash is a hyphen, and the British and the American spelling are the same
 (function () {
   var field = document.getElementById('query'), list = document.getElementById('results');
   if (!field || !window.PAGES) return;
   field.parentNode.hidden = false;
+  var fold = function (t) { return t.toLowerCase().replace(/[\u2010-\u2013]/g, '-').replace(/iz/g, 'is').replace(/colour/g, 'color'); };
+  PAGES.forEach(function (e) { e.title = fold(e.t); e.words = fold(e.k); });
   function show() {
-    var words = field.value.toLowerCase().split(/\s+/).filter(Boolean);
+    var whole = fold(field.value.trim()), words = whole.split(/\s+/).filter(Boolean);
     list.textContent = '';
     if (!words.length) return;
-    var found = PAGES.filter(function (e) { return words.every(function (w) { return e.k.indexOf(w) >= 0; }); });
-    // those with the first word in the title come first
-    found.sort(function (a, b) { return (b.t.toLowerCase().indexOf(words[0]) >= 0) - (a.t.toLowerCase().indexOf(words[0]) >= 0); });
+    var found = PAGES.filter(function (e) { return words.every(function (w) { return e.words.indexOf(w) >= 0 || e.words.indexOf(w.replace(/-/g, '') || w) >= 0; }); });
+    // the title that is what was typed comes first, then those that have its first word
+    var rank = function (e) { return e.title === whole ? 2 : +(e.title.indexOf(words[0]) >= 0); };
+    found.sort(function (a, b) { return rank(b) - rank(a); });
     found.slice(0, 12).forEach(function (e) {
       var item = list.appendChild(document.createElement('li')), link = item.appendChild(document.createElement('a'));
       link.href = e.u; link.textContent = e.t;

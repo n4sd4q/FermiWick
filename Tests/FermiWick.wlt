@@ -283,3 +283,4 @@ VerificationTest[Module[{dimer = -Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}
 VerificationTest[GaussianState[t PlusHC[cDag[1] ** c[2]]], $Failed, {GaussianState::numeric}, TestID -> "the state of a Hamiltonian with symbols"]
 VerificationTest[DefineOperator[majorana, 1, Function[j, c[j] + cDag[j]]]; NormalOrder[majorana[1] ** majorana[1]], 1, TestID -> "a defined operator without a display"]
 VerificationTest[FreeQ[ToSpinChargeBasis[ToLadderBasis[0.362574 SdotS[1, 2]]], SpOp | SzOp], True, TestID -> "recognition with approximate coefficients"]
+VerificationTest[StringLength[ToString[cDag[1, SpinUp] ** c[2, SpinUp]]] < 100 && FreeQ[ToBoxes[cDag[1, SpinUp] ** c[2, SpinUp]], "**"], True, TestID -> "a product in the text of a message, and typeset"]

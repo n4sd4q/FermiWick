@@ -181,7 +181,7 @@ WickVEV::nostate = "`1` is not a GaussianState.";
 
 Begin["`Private`"];
 
-$FermiWickVersion = "0.7.0";
+$FermiWickVersion = "0.7.1";
 SpinString = {"\[UpArrow]", "\[DownArrow]"};
 SpinUp = "\[UpArrow]"; SpinDown = "\[DownArrow]"; $Spins = SpinString;
 $ModeLabels = <|1 -> {"Site"}, 2 -> {"Site", "Spin"}|>;
@@ -258,8 +258,9 @@ fmtArg[x_Plus] := Row[{"(", x, ")"}];
 fmtArg[x_ /; KeyExistsQ[$DefinedOperators, Head[x]] && $DefinedOperators[Head[x]]["Arity"] >= 2] := Row[{"(", x, ")"}];
 fmtArg[x_] := x;
 Unprotect[NonCommutativeMultiply];
-Format[NonCommutativeMultiply[args__]] :=
-  With[{disp = Row[fmtArg /@ {args}, ""]}, Interpretation[disp, NonCommutativeMultiply[args]]];
+(*Not in the plain text of a message or of ToString, where Interpretation would call this format again without end*)
+Scan[Function[form, Format[NonCommutativeMultiply[args__], form] :=
+   With[{disp = Row[fmtArg /@ {args}, ""]}, Interpretation[disp, NonCommutativeMultiply[args]]]], {StandardForm, TraditionalForm}];
 Protect[NonCommutativeMultiply];
 
 (* ========================================================================================== *)

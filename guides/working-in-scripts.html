@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FermiWick: Working in scripts</title>
-<meta name="description" content="FermiWick runs the same in a script as in a notebook, which is the way for long calculations, loops over parameters and batch jobs.">
+<meta name="description" content="Running the package without a notebook">
+<meta property="og:title" content="FermiWick: Working in scripts">
+<meta property="og:description" content="Running the package without a notebook">
+<meta property="og:url" content="https://n4sd4q.github.io/FermiWick/guides/working-in-scripts.html">
+<meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+PHRpdGxlPkZlcm1pV2ljayBsb2dvOiBXaWNrIGNvbnRyYWN0aW9ucyBvZiBjIGMtZGFnZ2VyIGMgYy1kYWdnZXIsIGJyYWNrZXRzIHdpdGggYXJyb3dzIGZyb20gdGhlIGNyZWF0b3IgKG9wZW4gY2lyY2xlKSB0byB0aGUgYW5uaWhpbGF0b3IgKGZpbGxlZCBjaXJjbGUpPC90aXRsZT4KPHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHJ4PSIxNiIgZmlsbD0iIzhBMjg4MCIvPgo8ZyBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTI0IDg4LjAgVjQ0IFEyNCAyOSAzOSAyOSBIODkgUTEwNCAyOSAxMDQgNDQgVjg2LjkiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI3LjUiLz48cGF0aCBkPSJNNTAgODYuOSBWNjUgUTUwIDU0IDYxIDU0IEg2NyBRNzggNTQgNzggNjUgVjg4LjAiIHN0cm9rZT0iI0Y3QjVEQSIgc3Ryb2tlLXdpZHRoPSI3LjUiLz48L2c+CjxwYXRoIGQ9Ik0gNTcuNSAyOS4wIEwgNjkuNSAyMS41IEwgNjkuNSAzNi41IFoiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTSA3MC41IDU0LjAgTCA1OS4zIDQ3LjAgTCA1OS4zIDYxLjAgWiIgZmlsbD0iI0Y3QjVEQSIgc3Ryb2tlPSIjRjdCNURBIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPGNpcmNsZSBjeD0iMjQiIGN5PSI5NSIgcj0iOC41IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI5NSIgcj0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjdCNURBIiBzdHJva2Utd2lkdGg9IjQuMiIvPjxjaXJjbGUgY3g9Ijc4IiBjeT0iOTUiIHI9IjguNSIgZmlsbD0iI0Y3QjVEQSIvPjxjaXJjbGUgY3g9IjEwNCIgY3k9Ijk1IiByPSI3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iNC4yIi8+Cjwvc3ZnPgo=">
 <link rel="stylesheet" href="docs.css">
 </head>
@@ -53,18 +57,22 @@ document.querySelectorAll('[data-copy]').forEach(function (button) {
     if (navigator.clipboard) navigator.clipboard.writeText(code.textContent).then(function () { say('Copied'); }, select); else select();
   });
 });
-// the search: every section of the guides and every function is an entry of PAGES (search.js); an entry must have all the words
+// the search: every section of the guides and every function is an entry of PAGES (search.js); an entry must have all the words.
+// A dash is a hyphen, and the British and the American spelling are the same
 (function () {
   var field = document.getElementById('query'), list = document.getElementById('results');
   if (!field || !window.PAGES) return;
   field.parentNode.hidden = false;
+  var fold = function (t) { return t.toLowerCase().replace(/[\u2010-\u2013]/g, '-').replace(/iz/g, 'is').replace(/colour/g, 'color'); };
+  PAGES.forEach(function (e) { e.title = fold(e.t); e.words = fold(e.k); });
   function show() {
-    var words = field.value.toLowerCase().split(/\s+/).filter(Boolean);
+    var whole = fold(field.value.trim()), words = whole.split(/\s+/).filter(Boolean);
     list.textContent = '';
     if (!words.length) return;
-    var found = PAGES.filter(function (e) { return words.every(function (w) { return e.k.indexOf(w) >= 0; }); });
-    // those with the first word in the title come first
-    found.sort(function (a, b) { return (b.t.toLowerCase().indexOf(words[0]) >= 0) - (a.t.toLowerCase().indexOf(words[0]) >= 0); });
+    var found = PAGES.filter(function (e) { return words.every(function (w) { return e.words.indexOf(w) >= 0 || e.words.indexOf(w.replace(/-/g, '') || w) >= 0; }); });
+    // the title that is what was typed comes first, then those that have its first word
+    var rank = function (e) { return e.title === whole ? 2 : +(e.title.indexOf(words[0]) >= 0); };
+    found.sort(function (a, b) { return rank(b) - rank(a); });
     found.slice(0, 12).forEach(function (e) {
       var item = list.appendChild(document.createElement('li')), link = item.appendChild(document.createElement('a'));
       link.href = e.u; link.textContent = e.t;

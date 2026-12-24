@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/n4sd4q/FermiWick/releases/latest"><img src="https://img.shields.io/github/v/release/n4sd4q/FermiWick?label=release&color=8A2880" alt="latest release"></a>
   <img src="https://img.shields.io/badge/Mathematica-13.0%2B-8A2880" alt="Mathematica 13.0 or later">
-  <a href="Tests"><img src="https://img.shields.io/badge/tests-153%20passed-2E7D32" alt="153 tests passed"></a>
+  <a href="Tests/RunTests.txt"><img src="https://img.shields.io/badge/tests-155%20passed-2E7D32" alt="155 tests passed"></a>
   <img src="https://img.shields.io/badge/license-GPL--3.0--or--later-8A2880" alt="GNU GPL v3 or later">
 </p>
 
@@ -44,7 +44,7 @@ $$\frac{4 t^2 \mathbf S_{1}\cdot\mathbf S_{2}}{U}-\frac{t^2}{U}$$
 Mathematica 13.0 or later is needed, and nothing else. Install the paclet of the latest [release](https://github.com/n4sd4q/FermiWick/releases) once:
 
 ```mathematica
-PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.7.0/FermiWick-0.7.0.paclet"]
+PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.7.1/FermiWick-0.7.1.paclet"]
 ```
 
 and load it in every session:
@@ -60,13 +60,13 @@ NotebookOpen[PacletObject["FermiWick"]["AssetLocation", "Examples"]]
 ```
 
 In a notebook the package looks for a newer release on GitHub once a day; `$FermiWickUpdateCheck = False` before `Needs` turns this off
-([`SECURITY.md`](SECURITY.md) says more). Other ways to install, and updating: the guide on [Installation](https://github.com/n4sd4q/FermiWick/wiki/Installation).
+([`SECURITY.md`](SECURITY.md) says more). Other ways to install, and updating: the guide on [Installation](https://n4sd4q.github.io/FermiWick/guides/installation.html).
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [Guided tour](Examples.wl) | where to start: a notebook to run cell by cell |
+| [Guided tour](Examples.wl) | where to start: a notebook to run cell by cell, in the paclet or [to download](https://n4sd4q.github.io/FermiWick/FermiWick/Examples.nb) |
 | [Guides](https://n4sd4q.github.io/FermiWick/guides/) | one task each: writing operators, declaring a state, mean field, superconductors, effective Hamiltonians, exact diagonalisation, open systems, LaTeX; a FAQ (also as a [wiki](https://github.com/n4sd4q/FermiWick/wiki)) |
 | [Manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) (PDF) | every function, option and convention, with examples |
 | [Functions](https://n4sd4q.github.io/FermiWick/guides/functions.html) | the list of the functions, by task, with a search |
@@ -87,7 +87,8 @@ In a notebook the package looks for a newer release on GitHub once a day; `$Ferm
 - **Strong coupling.** Effective Hamiltonians at any order by the Schrieffer–Wolff transformation: exchange and ring exchange, Kondo coupling, *t*–*J* model,
   orbitals, SU(*N*) flavours.
 - **Exact diagonalisation.** The same expressions as sparse matrices on a Fock space or at fixed $N$ and $S^z$, of up to about a million states: spectra,
-  correlations, Green's functions, thermodynamics, entanglement.
+  static correlations, one-particle Green's functions, entanglement; on smaller clusters, diagonalised in full, thermodynamics and Green's functions at any
+  temperature.
 - **Open systems and qubits.** The steady state of the Lindblad equation, with symbols; the Jordan–Wigner transformation into Pauli strings.
 - **LaTeX.** Any result, and Wick's theorem written out with its contractions drawn.
 
@@ -136,7 +137,8 @@ In a notebook the package looks for a newer release on GitHub once a day; `$Ferm
 
 FermiWick treats spin-½ fermions, and modes with any labels. There are no bosons, hence no slave bosons or phonons, and no symmetries of a
 lattice (momentum, point group): for larger clusters or time evolution there are [QuSpin](https://quspin.github.io/QuSpin/) (Python) and
-[XDiag](https://awietek.github.io/xdiag/) (C++ and Julia).
+[XDiag](https://awietek.github.io/xdiag/) (C++ and Julia). The Green's functions are those of one particle, for a Hamiltonian that conserves the
+number of electrons: dynamical spin and density correlations are not included.
 
 ## A first example
 
@@ -224,17 +226,23 @@ The matrices agree with the Jordan–Wigner construction and with exact solution
 
 [SNEG](https://github.com/rokzitko/sneg) (Žitko, Comput. Phys. Commun. **182**, 2259 (2011)) is the closest relative: second quantisation in Mathematica,
 with bosons, Majorana fermions, arbitrary spin and exact diagonalisation, and Wick contractions in the vacuum or in the Fermi sea.
-[DiracQ](https://arxiv.org/abs/1301.4494) does commutators of many-body operators. With respect to them FermiWick adds expectation values and mean field in any
-Gaussian state, with anomalous contractions, and strong-coupling expansions written with spin operators. In Python,
-[Pymablock](https://pymablock.readthedocs.io/) does the Schrieffer–Wolff transformation of matrices, [QuTiP](https://qutip.org/) the dynamics of open systems,
+[DiracQ](https://arxiv.org/abs/1301.4494) does commutators of many-body operators. [Q3](https://github.com/quantum-mob/Q3) treats qubits, spins, bosons and
+fermions, with Gaussian states of fermions given by their covariance matrix. With respect to them FermiWick adds symbolic expectation values and mean-field
+Hamiltonians in a Gaussian state declared by its symmetries, and strong-coupling expansions written with spin operators. In Python,
+[Pymablock](https://pymablock.readthedocs.io/) does the Schrieffer–Wolff transformation of matrices and of second-quantised operators, [QuTiP](https://qutip.org/) the dynamics of open systems,
 [OpenFermion](https://github.com/quantumlib/OpenFermion) the mapping of molecules on qubits. [QuantumAlgebra.jl](https://github.com/jfeist/QuantumAlgebra.jl)
 (Julia) handles equations of motion and cumulant expansions; [wick&d](https://github.com/fevangelista/wickd), [SeQuant](https://github.com/ValeevGroup/SeQuant),
 [pdaggerq](https://github.com/edeprince3/pdaggerq) and SymPy's [secondquant](https://docs.sympy.org/latest/modules/physics/secondquant.html) are built for the
 equations of quantum chemistry.
 
+## Questions and problems
+
+Start with the [FAQ](https://n4sd4q.github.io/FermiWick/guides/faq.html). Problems, questions and suggestions are welcome as
+[issues](https://github.com/n4sd4q/FermiWick/issues), with `$FermiWickVersion`, `$Version` and a short input that shows the problem.
+
 ## Citing
 
-If you use FermiWick in published work, please cite it as described in [`CITATION.cff`](CITATION.cff).
+If you use FermiWick in published work, please cite it as described in [`CITATION.cff`](CITATION.cff). The BibTeX entry is on the [website](https://n4sd4q.github.io/FermiWick/#how-to-cite).
 
 ## License
 

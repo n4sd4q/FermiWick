@@ -382,3 +382,4 @@ VerificationTest[Module[{s, v, leads},
    Simplify[Coefficient[Expand[TrigReduce[ExpToTrig[SchriefferWolff[{leads + #1, v}, #2 ** EmptyProjector[1, 2], {4}]]]], Cos[f]] - #3] & @@@
     {{-U/2 nTotOp["d"] + U DOp["d"], SingleOccupationProjector["d"], 6 w^4/(g (2 g + U)^2)}, {e nTotOp["d"] + U DOp["d"], EmptyProjector["d"], -(2 e + 4 g + U) w^4/(2 g (e + g)^2 (2 e + U))}}],
   {0, 0}, TestID -> "Josephson coupling through a dot, 0 and pi"]
+VerificationTest[LowestStates[nTotOp[1], FockSpace[{1}], "none"], $Failed, {LowestStates::args}, TestID -> "a call that matches no form"]

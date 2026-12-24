@@ -10,7 +10,7 @@
 (*0. Welcome*)
 
 (* ::Text:: *)
-(*FermiWick lets you write fermion operators as on paper and does the algebra for you. This tour starts from the ladder operators and builds everything up, one piece at a time: local operators and spins, a Hamiltonian, its exact solution, expectation values by Wick's theorem in the state you assume, mean field, and at the end a symbolic result checked against the exact one.*)
+(*FermiWick computes with fermion operators. This tour starts from the ladder operators and builds everything up, one piece at a time: local operators and spins, a Hamiltonian, its exact solution, expectation values by Wick's theorem in the state you assume, mean field, and at the end a symbolic result checked against the exact one.*)
 
 (* ::Text:: *)
 (*How to use this notebook: evaluate the cells in order (Shift+Enter, or Evaluation > Evaluate Notebook); the whole tour takes a few seconds. The comment under each input says what you should get. The same file runs as a script: math -script Examples.wl.*)
@@ -25,7 +25,7 @@ With[{folder = Quiet[If[$InputFileName =!= "", DirectoryName[$InputFileName], No
 Needs["FermiWick`"]; Needs["FermiWick`Fock`"]; Needs["FermiWick`Gutzwiller`"];
 
 $FermiWickVersion
-(* the version of the package, e.g. "0.7.0" *)
+(* the version of the package, e.g. "0.7.1" *)
 
 (* ::Section:: *)
 (*1. Ladder operators*)
@@ -70,13 +70,13 @@ ToSpinChargeBasis[1/2 Sum[cDag[i, s] ** c[i, r] ** cDag[j, r] ** c[j, s], {s, $S
 (* S_i.S_j + n_i n_j/4 *)
 
 (* ::Text:: *)
-(*The algebra of spins comes for free: the commutator of two exchange terms that share a site is the scalar chirality.*)
+(*The commutator of two exchange terms that share a site is the scalar chirality.*)
 
 ToSpinChargeBasis[OperatorCommutator[SdotS[1, 2], SdotS[2, 3]]]
 (* -I S1.(S2 x S3) *)
 
 (* ::Section:: *)
-(*4. A model, as on paper*)
+(*4. A model*)
 
 (* ::Text:: *)
 (*The Hubbard model on a ring of L sites: hopping t between neighbours, plus its Hermitian conjugate, and the repulsion U on every site, written (U/2)(n - 1)^2, the form symmetric about half filling. The dimer, two sites joined once, is written apart.*)
@@ -118,7 +118,7 @@ Simplify[P . GreenMatrix[g, z] . P, t > 0 && U > 0]
 (* {{(12 t - 4 (z + \[Mu]))/(12 t^2 + 8 t (z + \[Mu]) + U^2 - 4 (z + \[Mu])^2), 0}, {0, ...}}: z enters as z + \[Mu] *)
 
 (* ::Text:: *)
-(*A ring of ten sites at half filling, with U = 4t: a sector of 63 504 states, solved in about a second.*)
+(*A ring of ten sites at half filling, with U = 4t: a sector of 63 504 states.*)
 
 ringSector = FockSector[FockSpace[Range[10]], "N" -> 10, "Sz" -> 0];
 {energies, vectors} = LowestStates[FockMatrix[hubbard[10] /. {t -> 1, U -> 4}, ringSector], 1];
@@ -197,14 +197,14 @@ ToSpinChargeBasis[MeanField[U nOp[1, SpinUp] ** nOp[1, SpinDown], magnetic]]
 (* m^2 U - 2 m U Sz_1 + U n_1/2 - U/4 *)
 
 (* ::Text:: *)
-(*Six fermions are no harder. The fields are the coefficients of the result: the hopping field that the chirality produces on the bond i -> j, with symbolic sites:*)
+(*An operator of six fermions is treated in the same way. The fields are the coefficients of the result: the hopping field that the chirality produces on the bond i -> j, with symbolic sites:*)
 
 fields = OperatorCoefficients[MeanField[-Jc SdotScrossS[i, j, k], SpinSingletState[]]];
 fields[cDag[i, SpinUp] ** c[j, SpinUp]]
 (* (3 I/4) Jc chi_jk Conjugate[chi_ik], that is (3 I/4) Jc chi_jk chi_ki *)
 
 (* ::Section:: *)
-(*9. Wick's theorem meets the exact solution*)
+(*9. Wick's theorem compared with the exact solution*)
 
 (* ::Text:: *)
 (*The ground state of free fermions is Gaussian, so Wick's theorem must be exact there. A ring of six sites with three electrons of each spin: its contractions from the exact ground state, then the symbolic result of Wick's theorem with them, against the exact value.*)
@@ -241,4 +241,4 @@ WickTeX[cDag[1, SpinUp] ** cDag[2, SpinDown] ** c[3, SpinDown] ** c[4, SpinUp], 
 (*Where next*)
 
 (* ::Text:: *)
-(*The wiki (github.com/n4sd4q/FermiWick/wiki) has the recipes: writing operators, declaring a state, mean field, exact diagonalisation, Gutzwiller projectors, LaTeX. The showcase goes through the physics, and the manual describes every function; ?FermiWick`* lists the functions and ?Name explains each one.*)
+(*The guides (n4sd4q.github.io/FermiWick/guides) have the recipes: writing operators, declaring a state, mean field, exact diagonalisation, Gutzwiller projectors, LaTeX. The showcase goes through the physics, and the manual describes every function; ?FermiWick`* lists the functions and ?Name explains each one.*)

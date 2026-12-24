@@ -25,7 +25,7 @@
 **Documents**
 
 - [Website](https://n4sd4q.github.io/FermiWick/)
-- [Guided tour](https://github.com/n4sd4q/FermiWick/blob/main/Examples.wl)
+- [Guided tour](https://n4sd4q.github.io/FermiWick/FermiWick/Examples.nb)
 - [Showcase (PDF)](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf)
 - [Manual (PDF)](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf)
 - [Repository](https://github.com/n4sd4q/FermiWick)

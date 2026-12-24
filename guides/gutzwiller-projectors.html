@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FermiWick: Gutzwiller projectors</title>
-<meta name="description" content="FermiWickGutzwiller handles projected operators: sandwiches P_i\cdots X\cdots P_i of an operator between local operators of your choice, and their expectat">
+<meta name="description" content="Projected operators and the Gutzwiller approximation">
+<meta property="og:title" content="FermiWick: Gutzwiller projectors">
+<meta property="og:description" content="Projected operators and the Gutzwiller approximation">
+<meta property="og:url" content="https://n4sd4q.github.io/FermiWick/guides/gutzwiller-projectors.html">
+<meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+PHRpdGxlPkZlcm1pV2ljayBsb2dvOiBXaWNrIGNvbnRyYWN0aW9ucyBvZiBjIGMtZGFnZ2VyIGMgYy1kYWdnZXIsIGJyYWNrZXRzIHdpdGggYXJyb3dzIGZyb20gdGhlIGNyZWF0b3IgKG9wZW4gY2lyY2xlKSB0byB0aGUgYW5uaWhpbGF0b3IgKGZpbGxlZCBjaXJjbGUpPC90aXRsZT4KPHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHJ4PSIxNiIgZmlsbD0iIzhBMjg4MCIvPgo8ZyBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTI0IDg4LjAgVjQ0IFEyNCAyOSAzOSAyOSBIODkgUTEwNCAyOSAxMDQgNDQgVjg2LjkiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI3LjUiLz48cGF0aCBkPSJNNTAgODYuOSBWNjUgUTUwIDU0IDYxIDU0IEg2NyBRNzggNTQgNzggNjUgVjg4LjAiIHN0cm9rZT0iI0Y3QjVEQSIgc3Ryb2tlLXdpZHRoPSI3LjUiLz48L2c+CjxwYXRoIGQ9Ik0gNTcuNSAyOS4wIEwgNjkuNSAyMS41IEwgNjkuNSAzNi41IFoiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTSA3MC41IDU0LjAgTCA1OS4zIDQ3LjAgTCA1OS4zIDYxLjAgWiIgZmlsbD0iI0Y3QjVEQSIgc3Ryb2tlPSIjRjdCNURBIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPGNpcmNsZSBjeD0iMjQiIGN5PSI5NSIgcj0iOC41IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI5NSIgcj0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjdCNURBIiBzdHJva2Utd2lkdGg9IjQuMiIvPjxjaXJjbGUgY3g9Ijc4IiBjeT0iOTUiIHI9IjguNSIgZmlsbD0iI0Y3QjVEQSIvPjxjaXJjbGUgY3g9IjEwNCIgY3k9Ijk1IiByPSI3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iNC4yIi8+Cjwvc3ZnPgo=">
 <link rel="stylesheet" href="docs.css">
 </head>
@@ -421,7 +425,39 @@
 </g>
 </svg>.</span></p>
 <h2 id="expectation-values"><a href="#expectation-values">Expectation values</a></h2>
-<p><code>GutzwillerVEV[expr, state]</code> is <code>WickVEV</code> to first order in the contractions between different sites. In a state with real hopping at half filling, the double occupancy of a projected site:</p>
+<p><code>GutzwillerVEV[expr, state]</code> is <code>WickVEV</code> to first order in the contractions between different sites. An operator whose average starts at second order, such as <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\mathbf S_i\cdot\mathbf S_j" style="width:2.712em;height:1.307em;vertical-align:-0.507em;margin:0 -0.10em" viewBox="0 0 27.019 13.025">
+<defs>
+<g>
+<g id="m7c163928c-glyph-0-0">
+<path d="M 0.71875 -2.015625 C 0.71875 -1.265625 0.671875 -0.859375 0.5625 -0.296875 C 1.296875 0.046875 1.890625 0.171875 2.640625 0.171875 C 4.421875 0.171875 5.578125 -0.75 5.578125 -2.1875 C 5.578125 -3.078125 5.046875 -3.6875 4.0625 -3.953125 L 2.9375 -4.25 C 2.1875 -4.4375 1.875 -4.75 1.875 -5.25 C 1.875 -5.9375 2.421875 -6.421875 3.203125 -6.421875 C 3.734375 -6.421875 4.1875 -6.234375 4.5625 -5.875 L 4.625 -5.046875 L 5.03125 -5.046875 C 5.03125 -5.703125 5.078125 -6.1875 5.171875 -6.46875 L 5.125 -6.59375 C 4.453125 -6.828125 3.9375 -6.921875 3.28125 -6.921875 C 1.625 -6.921875 0.640625 -6.125 0.640625 -4.796875 C 0.640625 -3.9375 1.15625 -3.3125 2.09375 -3.03125 L 3.484375 -2.609375 C 4.046875 -2.4375 4.3125 -2.140625 4.3125 -1.65625 C 4.3125 -0.921875 3.671875 -0.375 2.828125 -0.375 C 2.140625 -0.375 1.5 -0.671875 1.1875 -1.140625 L 1.109375 -2.015625 Z M 0.71875 -2.015625 "/>
+</g>
+<g id="m7c163928c-glyph-1-0">
+<path d="M 0.25 -2.9375 L 0.3125 -2.78125 L 0.546875 -2.953125 C 0.828125 -3.125 0.859375 -3.140625 0.90625 -3.140625 C 0.984375 -3.140625 1.046875 -3.0625 1.046875 -2.96875 C 1.046875 -2.90625 1.015625 -2.734375 0.984375 -2.625 L 0.484375 -0.8125 C 0.421875 -0.578125 0.390625 -0.375 0.390625 -0.234375 C 0.390625 -0.046875 0.46875 0.0625 0.609375 0.0625 C 0.8125 0.0625 1.078125 -0.09375 1.828125 -0.640625 L 1.75 -0.78125 L 1.546875 -0.65625 C 1.328125 -0.5 1.15625 -0.421875 1.09375 -0.421875 C 1.03125 -0.421875 1 -0.5 1 -0.578125 C 1 -0.65625 1.015625 -0.71875 1.046875 -0.875 L 1.625 -3.1875 C 1.65625 -3.3125 1.671875 -3.390625 1.671875 -3.453125 C 1.671875 -3.578125 1.609375 -3.65625 1.484375 -3.65625 C 1.3125 -3.65625 1.03125 -3.5 0.46875 -3.09375 Z M 1.734375 -5.390625 C 1.515625 -5.390625 1.28125 -5.140625 1.28125 -4.890625 C 1.28125 -4.703125 1.40625 -4.578125 1.578125 -4.578125 C 1.8125 -4.578125 2 -4.796875 2 -5.078125 C 2 -5.265625 1.890625 -5.390625 1.734375 -5.390625 Z M 1.734375 -5.390625 "/>
+</g>
+<g id="m7c163928c-glyph-1-1">
+<path d="M -0.53125 2.03125 C -0.453125 2.078125 -0.359375 2.09375 -0.25 2.09375 C 0.0625 2.09375 0.359375 1.765625 0.640625 1.15625 C 0.78125 0.8125 0.890625 0.4375 1.109375 -0.53125 L 1.6875 -3.1875 C 1.71875 -3.3125 1.734375 -3.421875 1.734375 -3.46875 C 1.734375 -3.578125 1.65625 -3.65625 1.53125 -3.65625 C 1.375 -3.65625 1.09375 -3.5 0.515625 -3.09375 L 0.3125 -2.9375 L 0.359375 -2.78125 L 0.609375 -2.953125 C 0.890625 -3.125 0.90625 -3.140625 0.96875 -3.140625 C 1.03125 -3.140625 1.09375 -3.0625 1.09375 -2.96875 C 1.09375 -2.9375 1.078125 -2.828125 1.0625 -2.75 C 1.046875 -2.703125 1.046875 -2.671875 1.046875 -2.65625 L 0.28125 1.09375 C 0.203125 1.484375 0.0625 1.75 -0.0625 1.75 C -0.171875 1.75 -0.3125 1.703125 -0.46875 1.609375 Z M 1.734375 -5.390625 C 1.515625 -5.390625 1.296875 -5.140625 1.296875 -4.890625 C 1.296875 -4.703125 1.40625 -4.578125 1.59375 -4.578125 C 1.828125 -4.578125 2.015625 -4.796875 2.015625 -5.078125 C 2.015625 -5.265625 1.890625 -5.390625 1.734375 -5.390625 Z M 1.734375 -5.390625 "/>
+</g>
+<g id="m7c163928c-glyph-2-0">
+<path d="M 1.984375 -2.59375 C 1.984375 -2.890625 1.75 -3.140625 1.4375 -3.140625 C 1.140625 -3.140625 0.890625 -2.890625 0.890625 -2.59375 C 0.890625 -2.296875 1.140625 -2.046875 1.4375 -2.046875 C 1.75 -2.046875 1.984375 -2.296875 1.984375 -2.59375 Z M 1.984375 -2.59375 "/>
+</g>
+</g>
+</defs>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#m7c163928c-glyph-0-0" x="0.996" y="7.975"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#m7c163928c-glyph-1-0" x="7.125" y="9.935"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#m7c163928c-glyph-2-0" x="11.937" y="7.975"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#m7c163928c-glyph-0-0" x="16.883128" y="7.975"/>
+</g>
+<g fill="currentColor" fill-opacity="1">
+<use xlink:href="#m7c163928c-glyph-1-1" x="23.325" y="9.935"/>
+</g>
+</svg>,</span> gives zero: for the exchange use <code>WickVEV</code>. In a state with real hopping at half filling, the double occupancy of a projected site:</p>
 <div class="code"><pre><code>real = GaussianState[{"SpinRotation", "Charge", "TimeReversal"}, "Filling" -&gt; 1/2];
 d = GutzwillerVEV[LocalSandwich[GutzwillerProjector, {1}, DOp[1]], real]</code></pre><button type="button" data-copy>Copy</button></div>
 <div class="out"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\frac{\sin ^2(\theta )}{2}" style="width:3.806em;height:2.676em;" viewBox="0 0 35.108 24.685">
@@ -907,7 +943,7 @@ Solve[D[energy, x] == 0, x]</code></pre><button type="button" data-copy>Copy</bu
 </g>
 </svg>,</span> the Brinkman–Rice transition. The <a href="https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf">showcase</a> goes through it.</p>
 <h2 id="projectors-of-your-own"><a href="#projectors-of-your-own">Projectors of your own</a></h2>
-<p>A projector is any function of the site that gives a local operator. The general Gutzwiller operator weighs the empty, singly and doubly occupied states with their own factors:</p>
+<p>A projector is any function of the site that gives a local operator. The general Gutzwiller operator gives the empty, singly and doubly occupied states their own weights:</p>
 <div class="code"><pre><code>P[i_] := Subscript[λ, 0] EmptyProjector[i] + Subscript[λ, 1] SingleOccupationProjector[i] + Subscript[λ, 2] DOp[i];
 GutzwillerVEV[LocalSandwich[P, {1}, 1], real]</code></pre><button type="button" data-copy>Copy</button></div>
 <div class="out"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\frac{1}{4} \left(\lambda _0^2+2 \lambda _1^2+\lambda _2^2\right)" style="width:9.157em;height:2.448em;" viewBox="0 0 84.467 22.585">
@@ -1162,18 +1198,22 @@ document.querySelectorAll('[data-copy]').forEach(function (button) {
     if (navigator.clipboard) navigator.clipboard.writeText(code.textContent).then(function () { say('Copied'); }, select); else select();
   });
 });
-// the search: every section of the guides and every function is an entry of PAGES (search.js); an entry must have all the words
+// the search: every section of the guides and every function is an entry of PAGES (search.js); an entry must have all the words.
+// A dash is a hyphen, and the British and the American spelling are the same
 (function () {
   var field = document.getElementById('query'), list = document.getElementById('results');
   if (!field || !window.PAGES) return;
   field.parentNode.hidden = false;
+  var fold = function (t) { return t.toLowerCase().replace(/[\u2010-\u2013]/g, '-').replace(/iz/g, 'is').replace(/colour/g, 'color'); };
+  PAGES.forEach(function (e) { e.title = fold(e.t); e.words = fold(e.k); });
   function show() {
-    var words = field.value.toLowerCase().split(/\s+/).filter(Boolean);
+    var whole = fold(field.value.trim()), words = whole.split(/\s+/).filter(Boolean);
     list.textContent = '';
     if (!words.length) return;
-    var found = PAGES.filter(function (e) { return words.every(function (w) { return e.k.indexOf(w) >= 0; }); });
-    // those with the first word in the title come first
-    found.sort(function (a, b) { return (b.t.toLowerCase().indexOf(words[0]) >= 0) - (a.t.toLowerCase().indexOf(words[0]) >= 0); });
+    var found = PAGES.filter(function (e) { return words.every(function (w) { return e.words.indexOf(w) >= 0 || e.words.indexOf(w.replace(/-/g, '') || w) >= 0; }); });
+    // the title that is what was typed comes first, then those that have its first word
+    var rank = function (e) { return e.title === whole ? 2 : +(e.title.indexOf(words[0]) >= 0); };
+    found.sort(function (a, b) { return rank(b) - rank(a); });
     found.slice(0, 12).forEach(function (e) {
       var item = list.appendChild(document.createElement('li')), link = item.appendChild(document.createElement('a'));
       link.href = e.u; link.textContent = e.t;

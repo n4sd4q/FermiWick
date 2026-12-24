@@ -6,7 +6,7 @@
 \newcommand{\fncont}[1]{\par\noindent\begin{minipage}[t]{\linewidth}\leftskip=1.2em #1\end{minipage}\par}
 
 \begin{document}
-\familytitle{Reference manual}{Every function, option and convention, with an example computed by the package}{version 0.7.0 \textperiodcentered{} December 2026}
+\familytitle{Reference manual}{Every function, option and convention, with an example computed by the package}{version 0.7.1 \textperiodcentered{} December 2026}
 
 {\small\tableofcontents}
 
@@ -16,7 +16,7 @@ then load it in every session; the modules of the Gutzwiller projectors and of t
 used. The guided tour comes with the paclet:
 \begin{tcblisting}{listing only, family input,
   listing options={language=WL, basicstyle=\ttfamily\fontsize{7.5pt}{9.6pt}\selectfont}}
-PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.7.0/FermiWick-0.7.0.paclet"]
+PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.7.1/FermiWick-0.7.1.paclet"]
 Needs["FermiWick`"]
 NotebookOpen[PacletObject["FermiWick"]["AssetLocation", "Examples"]]
 \end{tcblisting}
@@ -260,7 +260,8 @@ Gutzwiller operator with the variational angle $\theta$; $\theta=0$ projects on 
 \fn{LocalSandwich[PL, sites, X, PR]} uses different operators on the two sides.}
 \example{localsandwich}
 \fnentry{GutzwillerVEV, GutzwillerSimplify}{\fn{GutzwillerVEV[expr, state]} is \fn{WickVEV} to first order in the contractions
-between different sites (the hopping amplitudes of the state), simplified by \fn{GutzwillerSimplify}.}
+between different sites (the hopping amplitudes of the state), simplified by \fn{GutzwillerSimplify}. An operator whose average starts at second order,
+such as $\mathbf S_i\cdot\mathbf S_j$, gives zero: for the exchange use \fn{WickVEV}.}
 \example{gutzwillervev}
 
 \section{Lattices}

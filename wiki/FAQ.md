@@ -85,3 +85,8 @@ antiferromagnetic order ([Exact diagonalisation](Exact-Diagonalisation#in-two-di
 
 As described in [`CITATION.cff`](https://github.com/n4sd4q/FermiWick/blob/main/CITATION.cff); GitHub's "Cite this
 repository" button gives the BibTeX.
+
+## Where do I report a problem?
+
+Problems, questions and suggestions are welcome as [issues](https://github.com/n4sd4q/FermiWick/issues), with
+`$FermiWickVersion`, `$Version` and a short input that shows the problem.

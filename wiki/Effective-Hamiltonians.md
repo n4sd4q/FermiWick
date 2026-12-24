@@ -1,6 +1,6 @@
 With one electron per site and a strong repulsion the charges are frozen and only the spins are left. `SchriefferWolff[H, U, n]`
-gives the Hamiltonian of the spins from that of the electrons, to any order in the hopping: write $H$ as on paper, say which
-is the large parameter, choose the order. Every block on this page runs after
+gives the Hamiltonian of the spins from that of the electrons, to any order in the hopping: type $H$, name the
+large parameter, choose the order. Every block on this page runs after
 
 ```mathematica
 Needs["FermiWick`"]
@@ -94,6 +94,21 @@ $$\mathbf S_{0}\cdot\mathbf S_{\text{d}} \left(\frac{2 w^2}{\varepsilon +U}-\fra
 The spin of the impurity and that of the electrons on the site `0` are coupled by
 $J=2w^2\left(\frac{1}{U+\epsilon}-\frac{1}{\epsilon}\right)$, antiferromagnetic for $-U \lt \epsilon \lt 0$, and the electrons feel
 a potential, which vanishes at the symmetric point $\epsilon=-U/2$.
+
+## Two sites with different energies
+
+In the first form every term without $U$ is a perturbation, the energies of the sites too: at second order they do not
+appear in the exchange. When their difference $\Delta$ is not small with respect to $U$ it belongs to the large part
+(here $|\Delta| \lt U$):
+
+```mathematica
+levels = Δ/2 (nTotOp[1] - nTotOp[2]) + U (DOp[1] + DOp[2]);
+single = SingleOccupationProjector[1] ** SingleOccupationProjector[2];
+exchange = SchriefferWolff[{levels, hopping[{{1, 2}}]}, single, 2];
+Together[Coefficient[Expand[exchange], SdotS[1, 2]]]
+```
+
+$$\frac{4 t^2 U}{(U-\Delta ) (\Delta +U)}$$
 
 ## Away from half filling: the t–J model
 

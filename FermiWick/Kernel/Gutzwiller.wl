@@ -12,7 +12,7 @@ with the variational angle \[Theta] (\[Theta] = 0: projection on single occupati
 LocalSandwich::usage = "LocalSandwich[P, {i, j, ...}, X] = P_i\[CenterDot]P_j\[CenterDot]...\[CenterDot]X\[CenterDot]P_i\[CenterDot]P_j\[CenterDot]...; LocalSandwich[PL, sites, X, PR] uses PL on the left \
 and PR on the right.";
 GutzwillerVEV::usage = "GutzwillerVEV[expr, state] is WickVEV[expr, state] to first order in the contractions between different sites \
-(the hopping amplitudes of the state), simplified. GutzwillerVEV[expr] uses $State.";
+(the hopping amplitudes of the state), simplified; an operator whose average starts at second order, such as SdotS[i, j], gives 0: use WickVEV. GutzwillerVEV[expr] uses $State.";
 GutzwillerSimplify::usage = "GutzwillerSimplify[expr] simplifies expr with the rules of the deltas.";
 
 Begin["`Private`"];

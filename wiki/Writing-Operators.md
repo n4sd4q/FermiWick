@@ -1,4 +1,4 @@
-Operators are written as on paper: ladder operators, multiplied and summed. The package keeps them compact and reads
+Operators are typed as sums and products of ladder operators. The package keeps them compact and reads
 them back as local operators and spins. Every block on this page runs after
 
 ```mathematica

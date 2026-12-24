@@ -950,11 +950,11 @@ SchriefferWolff::form = "The effective Hamiltonian could not be written with pro
 (* Every public function: a failure deep inside (e.g. a sector that cannot be built, a mode that is not in the space) returns
    $Failed from the outermost call, and a call that matches no definition gives a message and $Failed instead of staying
    unevaluated. *)
-General::args = "Invalid arguments in `1`.";
+General::args = "Invalid arguments in `1`. The forms accepted are given by ?`2`.";
 FockSpace[args___] /; ! MatchQ[{args}, {_Association} | {_List, OptionsPattern[]}] := (Message[FockSpace::args, {args}]; $Failed);
 $fockPublic = {ModeIndex, OccupationBasis, BasisState, StateToKet, FockMatrix, FockExpectation, ReducedDensityMatrix, EntanglementEntropy, ToPauliStrings, FromPauliStrings, SpinSquared, ParticleHoleOperator, TimeReversal, SectorBlock, LowestStates, LehmannGreen, GreenMatrix, PartitionFunction, GrandPotential, SchriefferWolff, SpectralFunction};
 Scan[Function[f,
-   f[args___] := (Message[f::args, HoldForm[f[args]]]; $Failed);
+   f[args___] := (Message[f::args, HoldForm[f[args]], f]; $Failed);
    DownValues[f] = Prepend[DownValues[f], HoldPattern[f[args___]] :> Block[{$fwInside = True}, Catch[f[args], fwFail]] /; ! TrueQ[$fwInside]]],
   $fockPublic];
 

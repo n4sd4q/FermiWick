@@ -116,7 +116,7 @@ $\frac U2\sum_i(n_i-1)^2$, it is zero.
 
 ## A junction through a quantum dot
 
-The perturbation of `SchriefferWolff` need not conserve the number of electrons. Two superconductors, each with a quasiparticle of energy $g$, exchange pairs through a dot at fourth order in the tunnelling $w$:
+The perturbation of `SchriefferWolff` need not conserve the number of electrons. Two superconductors, each reduced to one quasiparticle level at the energy $g$ of the gap, exchange pairs through a dot at fourth order in the tunnelling $w$:
 
 ```mathematica
 s[i_, SpinUp] := (c[i, SpinUp] + cDag[i, SpinDown])/Sqrt[2];
@@ -129,7 +129,7 @@ Factor[Coefficient[Expand[TrigReduce[ExpToTrig[energy]]], Cos[φ]]]
 
 $$\frac{6 w^4}{g (2 g+U)^2}$$
 
-The coefficient of $\cos\varphi$ is positive with a spin on the dot, and the ground state has the phase difference $\pi$ ([Spivak and Kivelson, 1991](https://doi.org/10.1103/PhysRevB.43.3740)); with an empty dot
+The coefficient of $\cos\varphi$ is positive with a spin on the dot, and the ground state has the phase difference $\pi$, a π junction ([Spivak and Kivelson, 1991](https://doi.org/10.1103/PhysRevB.43.3740)); with an empty dot
 it is negative.
 
 ## Green's functions

@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 (2026-12-24)
 
-- Documents: in the guides, the ferromagnetism of three electrons on a plaquette, the hydrogen molecule from its integrals, an interacting Kitaev chain.
+- Fixed: `ToString` of a product of operators, and with it every message that contains one, wrote tens of thousands of characters, after a message on the recursion depth. In a script such a message now takes a line.
+- A call that matches no form of a function says where the forms are given (`?name`). The usage message, the guide and the manual say that `GutzwillerVEV` is of first order in the contractions between
+  different sites, so that it gives zero for the exchange: `WickVEV` has it.
+- Documents: in the guides, two sites with different energies in `SchriefferWolff`, the ferromagnetism of three electrons on a plaquette, the hydrogen molecule from its integrals, an interacting Kitaev
+  chain. The README and the website say more exactly what the Green's functions are (one particle, conserved number, finite temperature on small clusters).
 
 ## 0.7.0 (2026-12-24)
 

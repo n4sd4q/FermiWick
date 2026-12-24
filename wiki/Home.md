@@ -2,7 +2,7 @@
 
 Practical guides and a FAQ for FermiWick, a Mathematica package for calculations with fermion operators: normal order, expectation values by
 Wick's theorem, mean field, strong-coupling expansions, Lindblad equations, exact diagonalisation of small clusters. To start, open the
-[guided tour](https://github.com/n4sd4q/FermiWick/blob/main/Examples.wl), a notebook to run cell by cell. The [website](https://n4sd4q.github.io/FermiWick/)
+[guided tour](https://n4sd4q.github.io/FermiWick/FermiWick/Examples.nb), a notebook to run cell by cell. The [website](https://n4sd4q.github.io/FermiWick/)
 shows the package on one page, and the [manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) describes every function.
 
 ## Pages

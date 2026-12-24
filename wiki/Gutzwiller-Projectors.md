@@ -18,7 +18,8 @@ projection at all. `LocalSandwich[P, {i, j, ...}, X]` is $P_iP_j\cdots X\cdots P
 
 ## Expectation values
 
-`GutzwillerVEV[expr, state]` is `WickVEV` to first order in the contractions between different sites. In a state with
+`GutzwillerVEV[expr, state]` is `WickVEV` to first order in the contractions between different sites. An operator whose
+average starts at second order, such as $\mathbf S_i\cdot\mathbf S_j$, gives zero: for the exchange use `WickVEV`. In a state with
 real hopping at half filling, the double occupancy of a projected site:
 
 ```mathematica
@@ -56,8 +57,8 @@ transition. The [showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick
 
 ## Projectors of your own
 
-A projector is any function of the site that gives a local operator. The general Gutzwiller operator weighs the empty,
-singly and doubly occupied states with their own factors:
+A projector is any function of the site that gives a local operator. The general Gutzwiller operator gives the empty,
+singly and doubly occupied states their own weights:
 
 ```mathematica
 P[i_] := Subscript[λ, 0] EmptyProjector[i] + Subscript[λ, 1] SingleOccupationProjector[i] + Subscript[λ, 2] DOp[i];
