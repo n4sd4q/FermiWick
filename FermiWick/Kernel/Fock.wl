@@ -50,6 +50,16 @@ coefficients (numbers or symbols). target is a space, a sector (the image sector
 \"Counts\" constraint) or a pair {fromSector, toSector}. The labels of every operator must be those of modes of the space.";
 FockExpectation::usage = "FockExpectation[expr, v, sector] is the expectation value <v| expr |v> of an operator of FermiWick in the \
 normalised state v of the sector (or space).";
+ReducedDensityMatrix::usage = "ReducedDensityMatrix[v, target, sites] is the reduced density matrix \[Rho] of some sites in the normalised state v of a space or a sector, on the Fock space of those \
+sites in the order given: Tr[\[Rho].FockMatrix[O, FockSpace[sites]]] is the expectation value of every operator O on them. The third argument can also be a list of modes c[...]. The sign that comes \
+from the fermions of the other sites is taken into account.";
+EntanglementEntropy::usage = "EntanglementEntropy[v, target, sites] is the von Neumann entropy -Tr[\[Rho] Log[\[Rho]]] of the ReducedDensityMatrix of some sites (or modes c[...]).";
+ToPauliStrings::usage = "ToPauliStrings[expr, space] writes an operator with the Pauli matrices of the Jordan\[Dash]Wigner transformation, one for each mode of the space, in the order of \
+space[\"Modes\"]: the association string -> coefficient, where \"XZYI\" has X on the first mode, Z on the second and Y on the third. The state of a mode is |0> when it is empty and |1> when it is occupied, so that \
+c_a = Z_1 ... Z_(a-1) (X_a + I Y_a)/2. The coefficients can be symbols.";
+FromPauliStrings::usage = "FromPauliStrings[<|\"XXI\" -> J, ...|>, space] writes a sum of Pauli strings, such as the Hamiltonian of a spin chain, with the fermions of the space by the Jordan\[Dash]Wigner \
+transformation, in normal order. It is the inverse of ToPauliStrings.";
+ToPauliStrings::string = "`1` is not a string of `2` characters among I, X, Y and Z.";
 SpinSquared::usage = "SpinSquared[target] is S^2 (on the full space or on a sector with fixed N and/or Sz; two spins).";
 ParticleHoleOperator::usage = "ParticleHoleOperator[space, first, last] is the unitary P of the particle-hole transformation of the modes \
 first..last (all by default): P c_alpha P^-1 = c^dagger_alpha for those modes, with P = (sigma^x on each of them) times \
@@ -88,9 +98,9 @@ SchriefferWolff::usage = "SchriefferWolff[H, U, n] is the effective Hamiltonian 
 that do not contain U: H_eff = P e^S H e^-S P, where P projects on the lowest level of the terms proportional to U. For the Hubbard model it is a spin \
 Hamiltonian with all the couplings up to t^n/U^(n-1), written with SdotS (and SdotScrossS, when time reversal is broken); without the symmetry under spin \
 rotations it is written with SzOp, SpOp and SmOp. SchriefferWolff[H, U, {n}] is the term of order n alone. SchriefferWolff[{H0, V}, P, n] is the general case: a large part H0, a perturbation V, and the \
-projector P on the states at low energy, which have the same energy in H0; with P = SingleOccupationProjector on an impurity it gives the Kondo coupling from \
-the Anderson model. H is an expression of FermiWick on a finite \
-cluster, of first degree in U, with exact coefficients (numbers or real symbols); its terms proportional to U (or H0) must be diagonal in the occupations of the \
+projector P on the states at low energy, which have the same energy in H0 (P can also be a FockSector, the one that contains them); with P = SingleOccupationProjector on an impurity it gives the Kondo coupling from \
+the Anderson model. The modes can be c[i, s], c[i] without spin, c[i, f] with any \
+number of flavours, c[i, o, s] with orbitals. H is an expression of FermiWick on a finite cluster, of first degree in U, with exact coefficients (numbers or real symbols); its terms proportional to U (or H0) must be diagonal in the occupations of the \
 modes. Options: \"N\" (the number of electrons, by default one per site) and \"Matrix\" (True: {matrix, occupations}, the matrix between the states of the \
 lowest level and their occupations, also when these are not one electron per site).";
 (* -------------------------------------------------- the cache and the limits *)
@@ -380,6 +390,50 @@ StateToKet[t : (_FockSpace | _FockSector), v_?VectorQ] := Module[{s = toSector[t
      If[sh[[3]] == 2, Partition[localSymbols[[FromDigits[#, 2] + 1]] & /@ Partition[o, 2], sh[[2]]], Partition[o, sh[[2]] sh[[3]]]]];
    Total[(#[[2]] Ket[label[#[[1, 1]]]]) & /@ nz]];
 StateToKet::dim = FockExpectation::dim;
+
+(* The reduced density matrix. The modes chosen are brought in front of the others, in the order given: a state takes a minus sign for every pair of occupied modes
+   that change their order. Then v is a matrix, the states of the chosen modes by those of the others, and rho = V V^+. *)
+schmidtMatrix[v_, s_FockSector, chosen_List] :=
+  Module[{m = s["Space"]["Count"], occupied = Transpose[OccupationBasis[s]], none, others, crossings, sign, number, rows, columns},    (* occupied: a list of 0 and 1 for each mode *)
+   none = 0 First[occupied]; others = Complement[Range[m], chosen];
+   crossings = Select[Subsets[Join[chosen, others], {2}], #[[1]] > #[[2]] &];
+   sign = 1 - 2 Mod[none + Total[occupied[[#1]] occupied[[#2]] & @@@ crossings], 2];
+   number[list_] := Fold[2 #1 + #2 &, none, list];                                          (* the state of some modes as an integer *)
+   {rows, columns} = {1 + number[occupied[[chosen]]], number[occupied[[others]]]};
+   columns = Lookup[AssociationThread[Union[columns], Range[Length[Union[columns]]]], columns];
+   SparseArray[Transpose[{rows, columns}] -> sign Normal[v], {2^Length[chosen], Max[columns]}]];
+chosenModes[sp_, l_List] := If[MatchQ[l, {(_c | _cDag) ..}], modeIndices[sp, l],
+   With[{positions = Join @@ (Function[site, Flatten[Position[sp["Modes"], c[site, ___], {1}, Heads -> False]]] /@ l)},
+    If[positions === {} || ! SubsetQ[sp["Sites"], l], Message[ReducedDensityMatrix::sites, l]; Throw[$Failed, fwFail], positions]]];
+ReducedDensityMatrix[v_?VectorQ, t : (_FockSpace | _FockSector), l_List] := With[{s = toSector[t]},
+   If[Length[v] != s["Dimension"], Message[FockExpectation::dim, Length[v], s["Dimension"]]; $Failed,
+    With[{m = schmidtMatrix[v, s, chosenModes[spaceOf[t], l]]}, m . ConjugateTranspose[m]]]];
+ReducedDensityMatrix::sites = "`1` is not a list of sites, or of modes c[...], of the space.";
+EntanglementEntropy[v_?VectorQ, t : (_FockSpace | _FockSector), l_List] := With[{s = toSector[t]},
+   If[Length[v] != s["Dimension"], Message[FockExpectation::dim, Length[v], s["Dimension"]]; $Failed,
+    With[{m = Normal[schmidtMatrix[v, s, chosenModes[spaceOf[t], l]]]},
+     With[{p = If[MatrixQ[m, NumericQ] && ! FreeQ[m, _Real], Select[SingularValueList[m]^2, # > 10^-16 &], DeleteCases[Eigenvalues[m . ConjugateTranspose[m]], 0]]},
+      If[VectorQ[p, NumberQ], -Total[p Log[p]], Simplify[-Total[p Log[p]]]]]]]];
+
+(* The Jordan-Wigner transformation. A Pauli string is X^x Z^z, with x and z integers whose bits are the modes: c_a = Z_1 ... Z_(a-1) X_a (1 - Z_a)/2 and
+   cDag_a = Z_1 ... Z_(a-1) X_a (1 + Z_a)/2, and (X^x Z^z) (X^u Z^w) = (-1)^|z & u| X^(x xor u) Z^(z xor w). At the end X Z = -I Y. *)
+ToPauliStrings[expr_, sp_FockSpace] := Module[{m = sp["Count"], below, bit, factors, multiply, terms, string},
+   bit[a_] := 2^(m - a); below[a_] := 2^m - 2^(m - a + 1);
+   factors[a_] := With[{b = Abs[a]}, {{1/2, bit[b], below[b]}, {Sign[a]/2, bit[b], below[b] + bit[b]}}];
+   multiply[l_, r_] := Join @@ Outer[{#1[[1]] #2[[1]] (-1)^DigitCount[BitAnd[#1[[3]], #2[[2]]], 2, 1], BitXor[#1[[2]], #2[[2]]], BitXor[#1[[3]], #2[[3]]]} &, l, r, 1];
+   terms = Join @@ (Function[{coefficient, ops}, {coefficient #1, #2, #3} & @@@ Fold[multiply, {{1, 0, 0}}, factors /@ ops]] @@@ fockTerms[sp, expr]);
+   string[x_, z_] := StringJoin[Switch[#, {0, 0}, "I", {1, 0}, "X", {0, 1}, "Z", {1, 1}, "Y"] & /@ Transpose[IntegerDigits[{x, z}, 2, m]]];
+   KeySort[DeleteCases[KeyMap[string @@ # &, Association[KeyValueMap[#1 -> Expand[Total[#2] (-I)^DigitCount[BitAnd @@ #1, 2, 1]] &, GroupBy[terms, Rest -> First]]]], _?PossibleZeroQ]]];
+
+(* X_a = Z_1 ... Z_(a-1) (cDag_a + c_a), Y_a = I Z_1 ... Z_(a-1) (cDag_a - c_a), Z_a = 1 - 2 n_a. In a string, read from the first mode, every X or Y after the mode b leaves a Z_b there,
+   which only changes the sign of c_b in (cDag_b +- c_b) *)
+FromPauliStrings[strings_Association, sp_FockSpace] := Module[{m = sp["Count"], modes = sp["Modes"]},
+   Scan[If[! StringMatchQ[#, RegularExpression["[IXYZ]{" <> ToString[m] <> "}"]], Message[ToPauliStrings::string, #, m]; Throw[$Failed, fwFail]] &, Keys[strings]];
+   NormalOrder[Total[KeyValueMap[Function[{string, coefficient}, Module[{letters = Characters[string], after, factor},
+         after = Reverse[Prepend[Most[Accumulate[Reverse[Boole[MemberQ[{"X", "Y"}, #]] & /@ letters]]], 0]];           (* the number of X and Y after each mode *)
+         factor[a_] := With[{e = (-1)^after[[a]], x = modes[[a]], y = cDag @@ modes[[a]]},
+           Switch[letters[[a]], "X", y + e x, "Y", I (y - e x), "Z", If[e == 1, 1 - 2 y ** x, 1], "I", If[e == 1, 1, 1 - 2 y ** x]]];
+         coefficient If[Length[#] == 0, 1, If[Length[#] == 1, First[#], NonCommutativeMultiply @@ #]] &[DeleteCases[Array[factor, m], 1]]]], strings]]]];
 
 (* ================================================================= diagonalisation and Green's functions =================================== *)
 SectorBlock[H_, s_FockSector] := H[[s["Indices"] + 1, s["Indices"] + 1]];
@@ -721,7 +775,7 @@ GreenMatrix[g_Association, z_] := Total[MapThread[#2/(z - #1) &, {g["Poles"], g[
    canonical transformation e^S with S between P and Q only. Everything is exact. U counts the orders: the term of order k has 1/U^(k-1). *)
 Options[SchriefferWolff] = {"N" -> Automatic, "Matrix" -> False};
 SchriefferWolff[H : Except[_List], U_ /; ! NumericQ[U] && ! ListQ[U], order : (_Integer?Positive | {_Integer?Positive}), opts : OptionsPattern[]] :=
-  Module[{space = clusterOf[H], terms, large, small, electrons, n = First[Flatten[{order}]], spinRotations, sector, h, low, high, scale, blocks, orders, total},
+  Module[{space = clusterOf[{H}], terms, large, small, electrons, n = First[Flatten[{order}]], spinRotations, sector, h, low, high, scale, blocks, orders, total},
    terms = fockTerms[space, H];
    If[AnyTrue[terms, opDeltaN[#[[2]]] =!= 0 &], Message[SchriefferWolff::number]; Return[$Failed]];
    If[! FreeQ[terms[[All, 1]], _Real], Message[SchriefferWolff::exact]; Return[$Failed]];
@@ -731,7 +785,7 @@ SchriefferWolff[H : Except[_List], U_ /; ! NumericQ[U] && ! ListQ[U], order : (_
     Message[SchriefferWolff::large, U]; Return[$Failed]];
    electrons = Replace[OptionValue["N"], Automatic -> space["Shape"][[1]]];
    (* with the symmetry under spin rotations, the states with the smallest S^z are enough: every multiplet has one *)
-   spinRotations = spinRotationsQ[space, electrons, small] && spinRotationsQ[space, electrons, large];
+   spinRotations = space["Shape"][[2 ;;]] === {1, 2} && spinRotationsQ[space, electrons, small] && spinRotationsQ[space, electrons, large];
    sector = If[spinRotations, FockSector[space, "N" -> electrons, "Sz" -> Mod[electrons, 2]/2], FockSector[space, "N" -> electrons]];
    If[! FockSectorQ[sector] || sector["Dimension"] == 0, Message[SchriefferWolff::electrons, electrons, space["Count"]]; Return[$Failed]];
    h = fockOperator[{sector, sector}, large];
@@ -746,36 +800,42 @@ SchriefferWolff[H : Except[_List], U_ /; ! NumericQ[U] && ! ListQ[U], order : (_
    total = Total[orders];
    Which[
     TrueQ[OptionValue["Matrix"]], {Map[effectiveCoefficient, total, {2}], OccupationBasis[sector][[low]]},
-    ! AllTrue[OccupationBasis[sector][[low]], AllTrue[Total[Partition[#, 2], {2}], # == 1 &] &], Message[SchriefferWolff::spins, U]; $Failed,
+    ! AllTrue[OccupationBasis[sector][[low]], AllTrue[Total[Partition[#, space["Count"]/space["Shape"][[1]]], {2}], # == 1 &] &], Message[SchriefferWolff::spins, U]; $Failed,
     spinRotations, spinInvariants[total, sector, low, space["Sites"], 1 + n (Max[Length[Union[Ceiling[Abs[#[[2]]]/2]]] & /@ small] - 1)],
-    True, localStrings[total, OccupationBasis[sector][[low]], space["Sites"]]]];
+    True, localStrings[total, OccupationBasis[sector][[low]], space]]];
 
 (* The general case: a large part H0 diagonal in the occupations, a perturbation V, and the states at low energy, those on which the projector is 1, all with
    the same energy of H0. The whole Fock space of the cluster is used, so that the result holds for every number of electrons that the projector allows; the
-   other states count only if V can reach them, that is, if they have the number of electrons and the S^z of a state chosen, when V conserves them. *)
+   other states count only if V, applied any number of times, reaches them from those chosen. *)
 SchriefferWolff[{H0_, V_}, projector_, order : (_Integer?Positive | {_Integer?Positive}), opts : OptionsPattern[]] :=
-  Module[{space = clusterOf[H0 + V + projector], sector, h, p, low, high, e0, gaps, v, orders, total, states, terms, labels, n = First[Flatten[{order}]]},
+  Module[{space = If[FockSectorQ[projector], projector["Space"], clusterOf[{H0, V, projector}]], sector, h, p, low, high, e0, gaps, v, orders, total, states, n = First[Flatten[{order}]]},
    sector = FockSector[space]; If[! FockSectorQ[sector], Return[$Failed]];
-   {h, p} = fockOperator[{sector, sector}, fockTerms[space, #]] & /@ {H0, projector};
+   {h, p} = fockOperator[{sector, sector}, fockTerms[space, #]] & /@ {H0, If[FockSectorQ[projector], 0, projector]};
    If[! AllTrue[Join[h["NonzeroPositions"], p["NonzeroPositions"]], #[[1]] == #[[2]] &], Message[SchriefferWolff::diagonal, "{H0, projector}"]; Return[$Failed]];
-   {h, p} = Normal[Diagonal[#]] & /@ {h, p}; low = Flatten[Position[p, 1]]; terms = fockTerms[space, V];
-   labels = {If[AllTrue[terms, opDeltaN[#[[2]]] === 0 &], Total[#], 0], If[AllTrue[terms, opDeltaSz[space, #[[2]]] === 0 &], Total[#[[;; ;; 2]]] - Total[#[[2 ;; ;; 2]]], 0]} & /@
-     OccupationBasis[sector];
-   high = With[{reached = Union[labels[[low]]]}, Select[Complement[Range[Length[h]], low], MemberQ[reached, labels[[#]]] &]];
+   {h, p} = Normal[Diagonal[#]] & /@ {h, p}; low = If[FockSectorQ[projector], projector["Indices"] + 1, Flatten[Position[p, 1]]];
    If[low === {} || ! SubsetQ[{0, 1}, Union[p]], Message[SchriefferWolff::projector]; Return[$Failed]];
+   v = fockOperator[{sector, sector}, fockTerms[space, V]];
+   high = Complement[reachedStates[v, low], low];
    e0 = h[[First[low]]];
    If[! AllTrue[h[[low]] - e0, PossibleZeroQ], Message[SchriefferWolff::level]; Return[$Failed]];
    gaps = Expand[h[[high]] - e0];
    If[AnyTrue[gaps, PossibleZeroQ], Message[SchriefferWolff::gap]; Return[$Failed]];
-   v = fockOperator[{sector, sector}, terms];
    orders = blochOrders[Normal[v[[low, low]]], v[[high, high]], Normal[v[[high, low]]], Normal[v[[low, high]]], 1/gaps, n];
    total = If[ListQ[order], Last[orders], Total[orders] + e0 IdentityMatrix[Length[low]]]; states = OccupationBasis[sector][[low]];
-   If[TrueQ[OptionValue["Matrix"]], {Map[effectiveCoefficient, total, {2}], states}, localStrings[total, states, space["Sites"]]]];
+   If[TrueQ[OptionValue["Matrix"]], {Map[effectiveCoefficient, total, {2}], states}, localStrings[total, states, space]]];
 
-(* the space of the sites on which H acts *)
-clusterOf[H_] := Module[{modes = Union[Flatten[FermiWick`Private`iTermList[ToLadderBasis[H]][[All, 2]]] /. cDag -> c]},
-   If[! MatchQ[modes, {c[_, Alternatives @@ $Spins] ..}], Message[SchriefferWolff::modes]; Throw[$Failed, fwFail]];
-   FockSpace[Union[modes[[All, 1]]]]];
+(* the space of the modes on which the operators act, each of them read by itself: c[i, s] with spin 1/2, c[i], c[i, f] with any flavours, c[i, o, s] *)
+clusterOf[list_List] := Module[{modes, labels},
+   modes = Union[Cases[ToLadderBasis /@ Union[Cases[list, FermiWick`Private`$opPattern, {0, Infinity}]], (c | cDag)[l__] :> {l}, {0, Infinity}]];
+   labels = If[SameQ @@ Length /@ modes && modes =!= {}, Union /@ Transpose[modes], {}];
+   Switch[Length[labels],
+    1, FockSpace[labels[[1]], "Spins" -> None],
+    2, FockSpace[labels[[1]], "Spins" -> If[SubsetQ[$Spins, labels[[2]]], $Spins, labels[[2]]]],
+    3, FockSpace[labels[[1]], "Orbitals" -> labels[[2]], "Spins" -> If[SubsetQ[$Spins, labels[[3]]], $Spins, labels[[3]]]],
+    _, Message[SchriefferWolff::modes]; Throw[$Failed, fwFail]]];
+(* the states that V joins to those chosen, in any number of steps *)
+reachedStates[v_, low_] := With[{step = SparseArray[Join[v["NonzeroPositions"], Reverse /@ v["NonzeroPositions"], Transpose[{low, low}]] -> 1, Dimensions[v]]},
+   Flatten[Position[FixedPoint[Unitize[# + step . #] &, Normal[SparseArray[List /@ low -> 1, Length[v]]]], 1]]];
 (* does a Hermitian operator commute with the spin rotations? With S^z, and with S^+ from every S^z >= 0 (or -1/2) to the next one *)
 spinRotationsQ[space_, electrons_, terms_] := AllTrue[terms, opDeltaSz[space, #[[2]]] == 0 &] &&
    AllTrue[Range[-Mod[electrons, 2]/2, Min[electrons, space["Count"] - electrons]/2 - 1], Function[sz,
@@ -819,27 +879,37 @@ independentRows[m_] := With[{r = RowReduce[Transpose[m]]}, Flatten[FirstPosition
 (* A matrix between states that are all the combinations of some local ones is a sum of products of local operators. Each site has a basis of them, as many as the
    matrices on its states; the coefficients are found one site at a time, from the last one. An operator that changes the parity of the number of electrons
    on a site takes a sign from the electrons of the sites before it: O_1 ** O_2 acts as (O_1 (-1)^N_1) x O_2. *)
-localBasis[i_] := {                                                               (* {states of the site, operators}; a state is {n_up, n_down} *)
-   {{{0, 0}}, {1}}, {{{0, 1}}, {1}}, {{{1, 0}}, {1}}, {{{1, 1}}, {1}},                       (* one state only: nothing acts on this site *)
+localBasis[i_] := With[{oneSpin = Function[s, {1, nOp[i, s], cDag[i, s], c[i, s]}], up = SpinUp, dn = SpinDown}, {      (* for spin 1/2: {states of the site, operators}; a state is {n_up, n_down} *)
    {{{0, 1}, {1, 0}}, {1, SzOp[i], SpOp[i], SmOp[i]}},
    {{{0, 0}, {1, 1}}, {1, nTotOp[i], Bdag[i], B[i]}},
-   {{{0, 0}, {0, 1}, {1, 0}}, {1, nTotOp[i], SzOp[i], SpOp[i], SmOp[i], cDag[i, SpinUp], cDag[i, SpinDown], c[i, SpinUp], c[i, SpinDown]}},
-   {{{0, 0}, {0, 1}, {1, 0}, {1, 1}}, {1, nTotOp[i], SzOp[i], DOp[i], SpOp[i], SmOp[i], Bdag[i], B[i], cDag[i, SpinUp], cDag[i, SpinDown], c[i, SpinUp], c[i, SpinDown],
-     cDag[i, SpinUp] ** nOp[i, SpinDown], cDag[i, SpinDown] ** nOp[i, SpinUp], nOp[i, SpinDown] ** c[i, SpinUp], nOp[i, SpinUp] ** c[i, SpinDown]}}};
-oddQ[operator_] := ! FreeQ[operator, _c | _cDag];
-localStrings[matrix_, states_, sites_] := Module[{local = Transpose[Partition[#, 2] & /@ states], bases, found, terms},
-   found = Table[SelectFirst[localBasis[sites[[k]]], First[#] === Union[local[[k]]] &, None], {k, Length[sites]}];
-   If[MemberQ[found, None] || Length[states] != Times @@ (Length[First[#]] & /@ found), Message[SchriefferWolff::product]; Return[$Failed]];
+   {{{0, 0}, {1, 0}}, oneSpin[up]}, {{{0, 1}, {1, 1}}, oneSpin[up]}, {{{0, 0}, {0, 1}}, oneSpin[dn]}, {{{1, 0}, {1, 1}}, oneSpin[dn]},
+   {{{0, 0}, {0, 1}, {1, 0}}, {1, nTotOp[i], SzOp[i], SpOp[i], SmOp[i], cDag[i, up], cDag[i, dn], c[i, up], c[i, dn]}},
+   {{{0, 1}, {1, 0}, {1, 1}}, {1, nTotOp[i], SzOp[i], SpOp[i], SmOp[i], cDag[i, up] ** nOp[i, dn], cDag[i, dn] ** nOp[i, up], nOp[i, dn] ** c[i, up], nOp[i, up] ** c[i, dn]}},
+   {{{0, 0}, {0, 1}, {1, 0}, {1, 1}}, {1, nTotOp[i], SzOp[i], DOp[i], SpOp[i], SmOp[i], Bdag[i], B[i], cDag[i, up], cDag[i, dn], c[i, up], c[i, dn],
+     cDag[i, up] ** nOp[i, dn], cDag[i, dn] ** nOp[i, up], nOp[i, dn] ** c[i, up], nOp[i, up] ** c[i, dn]}}}];
+(* for any other site, and any states: the products that create one of the states and annihilate one of them, independent because each has its own matrix element, and the
+   others that it has are between states with more electrons *)
+localOperators[single_, states_] := Which[
+   Length[states] == 1, {1},                                                            (* one state only: nothing acts on this site *)
+   single["Shape"][[2 ;;]] === {1, 2}, SelectFirst[localBasis[single["Sites"][[1]]], First[#] === states &][[2]],
+   True, Flatten[Table[productOf[Join[cDag @@@ Pick[single["Modes"], s, 1], Reverse[Pick[single["Modes"], r, 1]]]], {s, states}, {r, states}]]];
+oddQ[operator_] := OddQ[Count[operator, _c | _cDag, {0, Infinity}]];
+localStrings[matrix_, states_, space_] := Module[{sites = space["Sites"], local, found, bases, terms},
+   local = Transpose[Partition[#, space["Count"]/Length[sites]] & /@ states]; found = Union /@ local;
+   If[Length[states] != Times @@ (Length /@ found), Message[SchriefferWolff::product]; Return[$Failed]];
    (* the rows of the inverse give the coefficients from the elements of a matrix on the states of a site *)
-   bases = Table[With[{space1 = FockSpace[{sites[[k]]}], positions = 1 + FromDigits[#, 2] & /@ First[found[[k]]]},
-      {Last[found[[k]]], Inverse[Transpose[Flatten[Normal[FockMatrix[#, {FockSector[space1], FockSector[space1]}]][[positions, positions]]] & /@ (Last[found[[k]]] /. 1 -> 1 + 0 nTotOp[sites[[k]]])]],
-       Total[First[found[[k]]], {2}]}], {k, Length[sites]}];
+   bases = Table[With[{single = FockSpace[{sites[[k]]}, "Orbitals" -> space["Orbitals"], "Spins" -> space["Spins"]], positions = 1 + FromDigits[#, 2] & /@ found[[k]]},
+      With[{operators = localOperators[single, found[[k]]]},
+       {operators, Inverse[Transpose[Flatten[Normal[If[# === 1, IdentityMatrix[single["Dimension"]], FockMatrix[#, {FockSector[single], FockSector[single]}]]][[positions, positions]]] & /@ operators]],
+        Total[found[[k]], {2}]}]], {k, Length[sites]}];
    terms = exchanges[{effectiveCoefficient[First[#]], Last[#]} & /@ (creatorsFirst /@ stringsOf[matrix, bases])];
    gathered[terms[[All, 1]], terms[[All, 2]]]];
 (* the operators that change the parity stand on different sites and anticommute: those that create go first, as one writes a hopping *)
 creatorsFirst[{coefficient_, string_}] := Module[{at = Flatten[Position[string, _?oddQ, {1}, Heads -> False]], order, new = string},
    order = Ordering[Boole[FreeQ[#, _cDag]] & /@ string[[at]]];
-   new[[at]] = string[[at[[order]]]]; {coefficient Signature[order], new}];
+   new[[at]] = string[[at[[order]]]];
+   at = Flatten[Position[new, _B | _Bdag, {1}, Heads -> False]]; new[[at]] = SortBy[new[[at]], Head[#] === B &];        (* the pairs commute *)
+   {coefficient Signature[order], new}];
 (* S^z S^z on two sites, with S^+ S^- and S^- S^+ on the same sites, half its coefficient and the same other operators, is an exchange S.S *)
 exchanges[terms_] := Module[{all = AssociationThread[terms[[All, 2]], terms[[All, 1]]], flipped, list},
    flipped[string_, {p_, q_}] := {ReplacePart[string, {p -> SpOp @@ string[[p]], q -> SmOp @@ string[[q]]}], ReplacePart[string, {p -> SmOp @@ string[[p]], q -> SpOp @@ string[[q]]}]};
@@ -863,7 +933,7 @@ gathered[coefficients_, products_] := With[{terms = Select[Transpose[{coefficien
    Total[#[[1, 1]] Total[#[[All, 2]]] & /@ GatherBy[terms, First]]];
 productOf[{}] = 1; productOf[{x_}] := x; productOf[l_List] := NonCommutativeMultiply @@ l;
 effectiveCoefficient[x_] := If[FreeQ[x, Complex], Expand[x], Simplify[ExpToTrig[Expand[x]]]];
-SchriefferWolff::modes = "The effective Hamiltonian needs the ladder operators c[i, s] of sites with spin 1/2.";
+SchriefferWolff::modes = "The ladder operators must all have the same number of labels: c[i, s], c[i], or c[i, o, s].";
 SchriefferWolff::number = "The Hamiltonian must conserve the number of electrons.";
 SchriefferWolff::exact = "The Hamiltonian has approximate numbers: write them as fractions, or as symbols to be given a value afterwards.";
 SchriefferWolff::large = "The Hamiltonian must be the sum of a part proportional to `1`, with numbers as its other coefficients, and of a part without it.";
@@ -882,7 +952,7 @@ SchriefferWolff::form = "The effective Hamiltonian could not be written with pro
    unevaluated. *)
 General::args = "Invalid arguments in `1`.";
 FockSpace[args___] /; ! MatchQ[{args}, {_Association} | {_List, OptionsPattern[]}] := (Message[FockSpace::args, {args}]; $Failed);
-$fockPublic = {ModeIndex, OccupationBasis, BasisState, StateToKet, FockMatrix, FockExpectation, SpinSquared, ParticleHoleOperator, TimeReversal, SectorBlock, LowestStates, LehmannGreen, GreenMatrix, PartitionFunction, GrandPotential, SchriefferWolff, SpectralFunction};
+$fockPublic = {ModeIndex, OccupationBasis, BasisState, StateToKet, FockMatrix, FockExpectation, ReducedDensityMatrix, EntanglementEntropy, ToPauliStrings, FromPauliStrings, SpinSquared, ParticleHoleOperator, TimeReversal, SectorBlock, LowestStates, LehmannGreen, GreenMatrix, PartitionFunction, GrandPotential, SchriefferWolff, SpectralFunction};
 Scan[Function[f,
    f[args___] := (Message[f::args, HoldForm[f[args]]]; $Failed);
    DownValues[f] = Prepend[DownValues[f], HoldPattern[f[args___]] :> Block[{$fwInside = True}, Catch[f[args], fwFail]] /; ! TrueQ[$fwInside]]],

@@ -245,3 +245,41 @@ VerificationTest[StringContainsQ[ToTeX[Dagger[PairD[1, 2]]], "\\dagger"], True, 
 $DefinedOperators = KeyDrop[$DefinedOperators, {PairD, AdjointOperator[PairD]}];
 VerificationTest[{N[Pi cDag[1, SpinUp] ** c[2, SpinUp]] === N[Pi] cDag[1, SpinUp] ** c[2, SpinUp], N[SdotS[1, 2]/3] === N[1/3] SdotS[1, 2], N[\[Chi][1, 2]] === \[Chi][1, 2]},
   {True, True, True}, TestID -> "N acts on the coefficients, not on the labels"]
+
+(* ---------------------------------------------------------------- equations of motion and steady states *)
+VerificationTest[LindbladVEV[nOp[1, SpinUp], \[CurlyEpsilon] nOp[1, SpinUp], {{gin, cDag[1, SpinUp]}, {gout, c[1, SpinUp]}}] - gin/(gin + gout) // Simplify, 0,
+  TestID -> "Lindblad: the occupation of a level between two reservoirs"]
+(* the current through a double quantum dot in the Coulomb blockade: Stoof and Nazarov, Phys. Rev. B 53, 1050 (1996) *)
+VerificationTest[Module[{n, H, jumps},
+   n[i_] := cDag[i] ** c[i]; H = \[Delta]/2 (n[1] - n[2]) + t PlusHC[cDag[1] ** c[2]]; jumps = {{gl, (1 - n[2]) ** cDag[1]}, {gr, c[2]}};
+   Simplify[LindbladVEV[gr n[2], H, jumps] - t^2 gr/(t^2 (2 + gr/gl) + gr^2/4 + \[Delta]^2)]], 0, TestID -> "Lindblad: the current through a double quantum dot"]
+(* a chain with dephasing on every site: the resistance grows linearly with the length *)
+VerificationTest[Module[{n, chain, bath}, n[i_] := cDag[i] ** c[i]; chain[l_] := -Sum[PlusHC[cDag[i] ** c[i + 1]], {i, l - 1}];
+   bath[l_] := Join[{{1, cDag[1]}, {1, c[l]}}, Table[{g, n[i]}, {i, l}]];
+   Table[Simplify[LindbladVEV[I (cDag[2] ** c[1] - cDag[1] ** c[2]), chain[l], bath[l]] - 2/(5 + (l - 1) g)], {l, 2, 4}]], {0, 0, 0}, TestID -> "Lindblad: a chain with dephasing"]
+VerificationTest[LindbladVEV[cDag[1] ** c[1], cDag[1] ** c[1], {{1, cDag[1] ** c[1]}}], $Failed, {LindbladVEV::unique}, TestID -> "Lindblad: a conserved density"]
+VerificationTest[With[{e = EquationsOfMotion[t PlusHC[cDag[1] ** c[2]], cDag[1] ** c[1]]}, {e["Closed"], Normal[e["Matrix"] . (e["Operators"] /. NonCommutativeMultiply -> ncm)]}],
+  {True, {-I t (ncm[cDag[1], c[2]] - ncm[cDag[2], c[1]]), I t (ncm[cDag[2], c[2]] - ncm[cDag[1], c[1]]), I t (ncm[cDag[1], c[1]] - ncm[cDag[2], c[2]]), I t (ncm[cDag[1], c[2]] - ncm[cDag[2], c[1]])}},
+  SameTest -> (First[#1] === First[#2] && AllTrue[Flatten[Last[#1] - Last[#2]], Expand[#] === 0 &] &), TestID -> "equations of motion of a hopping"]
+VerificationTest[EquationsOfMotion[-Sum[PlusHC[cDag[i] ** c[i + 1]], {i, 6}], cDag[1] ** c[1], "MaxOperators" -> 5]["Closed"], False, {EquationsOfMotion::open}, TestID -> "equations of motion that are not closed"]
+
+(* ---------------------------------------------------------------- the state of a quadratic Hamiltonian *)
+VerificationTest[BdGMatrix[\[CurlyEpsilon] (cDag[1] ** c[1] + cDag[2] ** c[2]) + PlusHC[t cDag[1] ** c[2] + d cDag[1] ** cDag[2]]],
+  {{\[CurlyEpsilon], t, 0, d}, {t, \[CurlyEpsilon], -d, 0}, {0, -d, -\[CurlyEpsilon], -t}, {d, 0, -t, -\[CurlyEpsilon]}}, TestID -> "BdG matrix of two dots"]
+VerificationTest[BdGMatrix[DOp[1]], $Failed, {BdGMatrix::quadratic}, TestID -> "BdG matrix of an interaction"]
+quadratic = Block[{modes = Flatten[Table[c[i, s], {i, 3}, {s, $Spins}]]}, SeedRandom[5];
+   PlusHC[Sum[RandomComplex[{-1 - I, 1 + I}] (cDag @@ a) ** b, {a, modes}, {b, modes}] + Sum[RandomComplex[{-1 - I, 1 + I}] (cDag @@ modes[[a]]) ** (cDag @@ modes[[b]]), {a, 6}, {b, a + 1, 6}]]];
+VerificationTest[Module[{space = FockSpace[{1, 2, 3}], state = GaussianState[quadratic], e, v},
+   {e, v} = LowestStates[FockMatrix[quadratic, space], 1];
+   Max[Abs[Append[Table[WickVEV[x, state] - FockExpectation[x, First[v], space], {x, {SdotS[1, 2], SdotScrossS[1, 2, 3], c[1, SpinUp] ** c[2, SpinDown], cDag[2, SpinUp] ** cDag[3, SpinUp] ** c[1, SpinDown] ** c[1, SpinUp]}}],
+      WickVEV[quadratic, state] - First[e]]]] < 10^-10], True, TestID -> "ground state of a quadratic Hamiltonian, against the exact one"]
+VerificationTest[Module[{space = FockSpace[{1, 2, 3}], state = GaussianState[quadratic, "Temperature" -> 0.7], \[Rho]},
+   \[Rho] = MatrixExp[-Normal[FockMatrix[quadratic, space]]/0.7]; \[Rho] = \[Rho]/Tr[\[Rho]];
+   Max[Abs[Table[WickVEV[x, state] - Tr[\[Rho] . FockMatrix[x, space]], {x, {SdotS[1, 2], nTotOp[3], cDag[1, SpinUp] ** cDag[2, SpinUp]}}]]] < 10^-10], True, TestID -> "thermal state of a quadratic Hamiltonian"]
+(* the mean field of the Hubbard dimer: at half filling the staggered magnetisation is Sqrt[1/4 - (t/U)^2], and the energy -2 t^2/U *)
+VerificationTest[Module[{dimer = -Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + 4/2 Sum[(nTotOp[i] - 1)^2, {i, 2}], state},
+   state = SelfConsistentState[dimer, SzOp[2] - SzOp[1]];
+   Max[Abs[{WickVEV[SzOp[1], state] - Sqrt[1/4 - 1/16], WickVEV[dimer, state] + 1/2, WickVEV[nTotOp[1], state] - 1}]] < 10^-6], True, TestID -> "self-consistent state of the Hubbard dimer"]
+VerificationTest[GaussianState[t PlusHC[cDag[1] ** c[2]]], $Failed, {GaussianState::numeric}, TestID -> "the state of a Hamiltonian with symbols"]
+VerificationTest[DefineOperator[majorana, 1, Function[j, c[j] + cDag[j]]]; NormalOrder[majorana[1] ** majorana[1]], 1, TestID -> "a defined operator without a display"]
+VerificationTest[FreeQ[ToSpinChargeBasis[ToLadderBasis[0.362574 SdotS[1, 2]]], SpOp | SzOp], True, TestID -> "recognition with approximate coefficients"]

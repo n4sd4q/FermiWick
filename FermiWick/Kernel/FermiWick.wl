@@ -89,7 +89,7 @@ CleanDeltas::usage ="CleanDeltas[expr] simplifies the KroneckerDelta of sites an
 sums over the spin are done.";
 ResetNormalOrder::usage = "ResetNormalOrder[] clears the caches of the normal ordering.";
 DefineOperator::usage = "DefineOperator[head, n, definition, display] defines an operator on n sites. definition is a function of the sites \
-that writes it with known operators; display is a function of the sites that gives its form on screen. The operator stays compact: \
+that writes it with known operators; display is a function of the sites that gives its form on screen (by default the name with the sites as indices). The operator stays compact: \
 NormalOrder, WickVEV and MeanField expand it, ToSpinChargeBasis recognizes it again (option \"Recognize\", default True for n >= 2; \
 \"Required\" -> All asks the whole operator to be present). Its adjoint stays compact too: Dagger[head[...]] is head itself when Hermitian, head \
 with the sites permuted when that is the adjoint (a hopping), otherwise AdjointOperator[head][...]. A one-site operator on several sites is the product: P[i, j] = P[i]**P[j].";
@@ -107,8 +107,20 @@ GaussianState::usage = "GaussianState[symmetries] is the Gaussian state with the
 \"TimeReversal\" (the components of opposite spins conjugates of each other; with SU(2), \[Chi] and \[CapitalDelta] real). Hermiticity (<cDag_b c_a> = <cDag_a c_b>\[Conjugate], \
 the amplitudes written with the modes in canonical order) is always imposed (option \"Hermitian\"). On one site: \"Filling\" -> \[Nu] sets <n_{i s}> = \[Nu], \
 \"Magnetization\" -> m makes them \[Nu] \[PlusMinus] m (a vector {mx, my, mz} or a function of the site), \"OnSitePairing\" -> \[Eta] sets <c[i, \[UpArrow]] c[i, \[DownArrow]]> = \[Eta]; \
-unset, they stay amplitudes. GaussianState[{{op1, op2} :> value, ...}] is the state with the contractions given by rules instead. state[\"Symmetries\"], \
-state[\"Description\"], state[\"Contraction\"][op1, op2].";
+unset, they stay amplitudes. GaussianState[{{op1, op2} :> value, ...}] is the state with the contractions given by rules instead. GaussianState[h] is the ground state of a \
+quadratic Hamiltonian h with numerical coefficients, pairing terms included, or its thermal state with \"Temperature\" -> T (a mode of zero energy is half filled); \
+\"Modes\" lists the modes, by default those of h, and state[\"Energies\"] gives the energies of the quasiparticles. state[\"Symmetries\"], state[\"Description\"], state[\"Contraction\"][op1, op2].";
+GaussianState::numeric = "The coefficients of the Hamiltonian must be numbers.";
+GaussianState::mode = "`1` is not a mode of the Hamiltonian that defines the state: its contractions are taken as 0.";
+BdGMatrix::usage = "BdGMatrix[h, modes] is the Bogoliubov\[Dash]de Gennes matrix M of a Hamiltonian h quadratic in the ladder operators, with numbers or symbols: h = \[CapitalPsi]\[Dagger].M.\[CapitalPsi]/2 + constant, with \
+\[CapitalPsi] = (c_1, ..., c_n, c_1\[Dagger], ..., c_n\[Dagger]) for the modes given as a list of c[...]. BdGMatrix[h] takes the modes of h, sites first, then spins. The eigenvalues of M are the energies of the quasiparticles, \
+in pairs of opposite sign.";
+BdGMatrix::quadratic = "`1` is not quadratic in the ladder operators.";
+SelfConsistentState::usage = "SelfConsistentState[H, h] is the Gaussian state that solves the mean-field (Hartree\[Dash]Fock\[Dash]Bogoliubov) equations of H: the state of the Hamiltonian MeanField[H, state]. The \
+iteration starts from the state of the quadratic Hamiltonian h (or from a state given in its place), which chooses the symmetry to be broken: a staggered field for an antiferromagnet, a pairing for a \
+superconductor. H must be written on a finite cluster with numerical coefficients, the chemical potential included. Options: \"Temperature\" (0), \"Modes\", \"Mixing\" (the share of the new contractions at each \
+step, 1/2), \"Tolerance\" (10^-8), \"MaxIterations\" (1000). state[\"MeanField\"] is its quadratic Hamiltonian.";
+SelfConsistentState::steps = "The contractions still change by `1` after `2` iterations: more of them (\"MaxIterations\") or another \"Mixing\" may help.";
 GaussianState::sym = "Unknown symmetry `1`; the symmetries are `2`.";
 SpinSingletState::usage = "SpinSingletState[] is GaussianState[{\"SpinRotation\", \"Charge\"}, \"Filling\" -> 1/2]: <cDag[i, s] c[j, t]> = \[Delta]_st \[Chi][i, j]. \
 With \"Pairing\" -> \[CapitalDelta] the charge symmetry is dropped: <c[i, s] c[j, t]> = \[Epsilon]_st \[CapitalDelta][i, j] (on site \"OnSitePairing\", default 0). \
@@ -135,6 +147,15 @@ MeanField::usage = "MeanField[expr, state] is the mean-field (Hartree\[Dash]Fock
 normal-ordered product O1...O2n becomes Sum_{p<q} (-1)^(p+q+1) Op Oq <rest> - (n-1) <O1...O2n>, two operators kept out in every way and the \
 rest replaced by its expectation value. The result is quadratic, with the same expectation value and the same first variation as expr \
 (the variational principle of HFB). MeanField[expr] uses $State.";
+
+(* Equations of motion *)
+EquationsOfMotion::usage = "EquationsOfMotion[H, {op1, op2, ...}] gives the equations of motion of the expectation values, d<O>/dt = I <[H, O]> (\[HBar] = 1), for the given \
+operators and for all those that appear in their equations. EquationsOfMotion[H, ops, {{\[CapitalGamma]1, L1}, {\[CapitalGamma]2, L2}, ...}] adds the terms of the Lindblad equation with the jump operators \
+L_a and the rates \[CapitalGamma]_a: Sum_a \[CapitalGamma]_a <Dagger[L_a] O L_a - (Dagger[L_a] L_a O + O Dagger[L_a] L_a)/2>. The result is an association: \"Operators\", the monomials O_a in normal \
+order; \"Matrix\" M and \"Constant\" b, with d<O_a>/dt = Sum_b M_ab <O_b> + b_a; \"Closed\", True when no other operator appears. Options: \"MaxOperators\" (2000), where the \
+search stops; \"Complex\" as in Dagger.";
+LindbladVEV::usage = "LindbladVEV[expr, H, {{\[CapitalGamma]1, L1}, {\[CapitalGamma]2, L2}, ...}] is the expectation value of expr in the steady state of the Lindblad equation with the Hamiltonian H, the jump \
+operators L_a and the rates \[CapitalGamma]_a, numbers or symbols; it solves the equations of motion (see EquationsOfMotion, which has the same options), and the steady state must be unique.";
 
 (* ------------------------------------------------------------------ formulas *)
 ToTeX::usage = "ToTeX[expr] is the LaTeX of an expression of FermiWick: ladder and local operators (c^\\dagger_{1\\uparrow}, S^z_1, D_1, ...), \
@@ -552,7 +573,7 @@ AnomalousPairQ[x_, y_] := Head[x] === Head[y];
 iEps[s1_, s2_] := KroneckerDelta[s1, "\[UpArrow]"] KroneckerDelta[s2, "\[DownArrow]"] - KroneckerDelta[s1, "\[DownArrow]"] KroneckerDelta[s2, "\[UpArrow]"];
 
 (*--- from rules ---*)
-Options[GaussianState] = {"Rules" -> {}, "Description" -> Automatic, "Hopping" -> \[Chi], "Pairing" -> \[CapitalDelta],
+Options[GaussianState] = {"Temperature" -> 0, "Modes" -> Automatic, "Rules" -> {}, "Description" -> Automatic, "Hopping" -> \[Chi], "Pairing" -> \[CapitalDelta],
    "Filling" -> Automatic, "Magnetization" -> Automatic, "OnSitePairing" -> Automatic, "Hermitian" -> True};
 GaussianState[rules : {(_Rule | _RuleDelayed) ..}, opts : OptionsPattern[]] :=
   GaussianState[<|"Contraction" -> iRuleContraction[rules], "Rules" -> OptionValue[GaussianState, {opts}, "Rules"],
@@ -849,6 +870,64 @@ MeanField[expr_, state_GaussianState] /; iStateQ[state] :=
    CleanDeltas[Expand[Total[Map[If[#[[2]] === {}, #[[1]], #[[1]] iMeanFieldList[#[[2]]]] &, iNormalOrderedTermList[expr]]]],
     state["Rules"]]);
 
+(*--- the state of a quadratic Hamiltonian ---
+  With Psi = (c_1, ..., c_n, cDag_1, ..., cDag_n), h = Psi^+ M Psi/2 + constant: a term k x ** y has x = Psi^+_b and y = Psi_a, and since y ** x = -x ** y + number
+  it gives M_ba = k and minus k with x and y exchanged. In the state of h at temperature T, <Psi^+_b Psi_a> = f(M)_ab with f the Fermi function: every
+  contraction <x y> is an element of that matrix*)
+iModesOfHamiltonian[h_] := Sort[Union[Cases[ToLadderBasis[h], (c | cDag)[l___] :> c[l], {0, Infinity}]], iModeOrderedQ];
+iModeOrderedQ[c[a___], c[b___]] := With[{x = iSplitMode[{a}], y = iSplitMode[{b}]},
+   If[First[x] === First[y], iSpinWeight[Last[x]] <= iSpinWeight[Last[y]], OrderedQ[{First[x], First[y]}]]];
+iNambuLeft[index_, n_][x_] := index[c @@ x] + If[Head[x] === c, n, 0];        (*b with Psi^+_b = x*)
+iNambuRight[index_, n_][x_] := index[c @@ x] + If[Head[x] === cDag, n, 0];    (*a with Psi_a = x*)
+
+BdGMatrix[h_] := BdGMatrix[h, iModesOfHamiltonian[h]];
+BdGMatrix[h_, modes : {_c ..}] :=
+  Module[{n = Length[modes], index = AssociationThread[modes, Range[Length[modes]]], terms = DeleteCases[iTermList[NormalOrder[h]], {_, {}}], left, right},
+   {left, right} = {iNambuLeft[index, n], iNambuRight[index, n]};
+   If[! AllTrue[terms[[All, 2]], Length[#] == 2 && AllTrue[#, KeyExistsQ[index, c @@ #] &] &], Message[BdGMatrix::quadratic, h]; Return[$Failed]];
+   Normal[SparseArray[Join @@ (With[{k = #1, x = #2[[1]], y = #2[[2]]}, {{left[x], right[y]} -> k, {left[y], right[x]} -> -k}] & @@@ terms), {2 n, 2 n}]]];
+
+GaussianState[h_, opts : OptionsPattern[]] /; ! MatchQ[h, _List | _String | _Association] && ! FreeQ[h, $opPattern] :=
+  Module[{modes = Replace[OptionValue[GaussianState, {opts}, "Modes"], Automatic :> iModesOfHamiltonian[h]], matrix},
+   matrix = BdGMatrix[h, modes];
+   Which[matrix === $Failed, $Failed,
+    ! MatrixQ[matrix, NumericQ], Message[GaussianState::numeric]; $Failed,
+    True, With[{d = iDiagonalize[matrix]}, iStateOf[iFermiMatrix[d, OptionValue[GaussianState, {opts}, "Temperature"]], modes, d[[1]]]]]];
+iDiagonalize[matrix_] := Eigensystem[N[(matrix + ConjugateTranspose[matrix])/2]];
+(*the modes of zero energy are half filled at T = 0 too: the mixture of the two states of each pair*)
+iFermiMatrix[{energies_, vectors_}, temperature_] := With[{small = 10^-10 Max[Abs[energies], 1]},
+   Transpose[vectors] . (Conjugate[vectors] If[PossibleZeroQ[temperature], (1 - Sign[Chop[energies, small]])/2, LogisticSigmoid[-energies/temperature]])];
+iStateOf[g_, modes_, energies_] :=
+  GaussianState[<|"Contraction" -> iMatrixContraction[g, AssociationThread[modes, Range[Length[modes]]], Length[modes]], "Rules" -> {},
+    "Description" -> "of a quadratic Hamiltonian, " <> ToString[Length[modes]] <> " modes", "Symmetries" -> Missing["Unknown"], "Amplitudes" -> {},
+    "Modes" -> modes, "Correlations" -> g, "Energies" -> Take[Sort[energies], -Length[modes]]|>];
+iMatrixContraction[g_, index_, n_][x_, y_] := Which[
+   ! KeyExistsQ[index, c @@ x], Message[GaussianState::mode, c @@ x]; 0,
+   ! KeyExistsQ[index, c @@ y], Message[GaussianState::mode, c @@ y]; 0,
+   True, g[[iNambuRight[index, n][y], iNambuLeft[index, n][x]]]];
+
+(*--- the self-consistent state: the iteration on the matrix of the contractions ---*)
+Options[SelfConsistentState] = {"Temperature" -> 0, "Modes" -> Automatic, "Mixing" -> 1/2, "Tolerance" -> 10^-8, "MaxIterations" -> 1000};
+SelfConsistentState[H_, start_, OptionsPattern[]] :=
+  Module[{modes = Replace[OptionValue["Modes"], Automatic :> iModesOfHamiltonian[H]], T = OptionValue["Temperature"], mix = OptionValue["Mixing"], terms, free, interaction,
+    state, g, change = Infinity, steps = 0, d, matrix, mean},
+   terms = iTermList[NormalOrder[H]];
+   {free, interaction} = Total[#1 iNCM[#2] & @@@ #] & /@ {Select[terms, Length[#[[2]]] <= 2 &], Select[terms, Length[#[[2]]] > 2 &]};
+   state = If[Head[start] === GaussianState, start, GaussianState[start, "Modes" -> modes]];
+   If[state === $Failed, Return[$Failed]];
+   While[change > OptionValue["Tolerance"] && steps < OptionValue["MaxIterations"],
+    steps++;
+    mean = free + MeanField[interaction, state];
+    matrix = BdGMatrix[mean, modes];
+    If[! MatrixQ[matrix, NumericQ], Message[GaussianState::numeric]; Return[$Failed, Module]];
+    d = iDiagonalize[matrix];
+    With[{new = iFermiMatrix[d, T]},
+     change = If[steps == 1, Infinity, Max[Abs[new - g]]];
+     g = If[steps == 1, new, mix new + (1 - mix) g]];
+    state = iStateOf[g, modes, d[[1]]]];
+   If[change > OptionValue["Tolerance"], Message[SelfConsistentState::steps, change, steps]];
+   GaussianState[Append[First[state], {"MeanField" -> mean, "Description" -> "self-consistent, " <> ToString[Length[modes]] <> " modes"}]]];
+
 SetOptions[FullSimplify, ExcludedForms -> _NonCommutativeMultiply];
 
 (* ========================================================================================== *)
@@ -972,7 +1051,7 @@ ToLadderBasis[expr_] :=
 
 iNonlocalPattern[] := Alternatives @@ (Blank /@ Keys[$DefinedOperators]);
 
-iZeroQ[x_] := x === 0 || Simplify[x] === 0;
+iZeroQ[x_] := x === 0 || Simplify[Chop[x]] === 0;       (*Chop: the rounding of approximate coefficients*)
 
 iSitesOf[f_] := If[KeyExistsQ[$DefinedOperators, Head[f]], List @@ f, {First[f]}];
 
@@ -982,7 +1061,8 @@ iResetNonlocalCache[] := (
    iResetLocalCaches[]);
 
 Options[DefineOperator] = {"Recognize" -> Automatic, "Required" -> Automatic};
-DefineOperator[head : (_Symbol | AdjointOperator[_Symbol]), arity_Integer?Positive, definition_, display_, OptionsPattern[]] := (
+DefineOperator[head_, arity_, definition_, opts : (_Rule | _RuleDelayed) ...] := DefineOperator[head, arity, definition, With[{h = head}, Subscript[h, ##] &], opts];
+DefineOperator[head : (_Symbol | AdjointOperator[_Symbol]), arity_Integer?Positive, definition_, display : Except[_Rule | _RuleDelayed], OptionsPattern[]] := (
    If[Head[head] === Symbol, SetAttributes[head, NHoldAll]];
    If[! MemberQ[$compositePattern, Blank[head]],
     $compositePattern = Append[$compositePattern, Blank[head]];
@@ -1146,7 +1226,54 @@ DefineFlux[phase_Symbol, loop_List, flux_] /; Length[loop] >= 3 :=
      HoldForm[Subscript[phase, a, b]] -> v]]];
 
 (* ========================================================================================== *)
-(*  9. LaTeX                                                                                  *)
+(*  9. Equations of motion                                                                    *)
+(* ========================================================================================== *)
+
+(*d<O>/dt = i <[H, O]> + Sum_a g_a <L_a^+ O L_a - (L_a^+ L_a O + O L_a^+ L_a)/2>, first for the monomials of the operators asked for, then for those that
+  appear in their equations, until no new one does. A term of H, or a jump, with no mode in common with O commutes with it when one of the two
+  has an even number of ladder operators: it is skipped, so that on a long chain every equation costs the same*)
+Options[EquationsOfMotion] = {"Complex" -> {}, "MaxOperators" -> 2000};
+EquationsOfMotion[H_, operators_, opts : (_Rule | _RuleDelayed) ...] := EquationsOfMotion[H, operators, {}, opts];
+EquationsOfMotion[H_, operators_, jumps : {{_, _} ...}, OptionsPattern[]] :=
+  Module[{complex = OptionValue["Complex"], terms, dissipators, monomials, index = <||>, entries = {}, constant = {}, k = 0, flow, add},
+   terms = KeyValueMap[{#2 #1, iModesOf[#1], iOddMonomialQ[#1]} &, KeyDrop[OperatorCoefficients[H], 1]];
+   dissipators = With[{jump = NormalOrder[#2], adjoint = Dagger[NormalOrder[#2], "Complex" -> complex]},
+       {#1, jump, adjoint, NormalOrder[adjoint ** jump], iModesOf[jump], AnyTrue[Keys[OperatorCoefficients[jump]], iOddMonomialQ]}] & @@@ jumps;
+   add[list_] := Scan[If[# =!= 1 && ! KeyExistsQ[index, #], index[#] = Length[index] + 1] &, list];
+   add[Join @@ (Keys[OperatorCoefficients[#]] & /@ Flatten[{operators}])];
+   While[k < Length[index] && Length[index] <= OptionValue["MaxOperators"],
+    k++; monomials = Keys[index];
+    flow = Select[OperatorCoefficients[iGenerator[monomials[[k]], terms, dissipators]], ! PossibleZeroQ[#] &];
+    add[Keys[flow]];
+    AppendTo[constant, Lookup[flow, 1, 0]];
+    entries = Join[entries, KeyValueMap[{k, index[#1]} -> #2 &, KeyDrop[flow, 1]]]];
+   If[k < Length[index], Message[EquationsOfMotion::open, OptionValue["MaxOperators"]]];
+   <|"Operators" -> Keys[index], "Matrix" -> SparseArray[entries, {k, Length[index]}], "Constant" -> constant, "Closed" -> k === Length[index]|>];
+EquationsOfMotion::open = "The equations do not close within `1` operators: \"Matrix\" has one row for each equation found and one column for each operator met.";
+iModesOf[expr_] := Union[Cases[expr, (c | cDag)[l___] :> {l}, {0, Infinity}]];
+iOddMonomialQ[monomial_] := OddQ[Count[monomial, _c | _cDag, {0, Infinity}]];
+iGenerator[o_, terms_, dissipators_] :=
+  With[{modes = iModesOf[o], odd = iOddMonomialQ[o]},
+   I Total[If[IntersectingQ[#2, modes] || odd && #3, OperatorCommutator[#1, o], 0] & @@@ terms] +
+    Total[If[IntersectingQ[#5, modes] || odd && #6, #1 NormalOrder[#3 ** o ** #2 - #4 ** o/2 - o ** #4/2], 0] & @@@ dissipators]];
+
+(*The steady state, M x + b = 0. It is unique if M is not singular, which is seen with random numbers in place of the symbols*)
+LindbladVEV[expr_, H_, jumps : {{_, _} ..}, opts : OptionsPattern[EquationsOfMotion]] :=
+  Module[{terms = OperatorCoefficients[expr], equations, matrix, constant, numbers, x, values, result},
+   If[Complement[Keys[terms], {1}] === {}, Return[Lookup[terms, 1, 0]]];
+   equations = EquationsOfMotion[H, expr, jumps, opts];
+   If[! equations["Closed"], Return[$Failed]];
+   {matrix, constant} = {Normal[equations["Matrix"]], equations["Constant"]};
+   numbers = BlockRandom[SeedRandom[1]; N[matrix /. (# -> RandomReal[{1/2, 3/2}] & /@ Variables[matrix])]];
+   If[MatrixQ[numbers, NumericQ] && MatrixRank[numbers] < Length[matrix], Message[LindbladVEV::unique]; Return[$Failed]];
+   x = Array[Unique["x"] &, Length[matrix]];
+   values = If[MatrixQ[matrix, NumericQ], LinearSolve[matrix, -constant], x /. First[Solve[Thread[matrix . x == -constant], x], {}]];
+   result = Lookup[terms, 1, 0] + Total[KeyValueMap[#2 values[[First[FirstPosition[equations["Operators"], #1]]]] &, KeyDrop[terms, 1]]];
+   Which[! NumericQ[result], Factor[Together[result]], Precision[result] === MachinePrecision, Chop[result], True, result]];
+LindbladVEV::unique = "The steady state is not unique: some operator is conserved by the Hamiltonian and by the jumps.";
+
+(* ========================================================================================== *)
+(*  10. LaTeX                                                                                 *)
 (* ========================================================================================== *)
 
 iTeXArgs[a_String] := With[{x = StringDelete[a, " "]}, If[StringCount[x, ","] >= 2, x, StringReplace[x, "," -> ""]]];
@@ -1234,7 +1361,7 @@ WickTeX[expr_, state_GaussianState, OptionsPattern[]] :=
    StringRiffle[DeleteDuplicatesBy[Reverse[parts], StringDelete[#, " "] &] // Reverse, " = "]];
 
 (* ========================================================================================== *)
-(*  10. Library of operators                                                                  *)
+(*  11. Library of operators                                                                  *)
 (* ========================================================================================== *)
 
 DOp[sites_List] := DOp @@ sites;
@@ -1255,7 +1382,7 @@ DefineOperator[SdotScrossS, 3,
   Row[{Subscript[Style["S", Bold], #1], "\[CenterDot](", Subscript[Style["S", Bold], #2], "\[Times]", Subscript[Style["S", Bold], #3], ")"}] &];
 
 (* ========================================================================================== *)
-(*  11. The banner and the update check                                                       *)
+(*  12. The banner and the update check                                                       *)
 (* ========================================================================================== *)
 
 (* the banner shown when the package is loaded in a notebook (as FunctionalDiagrams does): the logo (the small one,
@@ -1409,6 +1536,6 @@ EndPackage[];
    again the names are known already. *)
 If[Names[#1 <> "*"] === {}, DeclarePackage[#1, #2]] & @@@ {
    {"FermiWick`Fock`", {"FockSpace", "FockSpaceQ", "FockSector", "FockSectorQ", "ModeIndex", "OccupationBasis", "BasisState", "StateToKet",
-     "FockMatrix", "FockExpectation", "SpinSquared", "ParticleHoleOperator", "TimeReversal", "SectorBlock", "LowestStates", "LehmannGreen",
+     "FockMatrix", "FockExpectation", "ReducedDensityMatrix", "EntanglementEntropy", "ToPauliStrings", "FromPauliStrings", "SpinSquared", "ParticleHoleOperator", "TimeReversal", "SectorBlock", "LowestStates", "LehmannGreen",
      "SpectralFunction", "PartitionFunction", "GrandPotential", "GreenMatrix", "SchriefferWolff", "ClearFockCache", "$FockFullLimit", "$FockDenseLimit"}},
    {"FermiWick`Gutzwiller`", {"GutzwillerProjector", "LocalSandwich", "GutzwillerVEV", "GutzwillerSimplify"}}};

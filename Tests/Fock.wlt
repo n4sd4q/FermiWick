@@ -333,3 +333,52 @@ VerificationTest[{Quiet[LehmannGreen[IdentityMatrix[3], dimerSpace, Range[4]]], 
   {$Failed, $Failed, $Failed, $Failed}, TestID -> "LehmannGreen checks its Hamiltonian and modes"]
 VerificationTest[With[{sec = FockSector[dimerSpace, "N" -> 2, "Sz" -> 0]}, StateToKet[sec, {0, 1, -1, 0}/Sqrt[2]]],
   Ket[{{"\[DownArrow]"}, {"\[UpArrow]"}}]/Sqrt[2] - Ket[{{"\[UpArrow]"}, {"\[DownArrow]"}}]/Sqrt[2], TestID -> "StateToKet"]
+
+(* ---------------------------------------------------------------- Jordan-Wigner strings *)
+pauliMatrixOf[s_] := Total[KeyValueMap[#2 KroneckerProduct @@ (Characters[#1] /. {"I" -> IdentityMatrix[2], "X" -> PauliMatrix[1], "Y" -> PauliMatrix[2], "Z" -> PauliMatrix[3]}) &, s]];
+VerificationTest[With[{h = -t PlusHC[cDag[1, up] ** c[2, up]] + U DOp[1], sp = FockSpace[{1, 2}]}, ToPauliStrings[h, sp]],
+  <|"IIII" -> U/4, "IZII" -> -U/4, "XZXI" -> -t/2, "YZYI" -> -t/2, "ZIII" -> -U/4, "ZZII" -> U/4|>, TestID -> "Pauli strings of a hopping and of an interaction"]
+VerificationTest[With[{sp = FockSpace[{1, 2}], x = 3 c[2, up] + I cDag[1, up] ** c[2, dn] ** c[1, dn] + q SdotS[1, 2] ** cDag[2, dn]},
+   {Union[Flatten[Expand[pauliMatrixOf[ToPauliStrings[x, sp]] - Normal[FockMatrix[x, sp]]]]], NormalOrder[FromPauliStrings[ToPauliStrings[x, sp], sp] - x]}], {{0}, 0}, TestID -> "Pauli strings against the matrix, and back"]
+VerificationTest[With[{sp = FockSpace[Range[3], "Spins" -> None]}, AllTrue[StringJoin /@ Tuples[{"I", "X", "Y", "Z"}, 3], Normal[FockMatrix[FromPauliStrings[<|# -> 1|>, sp], sp]] == pauliMatrixOf[<|# -> 1|>] &]],
+  True, TestID -> "every Pauli string of three modes as fermions"]
+VerificationTest[FromPauliStrings[<|"XQ" -> 1|>, FockSpace[{1}]], $Failed, {ToPauliStrings::string}, TestID -> "a wrong Pauli string"]
+
+(* ---------------------------------------------------------------- reduced density matrices *)
+VerificationTest[Module[{sp = FockSpace[{1, 2, 3}], v, modes, x},
+   SeedRandom[4]; v = Normalize[RandomComplex[{-1 - I, 1 + I}, 64]];
+   (* random strings of operators on the sites chosen, given in any order *)
+   Max[Abs[Table[modes = Flatten[Table[{c[i, s], cDag[i, s]}, {i, sites}, {s, $Spins}]]; x = NonCommutativeMultiply @@ RandomChoice[modes, 4];
+      Tr[ReducedDensityMatrix[v, sp, sites] . FockMatrix[x, {FockSector[FockSpace[sites]], FockSector[FockSpace[sites]]}]] - FockExpectation[x, v, sp], {sites, {{1}, {2}, {1, 3}, {3, 1}, {2, 3}, {3, 2, 1}}}, {6}]]] < 10^-12],
+  True, TestID -> "reduced density matrix: the expectation values on some sites"]
+VerificationTest[With[{two = FockSector[FockSpace[{1, 2}], "N" -> 2, "Sz" -> 0]}, EntanglementEntropy[(BasisState[two, {1, 0, 0, 1}] - BasisState[two, {0, 1, 1, 0}])/Sqrt[2], two, {1}]], Log[2], TestID -> "entropy of a singlet"]
+(* free fermions: the entropy from the eigenvalues of the correlation matrix (Peschel, J. Phys. A 36, L205 (2003)) *)
+VerificationTest[Module[{sp = FockSpace[Range[6], "Spins" -> None], sector, v, g, s},
+   sector = FockSector[sp, "N" -> 3]; v = LowestStates[FockMatrix[-Sum[PlusHC[cDag[i] ** c[Mod[i, 6] + 1]], {i, 6}] + 0.3 cDag[2] ** c[2], sector], 1][[2, 1]];
+   g = Table[FockExpectation[cDag[i] ** c[j], v, sector], {i, 6}, {j, 6}];
+   s[sites_] := Total[If[0 < # < 1, -# Log[#] - (1 - #) Log[1 - #], 0] & /@ Chop[Eigenvalues[g[[sites, sites]]]]];
+   Max[Abs[Table[EntanglementEntropy[v, sector, sites] - s[sites], {sites, {{1}, {1, 2}, {1, 3}, {2, 4, 5}}}]]] < 10^-8], True, TestID -> "entropy of free fermions"]
+
+(* ---------------------------------------------------------------- effective Hamiltonians with any modes *)
+VerificationTest[Module[{n, h}, n[i_, f_] := cDag[i, f] ** c[i, f];
+   h = -t Sum[PlusHC[cDag[1, f] ** c[2, f]], {f, {"r", "g", "b"}}] + U Sum[n[i, "r"] ** n[i, "g"] + n[i, "r"] ** n[i, "b"] + n[i, "g"] ** n[i, "b"], {i, 2}];
+   {Tally[Eigenvalues[First[SchriefferWolff[h, U, 2, "Matrix" -> True]]]],
+    NormalOrder[SchriefferWolff[h, U, 2] - 2 t^2/U Sum[If[f === g, 0, cDag[1, f] ** c[1, g] ** cDag[2, g] ** c[2, f] - n[1, f] ** n[2, g]], {f, {"r", "g", "b"}}, {g, {"r", "g", "b"}}]]}],
+  {{{-4 t^2/U, 3}, {0, 6}}, 0}, SameTest -> (Sort[First[#1]] === Sort[First[#2]] && Last[#1] === Last[#2] &), TestID -> "SU(3) exchange of two atoms"]
+VerificationTest[NormalOrder[SchriefferWolff[{e cDag["m"] ** c["m"], PlusHC[t1 cDag[1] ** c["m"] + t2 cDag["m"] ** c[2]]}, 1 - cDag["m"] ** c["m"], 2] +
+    (t1^2 cDag[1] ** c[1] + t2^2 cDag[2] ** c[2] + t1 t2 PlusHC[cDag[1] ** c[2]])/e], 0, TestID -> "spinless dots coupled through an empty one"]
+VerificationTest[Module[{h = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}]},
+   NormalOrder[SchriefferWolff[{-U/2 Sum[(nTotOp[i] - 1)^2, {i, 2}], h}, (1 - SingleOccupationProjector[1]) ** (1 - SingleOccupationProjector[2]), 2] -
+     (-U - 2 t^2/U PlusHC[Bdag[1] ** B[2]] + t^2/U (nTotOp[1] ** nTotOp[2] - nTotOp[1] - nTotOp[2]))]], 0, TestID -> "pairs of the attractive Hubbard model"]
+(* two orbitals with the SU(4) interaction, one electron on each site; the states given as a sector *)
+VerificationTest[Module[{space = FockSpace[{1, 2}, "Orbitals" -> {"x", "y"}], n, one},
+   n[i_] := Sum[cDag[i, o, s] ** c[i, o, s], {o, {"x", "y"}}, {s, $Spins}]; one = FockSector[space, "Counts" -> Table[{Flatten[Table[c[i, o, s], {o, {"x", "y"}}, {s, $Spins}]], 1}, {i, 2}]];
+   Sort[Tally[Eigenvalues[First[SchriefferWolff[{U/2 Sum[n[i] ** (n[i] - 1), {i, 2}], -t Sum[PlusHC[cDag[1, o, s] ** c[2, o, s]], {o, {"x", "y"}}, {s, $Spins}]}, one, 2, "Matrix" -> True]]]]]],
+  Sort[{{-4 t^2/U, 6}, {0, 10}}], TestID -> "SU(4) exchange, with a sector in place of the projector"]
+(* the coupling of two superconductors through a dot changes sign with a spin on the dot: Spivak and Kivelson, Phys. Rev. B 43, 3740 (1991) *)
+VerificationTest[Module[{s, v, leads},
+   s[i_, SpinUp] := (c[i, SpinUp] + cDag[i, SpinDown])/Sqrt[2]; s[i_, SpinDown] := (c[i, SpinDown] - cDag[i, SpinUp])/Sqrt[2];
+   v = w Sum[PlusHC[E^(I If[i == 1, 1, -1] f/4) cDag["d", r] ** s[i, r]], {i, 2}, {r, $Spins}]; leads = g (nTotOp[1] + nTotOp[2]);
+   Simplify[Coefficient[Expand[TrigReduce[ExpToTrig[SchriefferWolff[{leads + #1, v}, #2 ** EmptyProjector[1, 2], {4}]]]], Cos[f]] - #3] & @@@
+    {{-U/2 nTotOp["d"] + U DOp["d"], SingleOccupationProjector["d"], 6 w^4/(g (2 g + U)^2)}, {e nTotOp["d"] + U DOp["d"], EmptyProjector["d"], -(2 e + 4 g + U) w^4/(2 g (e + g)^2 (2 e + U))}}],
+  {0, 0}, TestID -> "Josephson coupling through a dot, 0 and pi"]
