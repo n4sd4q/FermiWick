@@ -10,8 +10,10 @@
 
 - [Declaring a state](Declaring-a-State)
 - [Mean field](Mean-Field)
-- [Exact diagonalisation](Exact-Diagonalisation)
+- [Superconductors](Superconductors)
 - [Effective Hamiltonians](Effective-Hamiltonians)
+- [Exact diagonalisation](Exact-Diagonalisation)
+- [Open systems](Open-Systems)
 - [Gutzwiller projectors](Gutzwiller-Projectors)
 - [LaTeX output](LaTeX-Output)
 - [Working in scripts](Working-in-Scripts)

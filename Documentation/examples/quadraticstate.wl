@@ -1,0 +1,1 @@
+WickVEV[c[1] ** c[2], GaussianState[dots /. {e -> 0., t -> 1., d -> 1/2}, "Temperature" -> 1]]

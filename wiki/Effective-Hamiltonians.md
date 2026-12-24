@@ -120,6 +120,23 @@ Last[SchriefferWolff[{H0, V}, SingleOccupationProjector["d"], 2, "Matrix" -> Tru
 {{0, 0, 0, 1}, {0, 0, 1, 0}, {0, 1, 0, 1}, {0, 1, 1, 0}, {1, 0, 0, 1}, {1, 0, 1, 0}, {1, 1, 0, 1}, {1, 1, 1, 0}}
 ```
 
+## Orbitals and flavours
+
+The states at low energy can be given as a sector of a Fock space in place of a projector. The operators may have no spin, any number of flavours, or orbitals. Two atoms with three flavours, one on each site, are coupled by the
+exchange of the flavours, $\frac{2t^2}U(P_{12}-1)$, whose matrix has the eigenvalue $-4t^2/U$ for the three antisymmetric states and zero for the six symmetric ones:
+
+```mathematica
+number[i_] := Sum[cDag[i, f] ** c[i, f], {f, 3}];
+atoms = {U/2 Sum[number[i] ** (number[i] - 1), {i, 2}], -t Sum[PlusHC[cDag[1, f] ** c[2, f]], {f, 3}]};
+one = FockSector[FockSpace[{1, 2}, "Spins" -> {1, 2, 3}], "Counts" -> Table[{Table[c[i, f], {f, 3}], 1}, {i, 2}]];
+Eigenvalues[First[SchriefferWolff[atoms, one, 2, "Matrix" -> True]]]
+```
+
+$$\left\\{-\frac{4 t^2}{U},-\frac{4 t^2}{U},-\frac{4 t^2}{U},0,0,0,0,0,0\right\\}$$
+
+Without `"Matrix" -> True` the result is written with the operators $c^\dagger_{if}c_{ig}$. The front page of the [website](https://n4sd4q.github.io/FermiWick/#kitaev-exchange-from-spin-orbit-coupling) has the exchange between two
+ions with spin–orbit coupling, from the $t_{2g}$ orbitals to the couplings $J$, $K$ and $\Gamma$ of the honeycomb iridates.
+
 ## What is computed
 
 $H=H_0+V$, where $H_0$ is diagonal in the occupations. $P$ projects on the states chosen, which have the same energy in $H_0$: by default those of the lowest level of the
@@ -139,6 +156,6 @@ D. Yoshioka, Phys. Rev. B 37, 9753 (1988).
 
 - The coefficients are exact, numbers or real symbols, and in the first form $H$ is of first degree in $U$. Give their values to the symbols afterwards.
 - The large part must be diagonal in the occupations: the energy of a level, the repulsion on a site or between sites. An exchange
-  between orbitals (Hund's coupling) is not.
+  between orbitals (Hund's coupling) is not: it goes in the perturbation.
 - The cost grows with the number of states of the cluster: with the symmetry under spin rotations six sites have 20 states at low energy
   and 380 above them, eight have 70 and 4830.

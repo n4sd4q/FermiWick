@@ -35,7 +35,7 @@ treat one task each, and the [manual](https://n4sd4q.github.io/FermiWick/Documen
 - Mean field: the Hartree–Fock–Bogoliubov Hamiltonian of an operator with any number of fermions, with its constant; its self-consistent state,
   also at finite temperature; the Bogoliubov–de Gennes matrix and the state of a quadratic Hamiltonian.
 - Strong coupling: effective Hamiltonians at any order by the Schrieffer–Wolff transformation: exchange, ring exchange and chirality, the
-  Kondo coupling, the $t$–$J$ model, orbitals with spin–orbit coupling, SU($N$) flavours, superconducting contacts.
+  Kondo coupling, the *t*–*J* model, orbitals with spin–orbit coupling, SU($N$) flavours, superconducting contacts.
 - Gutzwiller projectors of any form, with expectation values in the Gutzwiller approximation.
 - Open systems: the equations of motion of the averages with the Lindblad equation, and their steady state in closed form.
 - Exact diagonalisation: sparse matrices on the Fock space or at fixed $N$ and $S^z$, of up to about a million states: spectra, correlations,
@@ -131,7 +131,7 @@ $$\begin{aligned}&-\frac{80 t^4 (\mathbf S_{1}\cdot\mathbf S_{3})(\mathbf S_{2}\
 
 On the square lattice each bond belongs to two plaquettes, and $-20t^4/U^3$ becomes the $-24t^4/U^3$ of
 [MacDonald, Girvin and Yoshioka (1988)](https://doi.org/10.1103/PhysRevB.37.9753). With a projector on other states at low energy the same
-function gives the Kondo coupling of an impurity, the $t$–$J$ model with its three-site term, the Kitaev exchange of spin–orbit coupled
+function gives the Kondo coupling of an impurity, the *t*–*J* model with its three-site term, the Kitaev exchange of spin–orbit coupled
 orbitals ([guide](https://github.com/n4sd4q/FermiWick/wiki/Effective-Hamiltonians)).
 
 ### Partons of a spin liquid
@@ -227,7 +227,7 @@ in a pairing state: two pairings drawn as contractions, equal to Delta 34 Delta 
 Install the paclet of the latest [release](https://github.com/n4sd4q/FermiWick/releases) once:
 
 ```mathematica
-PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.6.0/FermiWick-0.6.0.paclet"]
+PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.7.0/FermiWick-0.7.0.paclet"]
 ```
 
 and load it in every session:

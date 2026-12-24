@@ -1,0 +1,1 @@
+InputForm[-(J*c[1]**c[2]) + J*cDag[1]**c[2] + J*cDag[1]**cDag[2] + J*cDag[2]**c[1]]

@@ -33,34 +33,34 @@ Do[If[pieces[[k]] === "\[Bullet]BLOCK\[Bullet]",
   {k, Length[pieces]}];
 
 fail = 0; filled = page;
-Do[With[{b = blocks[[n]]},
+Do[With[{b = blocks[[block$]]},
    If[b["Skip"], Continue[]];
    Module[{res = Check[ToExpression[b["Code"]], $Failed], got},
     Which[
-     res === $Failed, fail++; Print["FAIL ", FileNameTake[file], " block ", n, ": messages"],
+     res === $Failed, fail++; Print["FAIL ", FileNameTake[file], " block ", block$, ": messages"],
      StringQ[b["Formula"]],
       got = ToTeX[res];
       Which[
        fill && StringTrim[b["Formula"]] === "?",
         filled = StringReplace[filled, b["Code"] <> "```\n\n$$?$$" -> b["Code"] <> "```\n\n$$" <> toGitHub[got] <> "$$", 1],
        StringDelete[got, " "] =!= StringDelete[fromGitHub[b["Formula"]], " "],
-        fail++; Print["FAIL ", FileNameTake[file], " block ", n, "\n  page:  ", fromGitHub[b["Formula"]], "\n  gives: ", got]],
+        fail++; Print["FAIL ", FileNameTake[file], " block ", block$, "\n  page:  ", fromGitHub[b["Formula"]], "\n  gives: ", got]],
      StringQ[b["Text"]],
       got = asText[res];
       Which[
        fill && StringTrim[b["Text"]] === "?",
         filled = StringReplace[filled, b["Code"] <> "```\n\n```text\n?\n```" -> b["Code"] <> "```\n\n```text\n" <> got <> "\n```", 1],
        got =!= StringTrim[b["Text"]],
-        fail++; Print["FAIL ", FileNameTake[file], " block ", n, "\n  page:  ", StringTrim[b["Text"]], "\n  gives: ", got]],
+        fail++; Print["FAIL ", FileNameTake[file], " block ", block$, "\n  page:  ", StringTrim[b["Text"]], "\n  gives: ", got]],
      StringQ[b["Math"]],
       got = ToTeX[res];
       Which[
        fill && StringTrim[b["Math"]] === "?",
         filled = StringReplace[filled, b["Code"] <> "```\n\n```math\n?\n```" -> b["Code"] <> "```\n\n```math\n" <> got <> "\n```", 1],
        StringDelete[got, Whitespace] =!= StringDelete[b["Math"], Whitespace],
-        fail++; Print["FAIL ", FileNameTake[file], " block ", n, "\n  page:  ", b["Math"], "\n  gives: ", got]],
+        fail++; Print["FAIL ", FileNameTake[file], " block ", block$, "\n  page:  ", b["Math"], "\n  gives: ", got]],
      True, Null]]],
-  {n, Length[blocks]}];
+  {block$, Length[blocks]}];
 
 If[fill && filled =!= page, Export[file, filled, "Text", CharacterEncoding -> "UTF8"]; Print["filled ", FileNameTake[file]]];
 Print[If[fail == 0, "ok   ", "FAIL "], FileNameTake[file], ": ", Count[blocks, b_ /; ! b["Skip"]], " blocks",

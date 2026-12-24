@@ -1,0 +1,1 @@
+ToPauliStrings[U DOp[1], FockSpace[{1}]] // InputForm

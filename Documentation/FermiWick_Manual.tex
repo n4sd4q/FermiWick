@@ -6,7 +6,7 @@
 \newcommand{\fncont}[1]{\par\noindent\begin{minipage}[t]{\linewidth}\leftskip=1.2em #1\end{minipage}\par}
 
 \begin{document}
-\familytitle{Reference manual}{Every function, option and convention, with an example computed by the package}{version 0.6.0 \textperiodcentered{} November 2026}
+\familytitle{Reference manual}{Every function, option and convention, with an example computed by the package}{version 0.7.0 \textperiodcentered{} December 2026}
 
 {\small\tableofcontents}
 
@@ -16,7 +16,7 @@ then load it in every session; the modules of the Gutzwiller projectors and of t
 used. The guided tour comes with the paclet:
 \begin{tcblisting}{listing only, family input,
   listing options={language=WL, basicstyle=\ttfamily\fontsize{7.5pt}{9.6pt}\selectfont}}
-PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.6.0/FermiWick-0.6.0.paclet"]
+PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.7.0/FermiWick-0.7.0.paclet"]
 Needs["FermiWick`"]
 NotebookOpen[PacletObject["FermiWick"]["AssetLocation", "Examples"]]
 \end{tcblisting}
@@ -217,6 +217,25 @@ zero. The density--density interaction (Hartree and Fock):}
 \example{meanfield}
 \example{meanfieldquadratic}
 
+\subsection{Quadratic Hamiltonians and self-consistent states}
+\fn{BdGMatrix[h, modes]} is the Bogoliubov--de Gennes matrix $M$ of a quadratic Hamiltonian, with symbols or numbers: $h=\tfrac12\Psi^\dagger M\Psi+$ constant, with
+$\Psi=(c_1,\dots,c_n,c^\dagger_1,\dots,c^\dagger_n)$; without the second argument the modes are those of $h$, sites first, then spins. Its eigenvalues are the energies of the quasiparticles, in pairs of
+opposite sign. \fn{GaussianState[h]} is the ground state of a quadratic Hamiltonian with numerical coefficients, or its thermal state with \opt{Temperature}\texttt{ -> T}; a mode of zero energy is half
+filled. \fn{SelfConsistentState[H, h]} solves the mean-field equations of an interacting $H$ on a finite cluster, starting from the state of the quadratic Hamiltonian $h$, which chooses the symmetry to be broken.
+Options: \opt{Temperature}, \opt{Mixing} (the share of the new contractions at each step, $1/2$), \opt{Tolerance}, \opt{MaxIterations}, \opt{Modes}; \texttt{state["MeanField"]} is the quadratic Hamiltonian of the solution.
+\example{bdg}
+\example{quadraticstate}
+\example{selfconsistent}
+
+\section{Open systems}
+\fn{EquationsOfMotion[H, ops, jumps]} writes the equations of motion of the averages of the operators given, and of those that appear in them until the system closes, with the dissipation of the Lindblad equation:
+\[
+\frac{d\langle O\rangle}{dt}=i\langle[H,O]\rangle+\sum_a\Gamma_a\Bigl\langle L_a^\dagger OL^{}_a-\tfrac12\bigl(L_a^\dagger L^{}_aO+OL_a^\dagger L^{}_a\bigr)\Bigr\rangle,
+\]
+where \texttt{jumps} is the list of the pairs \texttt{\{rate, L\}} (none for a closed system). The result has the keys \opt{Operators}, \opt{Matrix}, \opt{Constant} and \opt{Closed}; the option \opt{MaxOperators}
+stops the search. \fn{LindbladVEV[expr, H, jumps]} is the average in the steady state, when it is unique.
+\example{lindblad}
+
 \section{\LaTeX}
 \fnentry{ToTeX}{The \LaTeX{} of an expression: ladder and local operators, spin operators, amplitudes and spins; the
 operators defined with \fn{DefineOperator} are written with their display.}
@@ -365,5 +384,13 @@ for the antiunitary $T=UK$ of spin-$\frac12$ fermions, with \texttt{f[v] = U.Con
 \example{particlehole}
 \fnentry{SectorBlock}{\fn{SectorBlock[H, sector]} is the block of a matrix on the whole space that acts in the sector.}
 \example{sectorblock}
+
+\subsection{Entanglement and Pauli strings}
+\fn{ReducedDensityMatrix[v, sector, sites]} is the reduced density matrix of some sites (or of a list of modes) in the state $v$, on the Fock space of those sites, with the signs due to the fermions of the others;
+\fn{EntanglementEntropy[v, sector, sites]} is its von Neumann entropy. \fn{ToPauliStrings[expr, space]} writes an operator with the Pauli matrices of the Jordan--Wigner transformation,
+$c_a=Z_1\cdots Z_{a-1}(X_a+iY_a)/2$, as an association from strings such as \texttt{"XZXI"} to coefficients, and \fn{FromPauliStrings} is the inverse.
+\example{entanglement}
+\example{paulistrings}
+\example{frompauli}
 
 \end{document}

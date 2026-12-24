@@ -1,0 +1,118 @@
+Pairing, Bogoliubov–de Gennes matrices, Majorana modes, self-consistent states. Every block on this page runs after
+
+```mathematica
+Needs["FermiWick`"]
+```
+
+## The state of a quadratic Hamiltonian
+
+A quadratic Hamiltonian, with or without pairing, is typed with its operators. Two dots without spin, joined by a hopping $t$ and by a pairing $\Delta$, are the shortest
+Kitaev chain:
+
+```mathematica
+dots = ε (cDag[1] ** c[1] + cDag[2] ** c[2]) + PlusHC[t cDag[1] ** c[2] + Δ cDag[1] ** cDag[2]];
+BdGMatrix[dots]
+```
+
+```math
+\left(
+\begin{array}{cccc}
+ \varepsilon  & t & 0 & \Delta  \\
+ t & \varepsilon  & -\Delta  & 0 \\
+ 0 & -\Delta  & -\varepsilon  & -t \\
+ \Delta  & 0 & -t & -\varepsilon  \\
+\end{array}
+\right)
+```
+
+This is the matrix $M$ of $h=\frac12\Psi^\dagger M\Psi+$ constant, with $\Psi=(c_1,c_2,c_1^\dagger,c_2^\dagger)$; the modes can be given in any order as a second argument. Its
+eigenvalues are the energies of the quasiparticles, in pairs of opposite sign:
+
+```mathematica
+Simplify[Eigenvalues[BdGMatrix[dots] /. {ε -> 0, Δ -> t}]]
+```
+
+$$\\{-2 t,2 t,0,0\\}$$
+
+At $\varepsilon=0$ and $\Delta=t$ two of them vanish: the operators $c_1+c_1^\dagger$ and $c_2-c_2^\dagger$, one on each dot, commute with the Hamiltonian
+([Leijnse and Flensberg, 2012](https://doi.org/10.1103/PhysRevB.86.134528)):
+
+```mathematica
+OperatorCommutator[dots /. {ε -> 0, Δ -> t}, #] & /@ {c[1] + cDag[1], c[2] - cDag[2]}
+```
+
+$$\\{0,0\\}$$
+
+With numbers in place of the symbols, `GaussianState[h]` is the ground state, or the thermal state at `"Temperature" -> T`. It is a state like those of
+[Declaring a state](Declaring-a-State): `WickVEV` and `MeanField` accept it, with operators of any length. A mode of zero energy is half filled, which is the average over the two ground
+states.
+
+```mathematica
+state = GaussianState[dots /. {ε -> 1., t -> 1., Δ -> 1/2}];
+Round[{WickVEV[cDag[1] ** c[1], state], WickVEV[c[1] ** c[2], state], WickVEV[cDag[1] ** c[1] ** cDag[2] ** c[2], state]}, 0.0001]
+```
+
+```text
+{0.0528, 0.2236, 0.0528}
+```
+
+## A wire with Majorana modes
+
+The Hamiltonian of the front page of the [website](https://n4sd4q.github.io/FermiWick/): a superconducting wire with spin–orbit coupling, in a field $B$ along the wire. The matrix is built once, with
+the field as a symbol.
+
+```mathematica
+wire = Sum[PlusHC[-Sum[cDag[i, s] ** c[i + 1, s], {s, $Spins}] +
+      1/2 (cDag[i, SpinUp] ** c[i + 1, SpinDown] - cDag[i, SpinDown] ** c[i + 1, SpinUp])], {i, 59}] +
+   Sum[1.7 nTotOp[i] + 2 B SzOp[i] + 0.4 PlusHC[Bdag[i]], {i, 60}];
+M = BdGMatrix[wire];
+lowest[field_] := Round[Sort[Abs[Eigenvalues[M /. B -> field]]][[{1, 3}]], 0.001];
+lowest /@ {0.2, 0.8}
+```
+
+```text
+{{0.294, 0.294}, {0., 0.305}}
+```
+
+At the smaller field the lowest energy is the gap; at the larger one there is a level at zero, with the gap above it. The transition is at $B^2=\mu^2+\Delta^2$, here $B=0.5$.
+
+## The self-consistent mean field
+
+`SelfConsistentState[H, h]` solves the Hartree–Fock–Bogoliubov equations of an interacting Hamiltonian on a finite cluster. The quadratic Hamiltonian $h$ gives the first guess, and with it the symmetry that is
+broken: here a staggered field, for the antiferromagnet of the Hubbard dimer. The magnetisation is $\sqrt{1/4-t^2/U^2}$.
+
+```mathematica
+dimer = -Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + 4/2 Sum[(nTotOp[i] - 1)^2, {i, 2}];
+antiferromagnet = SelfConsistentState[dimer, SzOp[1] - SzOp[2]];
+Round[{WickVEV[SzOp[2], antiferromagnet], Sqrt[1/4 - 1/16.]}, 0.0001]
+```
+
+```text
+{0.433, 0.433}
+```
+
+With an attractive interaction and a pairing for $h$ the same call gives the superconductor. The chemical potential is a term of the Hamiltonian, $-\mu\sum_in_i$; at half filling, with the interaction written
+$\frac U2\sum_i(n_i-1)^2$, it is zero.
+
+## A junction through a quantum dot
+
+The perturbation of `SchriefferWolff` need not conserve the number of electrons. Two superconductors, each with a quasiparticle of energy $g$, exchange pairs through a dot at fourth order in the tunnelling $w$:
+
+```mathematica
+s[i_, SpinUp] := (c[i, SpinUp] + cDag[i, SpinDown])/Sqrt[2];
+s[i_, SpinDown] := (c[i, SpinDown] - cDag[i, SpinUp])/Sqrt[2];
+V = w Sum[PlusHC[E^(I φ/4 If[i == 1, 1, -1]) cDag["d", r] ** s[i, r]], {i, 2}, {r, $Spins}];
+H0 = g (nTotOp[1] + nTotOp[2]) - U/2 nTotOp["d"] + U DOp["d"];
+energy = SchriefferWolff[{H0, V}, SingleOccupationProjector["d"] ** EmptyProjector[1, 2], {4}];
+Factor[Coefficient[Expand[TrigReduce[ExpToTrig[energy]]], Cos[φ]]]
+```
+
+$$\frac{6 w^4}{g (2 g+U)^2}$$
+
+The coefficient of $\cos\varphi$ is positive with a spin on the dot, and the ground state has the phase difference $\pi$ ([Spivak and Kivelson, 1991](https://doi.org/10.1103/PhysRevB.43.3740)); with an empty dot
+it is negative.
+
+## Green's functions
+
+`LehmannGreen` needs a Hamiltonian that conserves the number of electrons. With a pairing term one can diagonalise `FockMatrix[H, space]` on the whole Fock space; and when $S^z$ is conserved, the particle–hole
+transformation of the down spins turns the pairing into a hopping, for which `LehmannGreen` works.

@@ -286,6 +286,35 @@ spins = FockSector[FockSpace[Range[10]], "Sz" -> 0, "Counts" -> Table[{{c[i, Spi
 {252, -4.51545}
 ```
 
+## Entanglement
+
+`EntanglementEntropy[v, sector, sites]` is the von Neumann entropy of some sites in the state `v`, from their `ReducedDensityMatrix`, with the signs that come from the fermions of the other sites. A site of the Hubbard ring at
+half filling goes from the four states of a metal, $\log4$, to the two of a spin, $\log2$:
+
+```mathematica
+hubbardRing[U_] := -Sum[PlusHC[cDag[i, s] ** c[Mod[i, 6] + 1, s]], {i, 6}, {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 6}];
+six = FockSector[FockSpace[Range[6]], "N" -> 6, "Sz" -> 0];
+entropy[U_] := EntanglementEntropy[LowestStates[FockMatrix[N[hubbardRing[U]], six], 1][[2, 1]], six, {1}];
+Round[{entropy[0], entropy[4], entropy[100], Log[4.], Log[2.]}, 0.0001]
+```
+
+```text
+{1.3863, 1.2227, 0.698, 1.3863, 0.6931}
+```
+
+## Pauli strings
+
+`ToPauliStrings` writes an operator with the Pauli matrices of the Jordan–Wigner transformation, one for each mode of the space, as one does to put it on a quantum computer; `FromPauliStrings` is the inverse, and turns a spin chain into
+fermions. The hopping and the repulsion of a Hubbard dimer:
+
+```mathematica
+ToPauliStrings[-t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U DOp[1], FockSpace[{1, 2}]] // InputForm
+```
+
+```text
+<|"IIII" -> U/4, "IXZX" -> -1/2*t, "IYZY" -> -1/2*t, "IZII" -> -1/4*U, "XZXI" -> -1/2*t, "YZYI" -> -1/2*t, "ZIII" -> -1/4*U, "ZZII" -> U/4|>
+```
+
 ## Thermodynamics and the Green's function, with numbers
 
 With numbers the same functions work on larger clusters; at a temperature every sector is diagonalised in full. The

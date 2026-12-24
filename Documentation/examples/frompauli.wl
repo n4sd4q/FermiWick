@@ -1,0 +1,1 @@
+FromPauliStrings[<|"XX" -> J|>, FockSpace[{1, 2}, "Spins" -> None]] // InputForm

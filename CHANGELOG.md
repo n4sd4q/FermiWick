@@ -1,50 +1,25 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-12-24)
 
-- New: `SchriefferWolff[H, U, n]`, the effective Hamiltonian at large $U$ with one electron per site, to any order $n$ in the
-  other terms of $H$, in exact arithmetic: the exchange, the ring exchange and the further couplings of the Hubbard model,
-  written with `SdotS` (and `SdotScrossS`, when a flux breaks time reversal; with `SzOp`, `SpOp`, `SmOp` without the symmetry
-  under spin rotations). `{n}` gives the term of order $n$ alone. `SchriefferWolff[{H0, V}, P, n]` is the general form, with a
-  projector on the states at low energy: the Kondo model from that of Anderson, the $t$–$J$ model with its three-site terms, the
-  pairs of the attractive Hubbard model.
-- The modules of the matrices and of the Gutzwiller projectors load by themselves, when one of their functions is first used:
-  ``Needs["FermiWick`"]`` is enough.
-- `LehmannGreen[H, sector, modes]`: the Green's function in the ground state of a sector by the Lanczos recursion, on much
-  larger clusters than those whose Fock space can be diagonalised; `"Steps"` is the number of steps.
-- In `LehmannGreen` a mode may be a linear combination of the operators `c`: an orbital, a mode with given momentum.
-- New: `SpectralFunction[g, ω, η]`, $-\mathrm{Im}\,\mathrm{Tr}\,G(\omega+i\eta)/\pi$, for one frequency or for a list.
-- `N` acts on the coefficients of an expression and leaves the labels of its operators as they are: before, `N[c[1, s]]` was
-  `c[1., s]`, which is not a mode of any space.
-- A new guide in the wiki, *Effective Hamiltonians*, and in *Exact diagonalisation* the spectral function of larger clusters,
-  twisted boundary conditions and the clusters of the square lattice.
-- `LowestStates[H, 1]` finds the ground state of large sectors by the Lanczos recursion, much faster than the Arnoldi method of
-  `Eigensystem`; more than one state, by Arnoldi as before.
-- `FockMatrix` sums the matrix elements in batches: the matrix of the Hubbard model on twelve sites at half filling (853 776
-  states) needs 1 GB of memory instead of 7.
-- Documents: the chemical potential $\mu$ is a variable everywhere, as the temperature: the partition function $Z(T,\mu)$,
-  the grand potential and its derivatives (the particle number, the compressibility, the entropy, set to $\mu=0$, half
-  filling, only after differentiating), and the Green's function, which `LehmannGreen` computes with
-  `"ChemicalPotential" -> μ` (at zero temperature with `"Assumptions"` that put $\mu$ in the gap). The Green's function is
-  printed as a matrix between the modes, diagonal in the bonding and antibonding orbitals: at zero temperature in closed
-  form, $1/(z+\mu\pm t-\Sigma(z))$, and at a temperature as its poles with their Boltzmann weights, on the whole Fock space.
-  In the showcase, the wiki, the manual, the guided tour and the video (one card on the partition function, two on the
-  Green's function).
-- Some formulas of the README and of two pages of the wiki, which GitHub did not typeset, are read again.
-- The showcase and the manual have the look of the website: a page as a notebook on paper, without bands and boxes.
-- The website has a page of the functions, with a field to find one: what each does, as `?` prints it. The names in the code of
-  the examples link to it.
-- The demo video is the session of the README, as a notebook that writes itself; the mark printed when the package is loaded is
-  flat, as the logo.
-- The website and the README open with a result, Wick's theorem written out by `WickTeX`, and have a plainer look: the page
-  is set as a notebook on paper, with the typefaces of the manual in the page itself, the labels of the cells in the margin
-  and one colour. The logo is flat.
-- New examples in the README: the superexchange $J=4t^2/U$ from two hops between singly occupied sites, the scalar chirality
-  $24 t^3\sin\Phi/U^2$ from three hops around a triangle with a flux, and the spectral function of a six-site Hubbard ring, from
-  the free electrons to the Mott insulator.
-- A product `**` of numbers, left when values are put in place of operators (`nTotOp[_] -> 1` for one electron per site), is
-  their ordinary product in `NormalOrder`, `ToSpinChargeBasis`, `WickVEV` and the other functions; before, `1 ** 1` was kept.
-- `Development/check_docs.sh` runs the showcase, the manual, the tour and the README at the same time.
+- New: `SchriefferWolff[H, U, n]`, the effective Hamiltonian at large $U$ with one electron per site, to any order $n$ in the other terms of $H$, in
+  exact arithmetic: the exchange, the ring exchange and the further couplings of the Hubbard model, written with `SdotS` (and `SdotScrossS`, when a flux
+  breaks time reversal). `{n}` gives the term of order $n$ alone. `SchriefferWolff[{H0, V}, P, n]` is the general form, with a projector on the states at low
+  energy, or a `FockSector` that contains them: the Kondo model from that of Anderson, the *t*–*J* model with its three-site term, orbitals with spin–orbit
+  coupling, SU($N$) flavours, spinless modes, perturbations that do not conserve the number of electrons.
+- New: `EquationsOfMotion` and `LindbladVEV`, the equations of motion of the averages with the Lindblad equation, and their steady state, with symbols.
+- New: `BdGMatrix`, the Bogoliubov–de Gennes matrix of a quadratic Hamiltonian; `GaussianState[h]`, its ground state or thermal state; `SelfConsistentState`, the
+  self-consistent mean field of an interaction.
+- New: `ToPauliStrings` and `FromPauliStrings`, the Jordan–Wigner transformation; `ReducedDensityMatrix` and `EntanglementEntropy`.
+- `LehmannGreen[H, sector, modes]`: the Green's function in the ground state of a sector by the Lanczos recursion, on much larger clusters than those whose Fock
+  space can be diagonalised. A mode may be a linear combination of the operators `c`: an orbital, a mode with given momentum. New: `SpectralFunction[g, ω, η]`.
+- `LowestStates[H, 1]` finds the ground state of large sectors by the Lanczos recursion; `FockMatrix` sums the matrix elements in batches, with much less memory.
+- The modules of the matrices and of the Gutzwiller projectors load by themselves, when one of their functions is first used: ``Needs["FermiWick`"]`` is enough.
+- `DefineOperator` without a display gives the operator its name with the sites as indices (it was left unevaluated, and the operator was taken for a number); operators are
+  recognised also when the coefficients are approximate numbers.
+- `N` acts on the coefficients of an expression and leaves the labels of its operators as they are. A product `**` of numbers is their ordinary product.
+- Documents: the README and the website have new examples (the Kitaev exchange, the sign of a Josephson coupling, Majorana modes, the resistance of a chain); new guides on effective
+  Hamiltonians, superconductors and open systems; in the documents the chemical potential is a variable everywhere, as the temperature. The website has a page of the functions, with a search.
 
 ## 0.6.0 (2026-11-12)
 

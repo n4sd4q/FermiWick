@@ -233,3 +233,29 @@ With[{ph = ParticleHoleOperator[space]}, Max[Abs[ph . FockMatrix[c[1, "\[UpArrow
 
 (* ::Example:: sectorblock text *)
 SectorBlock[FockMatrix[DOp[1] + DOp[2], space], sec] == FockMatrix[DOp[1] + DOp[2], sec]
+
+(* ::Example:: bdg *)
+dots = e (cDag[1] ** c[1] + cDag[2] ** c[2]) + PlusHC[t cDag[1] ** c[2] + d cDag[1] ** cDag[2]];
+BdGMatrix[dots]
+
+(* ::Example:: quadraticstate *)
+WickVEV[c[1] ** c[2], GaussianState[dots /. {e -> 0., t -> 1., d -> 1/2}, "Temperature" -> 1]]
+
+(* ::Example:: selfconsistent *)
+dimerU4 = -Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + 2 Sum[(nTotOp[i] - 1)^2, {i, 2}];
+Round[WickVEV[#, SelfConsistentState[dimerU4, SzOp[1] - SzOp[2]]] & /@ {SzOp[1], SzOp[2]}, 0.0001]
+
+(* ::Example:: lindblad *)
+level = e cDag[1] ** c[1];
+LindbladVEV[cDag[1] ** c[1], level, {{a, cDag[1]}, {b, c[1]}}]
+
+(* ::Example:: entanglement *)
+twoSites = FockSector[FockSpace[{1, 2}], "N" -> 2, "Sz" -> 0];
+singlet = (BasisState[twoSites, {1, 0, 0, 1}] - BasisState[twoSites, {0, 1, 1, 0}])/Sqrt[2];
+EntanglementEntropy[singlet, twoSites, {1}]
+
+(* ::Example:: paulistrings text *)
+ToPauliStrings[U DOp[1], FockSpace[{1}]] // InputForm
+
+(* ::Example:: frompauli text *)
+FromPauliStrings[<|"XX" -> J|>, FockSpace[{1, 2}, "Spins" -> None]] // InputForm
