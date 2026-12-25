@@ -193,6 +193,13 @@ GreenMatrix[g, 0.5 I]
 gT = LehmannGreen[dimer, space, {c[1, "\[UpArrow]"]}, "Temperature" -> 1/2, "ChemicalPotential" -> 0];
 {gT["GrandPotential"], Length[gT["Poles"]], Total[gT["Residues"]]}
 
+(* ::Example:: focksymmetries text *)
+chain = -Sum[PlusHC[cDag[i, s] ** c[Mod[i, 6] + 1, s]], {i, 6}, {s, $Spins}] +
+   2 Sum[(nTotOp[i] - 1)^2, {i, 6}];
+zero = FockSector[FockSpace[Range[6]], "N" -> 6, "Sz" -> 0,
+   "Symmetries" -> {(Mod[#, 6] + 1 &) -> 1}];
+{zero["Dimension"], First[LowestStates[chain, zero, 2]]}
+
 (* ::Example:: lehmannatom *)
 atom = U/2 (nTotOp[1] - 1)^2;
 FullSimplify[GreenMatrix[LehmannGreen[atom, FockSpace[{1}], {c[1, "\[UpArrow]"]}, "Temperature" -> T,

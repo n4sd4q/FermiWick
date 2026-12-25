@@ -44,6 +44,8 @@ the hats marking the operators left out: the result has the expectation value an
 The modes of a `FockSpace` are numbered site by site, then orbital, with the spin fastest (↑ before ↓). The basis
 states are the occupation vectors, mode 1 the most significant bit, and the ladder operators are the Jordan–Wigner
 matrices $c_m=Z\otimes\cdots\otimes Z\otimes\sigma^-\otimes1\otimes\cdots$, with $Z$ on the modes before $m$.
+A permutation $T$ of the sites (`"Symmetries"` of `FockSector`) acts as $T\thinspace c^\dagger_{i\sigma}\thinspace T^{-1}=c^\dagger_{T(i)\sigma}$, and the translation by one site
+multiplies a state of momentum $k$ by $e^{-ik}$.
 `LehmannGreen` gives the Lehmann sum over the whole Fock space,
 
 $$G_{ab}(z)=\sum_{nm}(w_n+w_m)\thinspace \frac{\langle n|c_a|m\rangle\langle m|c^\dagger_b|n\rangle}{z-E_m+E_n},$$

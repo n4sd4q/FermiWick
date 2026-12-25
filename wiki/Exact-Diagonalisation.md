@@ -193,12 +193,13 @@ Chop[StateToKet[sector, First[states]]]
 
 ## A Hubbard ring
 
-Ten sites at half filling, a sector of 63 504 states; the spin correlations from site 1 alternate in sign:
+Ten sites at half filling, a sector of 63 504 states. `LowestStates[H, sector, k]` takes the expression of the Hamiltonian; the spin correlations from site 1
+alternate in sign:
 
 ```mathematica
 ring[L_] := -Sum[PlusHC[cDag[i, s] ** c[Mod[i, L] + 1, s]], {i, L}, {s, $Spins}] + 4 Sum[DOp[i], {i, L}];
 ringSector = FockSector[FockSpace[Range[10]], "N" -> 10, "Sz" -> 0];
-{energies, states} = LowestStates[FockMatrix[ring[10], ringSector], 1];
+{energies, states} = LowestStates[ring[10], ringSector, 1];
 Table[FockExpectation[SdotS[1, 1 + d], First[states], ringSector], {d, 5}]
 ```
 
@@ -206,8 +207,31 @@ Table[FockExpectation[SdotS[1, 1 + d], First[states], ringSector], {d, 5}]
 {-0.322566, 0.103488, -0.107313, 0.0724331, -0.0859561}
 ```
 
-A ring of twelve sites has 853 776 states. Above `$FockDenseLimit` the ground state is found by the Lanczos recursion, and
-several states by Arnoldi, with degenerate multiplets complete.
+Above `$FockDenseLimit` the ground state is found by the Lanczos recursion, and several states by Arnoldi, with degenerate multiplets complete. When $H$ conserves the number of
+electrons of each spin, as here, the ground state does not need the matrix of $H$: a state is itself a matrix, with the configurations of the spins down on the rows and those of the
+spins up on the columns, and each hopping acts on one side of it.
+
+### Momentum
+
+The translation $T$ by one site leaves the ring as it is, and its eigenstates have a momentum, $T\thinspace|\psi\rangle=e^{-ik}\thinspace|\psi\rangle$. With
+`"Symmetries" -> {T -> λ}` a sector contains only the states that $T$ multiplies by $\lambda$; $T$ is given as a function from site to site. The number of states becomes ten times
+smaller. The lowest energy at each momentum $k=2\pi n/10$, measured from the ground state:
+
+```mathematica
+next = Mod[#, 10] + 1 &;
+momentum[n_] := FockSector[FockSpace[Range[10]], "N" -> 10, "Sz" -> 0, "Symmetries" -> {next -> E^(-2 Pi I n/10)}];
+lowest = Table[First[First[LowestStates[ring[10], momentum[n], 1]]], {n, 0, 5}];
+{momentum[0]["Dimension"], lowest - First[lowest]}
+```
+
+```text
+{6352, {0., 0.766258, 1.3001, 1.41236, 1.05873, 0.399468}}
+```
+
+The energies rise from $k=0$ and fall again towards $k=\pi$: it is the arch of the spin excitations of a chain
+([des Cloizeaux and Pearson, 1962](https://doi.org/10.1103/PhysRev.128.2131)). Other symmetries can be given together with the translation, such as a reflection, as long as a state
+can have all the eigenvalues: a reflection reverses the momentum, and goes with $k=0$ and $k=\pi$ only. `FockExpectation`, `StateToKet`, `EntanglementEntropy` and the other
+functions take a sector with symmetries as any other.
 
 ## The spectral function of a larger cluster
 
@@ -228,7 +252,7 @@ SpectralFunction[#, {-3., 0., 3.}, 0.2] & /@ bands
 ```
 
 At $k=0$ the weight is below the gap, at $k=\pi$ above it, at $k=\pi/2$ half and half. The number of steps of the recursion is
-`"Steps"` (200): more of them for a smaller broadening.
+`"Steps"` (200): more of them for a smaller broadening. In a sector with a momentum $K$ the recursion runs among the states of momentum $K-k$ and $K+k$ alone.
 
 ### Momenta between those of the cluster
 
@@ -257,21 +281,46 @@ sites and may be tilted with respect to the bonds. Not all are good at half fill
 | 8 | (2, 2) | |
 | 9 | (3, 0) | an odd number of electrons, and a period of three sites: no antiferromagnetic order |
 | 10 | (3, 1) | |
-| 16 | (4, 0) | 1.7×10⁸ states: it needs the symmetries of the lattice, which are not used here |
+| 16 | (4, 0) | 1.7×10⁸ states, or 1.3×10⁶ with the symmetries of the square |
 
-So the clusters to use are those of eight and of ten sites. Ten is the easier one to write: numbering the sites along a row, the
+One begins with eight or ten sites. Ten are the easier ones to write: numbering the sites along a row, the
 neighbours of the site $i$ are $i\pm1$ on its row and $i\pm3$ on its column, all modulo 10:
 
 ```mathematica
 ten[{kx_, ky_}] := -Sum[PlusHC[E^(I kx) cDag[i, s] ** c[Mod[i + 1, 10], s] + E^(I ky) cDag[i, s] ** c[Mod[i + 3, 10], s]],
      {i, 0, 9}, {s, $Spins}] + 4 Sum[(nTotOp[i] - 1)^2, {i, 0, 9}];
 half = FockSector[FockSpace[Range[0, 9]], "N" -> 10, "Sz" -> 0];
-{half["Dimension"], First[First[LowestStates[FockMatrix[N[ten[{0, 0}]], half], 1]]]}
+{half["Dimension"], First[First[LowestStates[ten[{0, 0}], half, 1]]]}
 ```
 
 ```text
 {63504, -5.10409}
 ```
+
+### Sixteen sites
+
+The square of $4\times4$ sites has 128 symmetries, sixteen translations with the eight rotations and reflections of a square, and at half filling its ground state is even under all of
+them. The sites are pairs of coordinates, and `Reverse` exchanges the two axes:
+
+```mathematica
+sites = Tuples[Range[0, 3], 2];
+square = -Sum[PlusHC[cDag[Mod[r + d, 4], s] ** c[r, s]], {r, sites}, {d, {{1, 0}, {0, 1}}}, {s, $Spins}] +
+   4 Sum[(nTotOp[r] - 1)^2, {r, sites}];
+even = {(Mod[# + {1, 0}, 4] &) -> 1, (Mod[# + {0, 1}, 4] &) -> 1, ({#[[1]], Mod[-#[[2]], 4]} &) -> 1, Reverse -> 1};
+sixteen = FockSector[FockSpace[sites], "N" -> 16, "Sz" -> 0, "Symmetries" -> even];
+{{energy}, {state}} = LowestStates[square, sixteen, 1];
+{sixteen["Dimension"], energy, Table[FockExpectation[SdotS[{0, 0}, r], state], {r, {{1, 0}, {1, 1}, {2, 1}, {2, 2}}}]}
+```
+
+```text
+{1297076, -8.46888, {-0.285258, 0.175827, -0.186643, 0.162877}}
+```
+
+The spins are ordered as on a chessboard, up to the farthest site. A sector with more than `$FockMatrixLimit` states, before its symmetries, is not listed, and its ground state is a `FockState`: a matrix,
+as above, with one column for each set of equivalent configurations. `LehmannGreen[H, sector, modes]` works in the same way, for modes with one spin; the figure of the
+[front page](https://n4sd4q.github.io/FermiWick/) is made with it.
+
+With coordinates as sites, `DOp[{1, 2}]` and the projectors of [Gutzwiller projectors](Gutzwiller-Projectors) read the list as the two sites 1 and 2; `nTotOp`, `SzOp`, `SdotS` and `c` read it as one site.
 
 ## A spin model, in its own space
 

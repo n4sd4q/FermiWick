@@ -15,6 +15,7 @@ Needs["FermiWick`"]
 | solve a mean field self-consistently | `SelfConsistentState` |
 | find the quasiparticles of a quadratic Hamiltonian, or its state | `BdGMatrix`, `GaussianState` |
 | solve a cluster exactly | `FockMatrix`, `LowestStates`, `FockExpectation` |
+| keep the states with given numbers, momentum or parity | `FockSector` |
 | find the steady state of an open system | `LindbladVEV`; `EquationsOfMotion` |
 | find the entanglement of some sites | `EntanglementEntropy`, `ReducedDensityMatrix` |
 | write an operator with Pauli matrices | `ToPauliStrings` (and back: `FromPauliStrings`) |
@@ -69,11 +70,10 @@ $$0$$
 
 ## How large a cluster can I diagonalise?
 
-Sectors of up to about a million states. For the Hubbard model at half filling these are clusters of up to twelve sites, in one
-dimension or in two: 4900 states for eight sites, 63 504 for ten, 853 776 for twelve. The ground state of twelve sites fits in
-about one GB of memory; its Green's function needs the matrices with one electron more and one less too, so that ten sites are more
-comfortable. Sixteen sites (4×4) would have 1.7×10⁸ states: lattice symmetries (momentum, point group), which would be needed
-there, are not used.
+For the Hubbard model at half filling a sector has 4900 states with eight sites, 63 504 with ten, 853 776 with twelve, 1.7×10⁸ with sixteen. A matrix can be built for up to about a million
+states. Beyond that, when the Hamiltonian conserves the number of electrons of each spin, `LowestStates[H, sector, 1]` and `LehmannGreen[H, sector, modes]` do without it, and `"Symmetries"` make the
+sector smaller: on sixteen sites (4×4) the ground state needs less than one GB of memory with the symmetries of the square, and the Green's function at a momentum that has none of them about two
+([Exact diagonalisation](Exact-Diagonalisation#sixteen-sites)).
 
 ## Why eight and ten sites on a square lattice, and not nine?
 

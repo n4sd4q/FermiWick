@@ -296,6 +296,11 @@ bit by bit and indexed through the combinatorial number system, so that time and
 sectors without fixed $N$ need the whole space and are allowed up to \texttt{\$FockFullLimit} modes (24).
 \fn{ClearFockCache[]} forgets the sectors built so far.}
 \example{focksector}
+\fncont{With \texttt{"Symmetries" -> \{T -> $\lambda$, \dots\}} a sector contains only the states that each permutation $T$ of the sites, $T c^\dagger_iT^{-1}=c^\dagger_{T(i)}$, multiplies by its eigenvalue
+$\lambda$. $T$ is a function site $\to$ site, a list with the images of the sites or a list of rules; the translation by one site multiplies a state of momentum $k$ by $e^{-ik}$. The states are the
+combinations of the configurations that the group of the $T$'s carries into each other, and every function of this section takes such a sector as any other. The ring of six sites at zero momentum, and its two
+lowest energies:}
+\example{focksymmetries}
 \fnentry{FockMatrix}{\fn{FockMatrix[expr, target]} is the matrix of an expression of FermiWick: ladder operators, local and
 composite operators, operators defined with \fn{DefineOperator} (also \fn{GutzwillerProjector}), products with
 \texttt{**} in the order written (no normal order is needed), coefficients numbers or symbols. \texttt{target} is a space,
@@ -316,9 +321,12 @@ order; \fn{BasisState[target, occupations]} is the basis vector with the given o
 \fnentry{SpinSquared}{\fn{SpinSquared[target]} is $\mathbf S^2$ of the whole space or of a sector (two spins), built from
 $S^+$ and $S^z$: faster than the matrix of $\sum_{ij}\mathbf S_i\cdot\mathbf S_j$.}
 \example{spinsquared}
-\fnentry{LowestStates}{\fn{LowestStates[H, k]} gives \texttt{\{energies, vectors\}} of the $k$ lowest eigenstates of a
+\fnentry{LowestStates, FockState}{\fn{LowestStates[H, k]} gives \texttt{\{energies, vectors\}} of the $k$ lowest eigenstates of a
 Hermitian matrix: dense up to dimension \texttt{\$FockDenseLimit} (3000); above, the ground state ($k=1$) by the Lanczos
-recursion, and more states by Arnoldi from several starting vectors, so that degenerate multiplets are complete.}
+recursion, and more states by Arnoldi from several starting vectors, so that degenerate multiplets are complete.
+\fn{LowestStates[H, sector, k]} takes an expression of the package. When $H$ conserves the number of electrons of each spin, the ground state of a sector with fixed $N$ and $S^z$ is found
+without the matrix of $H$: a state is a matrix, the configurations of one spin by those of the other, on which each hopping acts from one side. A sector with more than
+\texttt{\$FockMatrixLimit} states ($2\times10^6$, without its symmetries) is not listed, and its ground state is a \fn{FockState}, which \fn{FockExpectation[expr, state]} takes.}
 \example{lowest}
 \fnentry{LehmannGreen, GreenMatrix}{\fn{LehmannGreen[H, space, modes]} is the single-particle Green's function on the whole
 Fock space, in the Lehmann representation,
@@ -343,8 +351,8 @@ depend on the temperature:}
 \example{lehmannatom}
 \fncont{A mode may be a linear combination of the operators \fn{c}, for instance an orbital or a mode with given momentum. With a
 sector in place of the space, \fn{LehmannGreen[H, sector, modes]} is the Green's function in the ground state of that sector, by the
-Lanczos recursion: it needs matrices on the sector and on its neighbours only, and reaches much larger clusters. \texttt{"Steps"} (200)
-is the number of steps; a smaller broadening asks for more. The mode of momentum $\pi/3$ of a ring of six sites without interaction
+Lanczos recursion: it needs matrices on the sector and on its neighbours only, or none when $H$ conserves the number of electrons of each spin, and reaches much larger clusters. \texttt{"Steps"} (200)
+is the number of steps; a smaller broadening asks for more. In a sector with symmetries a mode leads to the states with the symmetries that it has: a mode of given momentum has the translations. The mode of momentum $\pi/3$ of a ring of six sites without interaction
 has one pole, at $-2\cos(\pi/3)$:}
 \example{lehmannsector}
 \fncont{Other options: \texttt{"N"} (the particle numbers that carry weight, \texttt{All}), \texttt{"UseSz"} (sectors of $S^z$
