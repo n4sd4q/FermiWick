@@ -45,7 +45,7 @@ it, or \texttt{\$Failed} with a message.} The test suite runs with
   \texttt{SpinUp}, \texttt{SpinDown} or a symbol, split into $\uparrow$ and $\downarrow$ when needed. Generic labels (orbitals,
   momenta, \dots) are compared with \texttt{KroneckerDelta}, which is kept and substituted in what it multiplies.
 \item \textbf{Products.} \texttt{a ** b} is the product in the given order; \texttt{a \textperiodcentered{} b} (\texttt{\textbackslash[CenterDot]})
-  is the product brought to normal order. Scalars (anything free of operators) factor out.
+  is the same operator brought to normal order, contractions included (it is not $:\!ab\!:$). Scalars (anything free of operators) factor out.
 \item \textbf{Normal order.} All $c^\dagger$ to the left of all $c$; results are expanded sums of monomials.
 \item \textbf{Contractions.} One amplitude for each: the hopping $\chi^{\sigma\sigma'}_{ij}=\langle c^\dagger_{i\sigma}c_{j\sigma'}\rangle$,
   \fn{\textbackslash[Chi][i, j, s, t]}, and the pairing $\Delta^{\sigma\sigma'}_{ij}=\langle c_{i\sigma}c_{j\sigma'}\rangle$,
@@ -103,7 +103,7 @@ operator itself. Here the hopping of the example above and an operator that anni
 \section{Products and bases}
 \fnentry{NormalOrder}{Brings an expression to normal order. Products are separated site by site: each factor acts on one
 site and is even or odd, so the sites are reordered with the fermion sign only and each site is reduced once.}
-\fnentry{CenterDot}{\texttt{a \textperiodcentered{} b \textperiodcentered{} \dots} is the normal-ordered product.}
+\fnentry{CenterDot}{\texttt{a \textperiodcentered{} b \textperiodcentered{} \dots} is the product brought to normal order, contractions included.}
 \example{centerdot}
 \fnentry{OperatorCommutator, OperatorAnticommutator}{$ab-ba$ and $ab+ba$, in normal order.}
 \example{anticommutator}

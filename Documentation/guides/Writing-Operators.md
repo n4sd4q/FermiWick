@@ -9,7 +9,7 @@ Needs["FermiWick`"]
 
 `c[i, s]` annihilates a fermion on site `i` with spin `s`, and `cDag[i, s]` creates it. The spin is `SpinUp`, `SpinDown`
 (shown as ↑ and ↓) or a symbol; the site is a number, a symbol, or an expression such as `d[i, m]`, the orbital `m` of the
-atom `i` (a list stands for several sites). `**` multiplies in the order written, and `NormalOrder` brings every creator to
+atom `i` (a list, such as `{x, y}`, is one site too; only in `DOp` and in the projectors it stands for several). `**` multiplies in the order written, and `NormalOrder` brings every creator to
 the left:
 
 ```mathematica
@@ -18,7 +18,7 @@ NormalOrder[c[1, SpinUp] ** cDag[1, SpinUp]]
 
 $$1-c^\dagger_{1\uparrow}c_{1\uparrow}$$
 
-`a · b` (typed `\[CenterDot]`, or `Esc . Esc`) is the product already in normal order.
+`a · b` (typed `\[CenterDot]`, or `Esc . Esc`) is the same operator already in normal order: the contractions are kept, as here, and it is not `:ab:`, which drops them.
 
 ## Sums, and sites as symbols
 

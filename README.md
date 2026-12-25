@@ -81,13 +81,13 @@ In a notebook the package looks for a newer release on GitHub once a day; `$Ferm
   $\mathbf S_i\cdot\mathbf S_j$, the chirality, user-defined operators.
 - **Wick's theorem.** Expectation values of products of any length in a Gaussian state, declared by its symmetries or by rules, with normal and anomalous
   contractions.
-- **Mean field.** The quadratic operator that has the same average and the same first variation as a given one in a Gaussian state (Hartree–Fock–Bogoliubov), for any
-  number of fermions; its self-consistent state; the Bogoliubov–de Gennes matrix of a quadratic Hamiltonian; Gutzwiller projectors in the Gutzwiller approximation.
+- **Mean field.** The quadratic operator that has the same average and the same first variation as a given one in a Gaussian state (Hartree–Fock–Bogoliubov), for products
+  of any number of operators; its self-consistent state; the Bogoliubov–de Gennes matrix of a quadratic Hamiltonian; Gutzwiller projectors in the Gutzwiller approximation.
 - **Effective Hamiltonians.** The Schrieffer–Wolff transformation on a degenerate low-energy subspace of the large part of $H$, to the order one asks for: exchange and ring exchange,
   Kondo coupling, *t*–*J* model, multi-orbital superexchange, SU(*N*) flavours. The large part must be diagonal in the occupations: Hund's exchange enters as a perturbation.
 - **Exact diagonalisation.** The same expressions as sparse matrices on a Fock space, or on its states with given $N$, $S^z$, momentum or parity: spectra, correlations,
-  Green's functions, dynamical structure factors and entanglement, up to the 4×4 Hubbard model at half filling; on smaller clusters, diagonalised in full, thermodynamics and
-  Green's functions at any temperature.
+  Green's functions, dynamical structure factors and entanglement. In the largest sectors, up to the 4×4 Hubbard model at half filling, the ground state alone, found without the matrix of $H$, with its
+  correlations and Green's functions; on small clusters, diagonalised in full, thermodynamics and Green's functions at any temperature.
 - **Open systems and qubits.** The steady state of the Lindblad equation, with symbols; the Jordan–Wigner transformation into Pauli strings.
 - **LaTeX.** Any result, and Wick's theorem written out with its contractions drawn.
 
@@ -178,8 +178,8 @@ All of them are in the guide [Conventions](https://n4sd4q.github.io/FermiWick/gu
 
 * `c[i, s]` annihilates a fermion on site `i` with spin `s` (`SpinUp`, `SpinDown` or a symbol). Different symbolic sites
   are different sites.
-* `a ** b` is the product in the given order; `a · b` (`\[CenterDot]`) is the product in normal order, with every
-  `cDag` to the left of every `c`.
+* `a ** b` is the product in the given order; `a · b` (`\[CenterDot]`) is the same operator written in normal order, with every
+  `cDag` to the left of every `c` and the contractions kept (it is not `:ab:`).
 * A Gaussian state has one amplitude for each contraction, the hopping $\chi_{ij}^{\sigma\sigma'}=\langle c_{i\sigma}^\dagger c_{j\sigma'}\rangle$
   and the pairing $\Delta_{ij}^{\sigma\sigma'}=\langle c_{i\sigma}c_{j\sigma'}\rangle$; a symmetry removes indices: with $S^z$ conserved
   $\chi^\sigma_{ij}$ and $\Delta_{ij}^{\uparrow\downarrow}$, $\Delta_{ij}^{\downarrow\uparrow}$, with SU(2) $\chi_{ij}$ and the singlet

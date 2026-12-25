@@ -5,8 +5,8 @@ gives them with every function.
 
 - `c[i, s]` annihilates a fermion on site `i` with spin `s`, `cDag[i, s]` creates it; $\\{c_{i\sigma},c^\dagger_{j\sigma'}\\}=\delta_{ij}\delta_{\sigma\sigma'}$.
   The spin is `SpinUp` (↑), `SpinDown` (↓) or a symbol. Different symbolic sites are different sites.
-- `a ** b` is the product in the order written; `a · b` (`\[CenterDot]`) the product in normal order, every `cDag` to the
-  left of every `c`.
+- `a ** b` is the product in the order written; `a · b` (`\[CenterDot]`) the same operator in normal order, every `cDag` to the
+  left of every `c`, with the contractions kept (it is not `:ab:`).
 - Local operators: $n_{i\sigma}=c^\dagger_{i\sigma}c_{i\sigma}$, $n_i=n_{i\uparrow}+n_{i\downarrow}$,
   $\mathbf S_i=\frac12\sum_{\sigma\sigma'}c^\dagger_{i\sigma}\boldsymbol\sigma_{\sigma\sigma'}c_{i\sigma'}$,
   $S_i^+=c^\dagger_{i\uparrow}c_{i\downarrow}$, $D_i=n_{i\uparrow}n_{i\downarrow}$, $B_i=c_{i\downarrow}c_{i\uparrow}$,

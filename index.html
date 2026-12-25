@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FermiWick: Mean field, effective Hamiltonians and spectra of fermion models</title>
-<meta name="description" content="A Mathematica package for models of interacting fermions, with spin, orbitals and other labels. From a Hamiltonian in second quantisation it derives the Hartree–Fock–Bogoliubov mean field, the effective Hamiltonian on a low-energy subspace by the Schrieffer–Wolff transformation, to the order one asks for, and the spectrum and the Green’s functions of a cluster; averages follow from Wick’s theorem, and the coefficients can be symbols.">
+<meta name="description" content="A Mathematica package for models of interacting fermions, with spin, orbitals and other labels. From a second-quantised Hamiltonian it derives the Hartree–Fock–Bogoliubov mean field, the effective Hamiltonian on a low-energy subspace (Schrieffer–Wolff), to any order, and the spectrum and Green’s functions of a cluster. Averages in a Gaussian state follow from Wick’s theorem. Coefficients can be symbols, except in numerical solutions.">
 <meta property="og:title" content="FermiWick: Mean field, effective Hamiltonians and spectra of fermion models">
-<meta property="og:description" content="A Mathematica package for models of interacting fermions, with spin, orbitals and other labels. From a Hamiltonian in second quantisation it derives the Hartree–Fock–Bogoliubov mean field, the effective Hamiltonian on a low-energy subspace by the Schrieffer–Wolff transformation, to the order one asks for, and the spectrum and the Green’s functions of a cluster; averages follow from Wick’s theorem, and the coefficients can be symbols.">
+<meta property="og:description" content="A Mathematica package for models of interacting fermions, with spin, orbitals and other labels. From a second-quantised Hamiltonian it derives the Hartree–Fock–Bogoliubov mean field, the effective Hamiltonian on a low-energy subspace (Schrieffer–Wolff), to any order, and the spectrum and Green’s functions of a cluster. Averages in a Gaussian state follow from Wick’s theorem. Coefficients can be symbols, except in numerical solutions.">
 <meta property="og:url" content="https://n4sd4q.github.io/FermiWick/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://n4sd4q.github.io/FermiWick/Logo/social_preview.png">
@@ -362,7 +362,7 @@ html { overflow-anchor: none; }                          /* when a shorter examp
   .stage { min-height: min(100svh - 62px, 8.4rem); }
   .stage .cover { display: block; padding: 0.4rem 0.3rem 0.4rem var(--edge); }
   .stays { position: sticky; top: 0.2rem; }                /* and they stay there beside a long example */
-  .stage h1 { --title: clamp(0.5rem, 7.8svh, 0.78rem); }
+  .stage h1 { --title: clamp(0.5rem, 7.8svh, var(--most, 0.78rem)); }
   .stage .lead { margin-top: 0.2rem; font-size: clamp(16px, 0.182rem, 22px); line-height: 1.4; }
   .over { margin-top: 0.28rem; }
   .stage .cover ul { margin-top: 0.1rem; font-size: max(15.5px, 0.176rem); }
@@ -379,7 +379,7 @@ html { overflow-anchor: none; }                          /* when a shorter examp
   .stage .plate .comment { margin-top: 0.24rem; }
   .stage .plate .label { margin-bottom: 0.7em; }
   .stage .plate .result > .drawn { max-height: none; }
-  .stage .plate:first-child:not(.tall) .result > .drawn { max-height: max(2.7rem, 100svh - 62px - 5.3rem); }          /* the first screen holds the first example whole */
+  .stage .plate:first-child:not(.tall) .result > .drawn { max-height: max(2.7rem, 100svh - 62px - 5.5rem); }          /* the first screen holds the first example whole */
   .turns { display: none; }
 
   /* what the package does, in two columns: the installation is one turn of the wheel away */
@@ -418,7 +418,7 @@ html { overflow-anchor: none; }                          /* when a shorter examp
 </svg>FermiWick</a>
 <div class="links"><a href="#what-it-does">What it does</a><a class="more" href="guides/index.html">Guides</a><a class="more" href="manual/index.html">Manual</a><a class="more" href="guides/functions.html">Functions</a><a class="more" href="https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf">Showcase</a><a class="less" href="#documentation">Documentation</a><a href="https://github.com/n4sd4q/FermiWick">GitHub</a></div><div class="relatives"><div><a href="../Summa/index.html">Summa</a><a href="../FunctionalDiagrams/index.html">FunctionalDiagrams</a></div></div><a class="button" href="#install">Install</a></nav>
 <header class="opening stage" id="examples">
-<div class="cover on-main"><div class="stays"><h1 style="--longest:12">Mean field, effective Hamiltonians and spectra of fermion models</h1><p class="lead">A Mathematica package for models of interacting fermions, with spin, orbitals and other labels. From a Hamiltonian in second quantisation it derives the Hartree–Fock–Bogoliubov mean field, the effective Hamiltonian on a low-energy subspace by the Schrieffer–Wolff transformation, to the order one asks for, and the spectrum and the Green’s functions of a cluster; averages follow from Wick’s theorem, and the coefficients can be symbols.</p><nav aria-label="Examples"><p class="over"><span>What you get</span> <span>An example</span></p><ul class="contents tasks"><li><a href="#opening"><b>Exact diagonalisation of a cluster</b> <span>Hubbard model, square lattice</span></a></li><li><a href="#ring-exchange-on-a-plaquette"><b>Schrieffer–Wolff at half filling</b> <span>Ring exchange on a plaquette</span></a></li><li><a href="#the-hubbard-chain-at-sixth-order"><b>Schrieffer–Wolff at higher order</b> <span>The Hubbard chain at sixth order</span></a></li><li><a href="#stripes-in-the-doped-hubbard-model"><b>Unrestricted Hartree–Fock</b> <span>Stripes in the Hubbard model</span></a></li><li><a href="#the-t-j-model-with-its-three-site-term"><b>Schrieffer–Wolff with doping</b> <span>t–J model with three-site term</span></a></li><li><a href="#parton-mean-field"><b>Averages by Wick’s theorem</b> <span>Parton mean field</span></a></li><li><a href="#ferromagnetism-on-a-plaquette"><b>Exact spectrum in closed form</b> <span>Nagaoka ferromagnetism</span></a></li><li><a href="#kitaev-exchange-from-spin-orbit-coupling"><b>Multi-orbital superexchange</b> <span>Kitaev exchange</span></a></li><li><a href="#current-through-a-double-quantum-dot"><b>Steady state, Lindblad equation</b> <span>A double quantum dot</span></a></li></ul></nav></div></div>
+<div class="cover on-main"><div class="stays"><h1 style="--most:0.66rem;--longest:12">Mean field, effective Hamiltonians and spectra of fermion models</h1><p class="lead">A Mathematica package for models of interacting fermions, with spin, orbitals and other labels. From a second-quantised Hamiltonian it derives the Hartree–Fock–Bogoliubov mean field, the effective Hamiltonian on a low-energy subspace (Schrieffer–Wolff), to any order, and the spectrum and Green’s functions of a cluster. Averages in a Gaussian state follow from Wick’s theorem. Coefficients can be symbols, except in numerical solutions.</p><nav aria-label="Examples"><p class="over"><span>What you get</span> <span>An example</span></p><ul class="contents tasks"><li><a href="#opening"><b>Exact diagonalisation of a cluster</b> <span>Hubbard model, square lattice</span></a></li><li><a href="#ring-exchange-on-a-plaquette"><b>Schrieffer–Wolff at half filling</b> <span>Ring exchange on a plaquette</span></a></li><li><a href="#the-hubbard-chain-at-sixth-order"><b>Schrieffer–Wolff at higher order</b> <span>The Hubbard chain at sixth order</span></a></li><li><a href="#stripes-in-the-doped-hubbard-model"><b>Unrestricted Hartree–Fock</b> <span>Stripes in the Hubbard model</span></a></li><li><a href="#the-t-j-model-with-its-three-site-term"><b>Schrieffer–Wolff with doping</b> <span>t–J model with three-site term</span></a></li><li><a href="#parton-mean-field"><b>Averages by Wick’s theorem</b> <span>Parton mean field</span></a></li><li><a href="#ferromagnetism-on-a-plaquette"><b>Exact spectrum in closed form</b> <span>Nagaoka ferromagnetism</span></a></li><li><a href="#kitaev-exchange-from-spin-orbit-coupling"><b>Multi-orbital superexchange</b> <span>Kitaev exchange</span></a></li><li><a href="#current-through-a-double-quantum-dot"><b>Steady state, Lindblad equation</b> <span>A double quantum dot</span></a></li></ul></nav></div></div>
 <div class="plates">
 <section class="plate on-white" id="opening">
 <h2 style="--longest:8">Spectral function of the Hubbard model</h2>
@@ -731,8 +731,9 @@ html { overflow-anchor: none; }                          /* when a shorter examp
     {i, 0, 9}, {d, steps}, {s, $Spins}];
 H = -t hop[{1, 3}] - t′ hop[{2, 4}] +
     U/2 Sum[(nTotOp[i] - 1)^2, {i, 0, 9}];
+values = {t <span class="arrow">-&gt;</span> 1, t′ <span class="arrow">-&gt;</span> -0.3, U <span class="arrow">-&gt;</span> 8};
 half = FockSector[FockSpace[Range[0, 9]], "N" <span class="arrow">-&gt;</span> 10, "Sz" <span class="arrow">-&gt;</span> 0];
-SpectralFunction[LehmannGreen[H, half, {ck}], ω, 0.15]</code></pre><details class="whole"><summary>Complete input</summary><div class="copyable"><pre><code>Needs["FermiWick`"]
+SpectralFunction[LehmannGreen[H /. values, half, {ck}], ω, 0.15]</code></pre><details class="whole"><summary>Complete input</summary><div class="copyable"><pre><code>Needs["FermiWick`"]
 (* Ten sites on a tilted square: the neighbours of i are i + 1 on its right and i + 3 above it, modulo 10; along the
    diagonals, i + 4 and i + 2. With the phase of a momentum k on every step (twisted boundary conditions) the mode of
    zero momentum has momentum k. t = 1, t' = -0.3, U = 8 *)
@@ -893,7 +894,7 @@ GraphicsRow[{ArrayPlot[Reverse[Transpose[A]], ColorFunction -&gt; "SunsetColors"
 <use xlink:href="#bands-light-glyph-7-1" x="319.08432" y="14.1"/>
 </g>
 </g></svg></figure>
-<div class="comment"><p>The half-filled Hubbard model on the square lattice at <i>U</i> = 8<i>t</i>, with the hopping <i>t</i> between nearest neighbours and <i>t</i>′ = −0.3<i>t</i> along the diagonals, by exact diagonalisation of the tilted cluster of ten sites drawn above; each momentum is reached with twisted boundary conditions, a phase on every hopping, written in the complete input (<a href="https://doi.org/10.1103/PhysRevB.44.9562">Poilblanc, 1991</a>). The highest occupied states are near (π/2, π/2), as photoemission finds in an insulating cuprate (<a href="https://doi.org/10.1103/PhysRevLett.74.964">Wells et al., 1995</a>), and the lowest empty ones at (π, 0): narrow bands, of a hole or of an electron dressed by the spins, beside the broad part of the Hubbard bands (<a href="https://doi.org/10.1103/RevModPhys.66.763">Dagotto, 1994</a>). <code>ck</code> annihilates an electron of momentum <i>k</i>, <code>c</code> and <code>cDag</code> are the ladder operators, <code>**</code> their product, <code>PlusHC</code> adds the Hermitian conjugate, <code>nTotOp</code> is the density.</p></div>
+<div class="comment"><p>The half-filled Hubbard model on the square lattice at <i>U</i> = 8<i>t</i>, with the hopping <i>t</i> between nearest neighbours and <i>t</i>′ = −0.3<i>t</i> along the diagonals, by exact diagonalisation of the tilted cluster of ten sites drawn above; each momentum is reached with twisted boundary conditions, a phase on every hopping, written in the complete input (<a href="https://doi.org/10.1103/PhysRevB.44.9562">Poilblanc, 1991</a>). The highest occupied states are near (π/2, π/2), as photoemission finds in an insulating cuprate (<a href="https://doi.org/10.1103/PhysRevLett.74.964">Wells et al., 1995</a>), and the lowest empty ones at (π, 0): narrow bands, of a hole or of an electron dressed by the spins, beside the broad part of the Hubbard bands (<a href="https://doi.org/10.1103/RevModPhys.66.763">Dagotto, 1994</a>). <code>ck</code> annihilates an electron of momentum <i>k</i>: it is the sum of the <code>c[i, SpinUp]</code>, each with its phase. <code>c</code> and <code>cDag</code> are the ladder operators, <code>**</code> their product, <code>PlusHC</code> adds the Hermitian conjugate, <code>nTotOp</code> is the density.</p></div>
 </section>
 <section class="plate on-white" id="ring-exchange-on-a-plaquette">
 <h2 style="--longest:9">Ring exchange on a plaquette</h2>
@@ -2869,7 +2870,7 @@ Expand[Heff[4] - Heff[3]]</code></pre><button type="button" data-copy>Copy</butt
 <use xlink:href="#fc3d986abb-light-glyph-10-4" x="92.498" y="124.081"/>
 </g>
 </g></svg></figure>
-<div class="comment"><p>The half-filled Hubbard chain as a spin chain, to sixth order in the hopping. To this order the couplings join at most four neighbouring sites, so that what an open chain of four sites has more than one of three is the Hamiltonian of the infinite chain, per site. The second order is the Heisenberg chain; the fourth adds the second neighbours, the sixth the third neighbours and products of four spins. The sixth order was worked out by hand by <a href="https://doi.org/10.1103/PhysRevB.8.2236">Klein and Seitz, 1973</a>, and completed by <a href="https://doi.org/10.1088/1126-6708/2006/03/018">Rej, Serban and Staudacher, 2006</a>, who recognised in it the dilatation operator of a supersymmetric gauge theory at three loops. The order is the last argument of <code>SchriefferWolff</code>.</p></div>
+<div class="comment"><p>The half-filled Hubbard chain as a spin chain, to sixth order in the hopping. To this order the couplings join at most four neighbouring sites, so that the difference between the effective Hamiltonians of an open chain of four sites and of one of three is the Hamiltonian of the infinite chain, per site. The second order is the Heisenberg chain; the fourth adds the second neighbours, the sixth the third neighbours and products of four spins. The sixth order was computed by <a href="https://doi.org/10.1103/PhysRevB.8.2236">Klein and Seitz, 1973</a>, and corrected by <a href="https://doi.org/10.1088/1126-6708/2006/03/018">Rej, Serban and Staudacher, 2006</a>, who recognised in it the dilatation operator of a supersymmetric gauge theory at three loops. The order is the last argument of <code>SchriefferWolff</code>.</p></div>
 </section>
 <section class="plate on-white" id="stripes-in-the-doped-hubbard-model">
 <h2 style="--longest:7">Stripes in the doped Hubbard model</h2>
@@ -3082,7 +3083,7 @@ Expand[Heff[4] - Heff[3]]</code></pre><button type="button" data-copy>Copy</butt
 WickVEV[1 - nTotOp[at[x, 1]], stripes]
 WickVEV[(-1)^(x + 1) SzOp[at[x, 1]], stripes]</code></pre><details class="whole"><summary>Complete input</summary><div class="copyable"><pre><code>Needs["FermiWick`"]
 (* sixteen by four sites, t = 1, U = 4; with this chemical potential the state has 56 electrons, a doping of 1/8 *)
-Lx = 16; Ly = 4; U = 4; μ = -1.2;
+Lx = 16; Ly = 4; U = 4; μ = -1.15;
 at[x_, y_] := r[Mod[x, Lx, 1], Mod[y, Ly, 1]];
 hubbard = Sum[-Sum[PlusHC[cDag[at[x, y], s] ** (c[at[x + 1, y], s] + c[at[x, y + 1], s])], {s, $Spins}] +
      U/2 (nTotOp[at[x, y]] - 1)^2 - μ nTotOp[at[x, y]], {x, Lx}, {y, Ly}];
@@ -3313,7 +3314,7 @@ ListLinePlot[{holes, magnetisation}, PlotMarkers -&gt; Automatic, PlotLegends -&
 <use xlink:href="#stripes-light-glyph-3-0" x="174.050147" y="180.937"/>
 </g>
 </g></svg></figure>
-<div class="comment"><p>The Hubbard model on the square lattice at a doping of 1/8, in the unrestricted Hartree–Fock approximation: the holes gather on lines, across which the antiferromagnetic order changes sign (<a href="https://doi.org/10.1103/PhysRevB.39.9749">Poilblanc and Rice, 1989</a>; for the copper oxides <a href="https://doi.org/10.1103/PhysRevB.40.7391">Zaanen and Gunnarsson, 1989</a>). The period of the spins is twice that of the charge, as neutrons find in the cuprates, where however the lines hold half as many holes (<a href="https://doi.org/10.1038/375561a0">Tranquada et al., 1995</a>). For <i>U</i> = 8<i>t</i> methods beyond the mean field also find, at this doping, lines eight sites apart (<a href="https://doi.org/10.1126/science.aam7127">Zheng et al., 2017</a>).</p></div>
+<div class="comment"><p>The Hubbard model on the square lattice at a doping of 1/8, in the unrestricted Hartree–Fock approximation. The iteration begins from a staggered field, <code>start</code>, that changes sign every eight sites, and ends with the holes gathered on lines, across which the antiferromagnetic order changes sign (<a href="https://doi.org/10.1103/PhysRevB.39.9749">Poilblanc and Rice, 1989</a>; for the copper oxides <a href="https://doi.org/10.1103/PhysRevB.40.7391">Zaanen and Gunnarsson, 1989</a>). The period of the spins is twice that of the charge, as neutrons find in the cuprates, where however the lines hold half as many holes (<a href="https://doi.org/10.1038/375561a0">Tranquada et al., 1995</a>). For <i>U</i> = 8<i>t</i> methods beyond the mean field also find, at this doping, lines eight sites apart (<a href="https://doi.org/10.1126/science.aam7127">Zheng et al., 2017</a>).</p></div>
 </section>
 <section class="plate on-white" id="the-t-j-model-with-its-three-site-term">
 <h2 style="--longest:6">The t–J model, with its three-site term</h2>
@@ -4367,7 +4368,7 @@ MeanField[J SdotS[i, j], state]</code></pre><button type="button" data-copy>Copy
 <use xlink:href="#f21d03cba4-light-glyph-0-0" x="245.632668" y="37.736"/>
 </g>
 </g></svg></figure>
-<div class="comment"><p>The exchange of a spin liquid in terms of its fermionic partons, in a spin-singlet state with one parton per site on average: the energy of a bond, and its mean field, the quadratic operator that has the same average and the same first variation in that state. Hopping and pairing have the same weight, as the SU(2) gauge symmetry requires (<a href="https://doi.org/10.1103/PhysRevB.38.745">Affleck, Zou, Hsu and Anderson, 1988</a>). Without pairing the scalar chirality is the flux of χ through the triangle, ⟨<b>S</b><sub>i</sub> · (<b>S</b><sub>j</sub> × <b>S</b><sub>k</sub>)⟩ = 3 Im(χ<sub>ij</sub> χ<sub>jk</sub> χ<sub>ki</sub>) (<a href="https://doi.org/10.1103/PhysRevB.39.11413">Wen, Wilczek and Zee, 1989</a>).</p></div>
+<div class="comment"><p>The exchange of a spin liquid in terms of its fermionic partons, in a spin-singlet state with one parton per site on average: the energy of a bond, and its mean field, the quadratic operator that has the same average and the same first variation in that state. Hopping and pairing have the same weight, as the SU(2) gauge symmetry requires (<a href="https://doi.org/10.1103/PhysRevB.38.745">Affleck, Zou, Hsu and Anderson, 1988</a>); χ<sub>ij</sub> is the amplitude of each spin, not the sum over the two. Without pairing the scalar chirality measures the flux of χ through the triangle, ⟨<b>S</b><sub>i</sub> · (<b>S</b><sub>j</sub> × <b>S</b><sub>k</sub>)⟩ = 3 Im(χ<sub>ij</sub> χ<sub>jk</sub> χ<sub>ki</sub>) (<a href="https://doi.org/10.1103/PhysRevB.39.11413">Wen, Wilczek and Zee, 1989</a>).</p></div>
 </section>
 <section class="plate on-white" id="ferromagnetism-on-a-plaquette">
 <h2 style="--longest:14">Ferromagnetism on a plaquette</h2>
@@ -5319,440 +5320,469 @@ V = NormalOrder[PlusHC[t1 (hop[1, 1, 2, 1] + hop[1, 2, 2, 2]) + t2 (hop[1, 1, 2,
 space = FockSpace[{1, 2, q[1, 1], q[1, 2], q[2, 1], q[2, 2]}]; site[i_] := {c[i, SpinUp], c[i, SpinDown]};
 doublets = FockSector[space, "N" -&gt; 2, "Counts" -&gt; {{site[1], 1}, {site[2], 1}}];
 Limit[SchriefferWolff[{H0, V}, doublets, 3], λ -&gt; 0]</code></pre><button type="button" data-copy>Copy</button></div></details></div>
-<figure class="result ink"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 237.12 61.691" style="--w:237.1;--k:3.12" role="img" aria-label="\begin{aligned}H_{\rm eff}&amp;=J\,\mathbf S_1\cdot\mathbf S_2+K\,S^z_1S^z_2+\Gamma\,(S^x_1S^y_2+S^y_1S^x_2)\\[4pt] J&amp;=\tfrac{4}{9U}(2t_1+t_3)^2+\tfrac{16J_{\rm H}}{9U^2}\,t_1(t_1+2t_3)\\[2pt] K&amp;=\tfrac{8J_{\rm H}}{9U^2}\bigl[(t_1-t_3)^2-3t_2^2\bigr]\,,\qquad\Gamma=\tfrac{16J_{\rm H}}{9U^2}\,t_2(t_1-t_3)\end{aligned}" class="drawn"><g id="ff71753c3d-light">
+<figure class="result ink"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 237.12 61.691" style="--w:237.1;--k:3.12" role="img" aria-label="\begin{aligned}H_{\rm eff}&amp;=J\,\mathbf S_1\cdot\mathbf S_2+K\,S^z_1S^z_2+\Gamma\,(S^x_1S^y_2+S^y_1S^x_2)+\mathrm{const.}\\[4pt] J&amp;=\tfrac{4}{9U}(2t_1+t_3)^2+\tfrac{16J_{\rm H}}{9U^2}\,t_1(t_1+2t_3)\\[2pt] K&amp;=\tfrac{8J_{\rm H}}{9U^2}\bigl[(t_1-t_3)^2-3t_2^2\bigr]\,,\qquad\Gamma=\tfrac{16J_{\rm H}}{9U^2}\,t_2(t_1-t_3)\end{aligned}" class="drawn"><g id="fdd5814b8a-light">
 <defs>
 <g>
-<g id="ff71753c3d-light-glyph-0-0">
+<g id="fdd5814b8a-light-glyph-0-0">
 <path d="M2.2-3.84L2.62-6.11C2.69-6.5 2.77-6.56 3.12-6.59L3.55-6.62L3.58-6.89L3.34-6.89L2.44-6.88C2.28-6.88 2.11-6.88 1.67-6.88L1.03-6.89L1-6.62L1.47-6.59C1.72-6.59 1.83-6.52 1.83-6.33C1.83-6.19 1.78-5.88 1.73-5.58L1-1.25C.83-.33 .81-.31 .42-.28L.02-.25L-.03 .03L.39 .02C.88 .02 1.09 0 1.28 0L2.25 .03L2.52 .03L2.55-.25L2.05-.28C1.78-.3 1.69-.38 1.69-.58C1.69-.67 1.7-.73 1.73-.92L2.16-3.39L2.77-3.41C3.38-3.41 3.8-3.42 3.98-3.42C4.17-3.42 4.58-3.41 5.22-3.41L5.83-3.39L5.42-1.25C5.33-.75 5.27-.48 5.22-.42C5.17-.34 5.06-.3 4.84-.28L4.34-.25L4.31 .03L4.86 .02C5.3 .02 5.61 0 5.72 0C5.88 0 6.19 .02 6.61 .02L7.03 .03L7.06-.25L6.48-.28C6.22-.3 6.12-.38 6.12-.58C6.12-.67 6.12-.75 6.16-.92L7.08-6.11C7.14-6.5 7.2-6.55 7.59-6.59L7.94-6.62L7.97-6.89L7.81-6.89L6.91-6.88C6.77-6.88 6.55-6.88 6.11-6.88L5.48-6.89L5.45-6.62L5.94-6.59C6.17-6.59 6.28-6.52 6.28-6.33C6.28-6.19 6.23-5.88 6.19-5.58L5.89-3.84Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-0-1">
+<g id="fdd5814b8a-light-glyph-0-1">
 <path d="M3.53-6.62L3.56-6.89L3.33-6.89L2.44-6.88C2.27-6.88 2.09-6.88 1.67-6.88L1.03-6.89L1-6.62L1.47-6.59C1.7-6.59 1.81-6.52 1.81-6.33C1.81-6.28 1.81-6.25 1.8-6.2L.86 .2C.7 1.23 .41 1.73-.06 1.73C-.17 1.73-.27 1.72-.34 1.69L-.31 1.95C-.2 2.03-.09 2.05 .03 2.05C.56 2.05 1.09 1.58 1.42 .78C1.58 .41 1.67 .08 1.77-.53L2.61-6.11C2.67-6.48 2.73-6.56 3.12-6.59Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-0-2">
+<g id="fdd5814b8a-light-glyph-0-2">
 <path d="M3.7-6.62L3.73-6.89L3.48-6.89L2.59-6.88C2.44-6.88 2.25-6.88 1.83-6.88L1.19-6.89L1.16-6.62L1.62-6.59C1.86-6.59 1.97-6.52 1.97-6.33C1.97-6.19 1.94-5.91 1.89-5.58L1.16-1.25C.98-.33 .98-.31 .58-.28L.17-.25L.12 .03L.55 .02C1.03 .02 1.25 0 1.45 0L2.41 .03L2.67 .03L2.7-.25L2.22-.28C1.94-.3 1.86-.38 1.86-.56C1.86-.62 1.86-.73 1.88-.78L2.3-3.39C3.8-1.69 4.03-1.39 5.08 .03L5.77 0C6.12 .02 6.19 .02 6.44 .03L6.44-.27L6.23-.27C6.02-.27 5.81-.39 5.61-.64L3.16-3.66L6.06-6.38C6.22-6.53 6.44-6.62 6.59-6.62L6.81-6.62L6.81-6.89L6.58-6.89C6.38-6.88 6.2-6.88 6.12-6.88C6.03-6.88 5.88-6.88 5.66-6.89L5.47-6.89L5.47-6.61C5.47-6.53 5.36-6.41 5.08-6.12L3.81-4.83C3.38-4.38 2.95-4.02 2.33-3.52L2.77-6.11C2.84-6.48 2.91-6.56 3.28-6.59Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-0-3">
+<g id="fdd5814b8a-light-glyph-0-3">
 <path d="M4.5-5.36L4.8-5.36C4.83-5.89 4.91-6.27 5.05-6.7C4.59-6.94 4.2-7.03 3.73-7.03C3-7.03 2.25-6.73 1.72-6.19C1.28-5.78 1.08-5.28 1.08-4.69C1.08-3.84 1.45-3.38 2.3-3.19L3.23-2.95C3.78-2.83 4.05-2.47 4.05-1.91C4.05-.95 3.34-.3 2.31-.3C1.78-.3 1.39-.42 .95-.73L.95-1.72L.66-1.72C.59-1.17 .53-.72 .42-.2C.91 .05 1.44 .17 1.97 .17C3.52 .17 4.83-.98 4.83-2.33C4.83-3.12 4.41-3.53 3.41-3.77L2.75-3.89C2.09-4.03 1.8-4.41 1.8-5.06C1.8-5.94 2.47-6.56 3.38-6.56C3.88-6.56 4.2-6.44 4.5-6.11Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-0-4">
+<g id="fdd5814b8a-light-glyph-0-4">
 <path d="M1.25-3.89L.69-1.06C.67-1 .67-.98 .64-.86C.58-.58 .56-.42 .56-.31C.56-.06 .67 .09 .86 .09C1.2 .09 1.56-.11 2.33-.73L2.64-.98L2.55-1.17L2.09-.86C1.8-.66 1.61-.56 1.5-.56C1.41-.56 1.36-.64 1.36-.75C1.36-1.02 1.5-1.83 1.78-3.27L1.91-3.89L2.98-3.89L3.09-4.39C2.72-4.34 2.38-4.33 2-4.33C2.16-5.27 2.27-5.75 2.44-6.3L2.33-6.44C2.14-6.31 1.86-6.2 1.56-6.08L1.31-4.39C.88-4.17 .61-4.06 .42-4.02L.41-3.89Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-1-0">
+<g id="fdd5814b8a-light-glyph-1-0">
 <path d="M3.31-.53L3.22-.61C2.73-.31 2.55-.25 2.23-.25C1.73-.25 1.33-.47 1.11-.84C.97-1.09 .92-1.3 .91-1.75L2.02-1.75C2.53-1.75 2.86-1.77 3.38-1.84C3.39-1.95 3.39-2.02 3.39-2.11C3.39-2.98 2.83-3.55 1.98-3.55C1.7-3.55 1.38-3.45 1.06-3.28C.45-2.92 .2-2.45 .2-1.66C.2-1.19 .31-.77 .52-.48C.81-.08 1.33 .16 1.89 .16C2.17 .16 2.45 .09 2.77-.05C2.97-.12 3.12-.23 3.16-.27ZM2.72-2.02C2.33-2.02 2.14-2 1.88-2C1.52-2 1.33-2.02 .92-2.05C.92-2.41 .95-2.56 1.05-2.77C1.2-3.09 1.53-3.3 1.89-3.3C2.14-3.3 2.34-3.2 2.48-3C2.64-2.75 2.7-2.53 2.72-2.02Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-1-1">
+<g id="fdd5814b8a-light-glyph-1-1">
 <path d="M2.58-5.44C2.42-5.5 2.33-5.52 2.23-5.52C2-5.52 1.73-5.39 1.56-5.2L1.12-4.7C.91-4.45 .8-4.11 .8-3.61L.8-3.28L.28-3.05L.28-2.89L.8-2.92L.8-.77C.8-.3 .78-.25 .52-.23L.17-.2L.17 .02C.94 0 .94 0 1.12 0C1.31 0 1.31 0 2.06 .02L2.06-.2L1.72-.23C1.47-.25 1.44-.3 1.44-.77L1.44-2.92L2.38-2.92L2.44-3.31L1.44-3.28L1.44-3.94C1.44-4.8 1.53-5.02 1.97-5.02C2.17-5.02 2.31-4.97 2.5-4.8L2.58-4.84Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-1-2">
+<g id="fdd5814b8a-light-glyph-1-2">
 <path d="M.5-4.2L.58-4.2L1.56-4.64C1.56-4.66 1.58-4.66 1.58-4.66C1.62-4.66 1.64-4.58 1.64-4.41L1.64-.73C1.64-.33 1.56-.25 1.16-.23L.73-.2L.73 .02C1.89 0 1.89 0 1.98 0C2.08 0 2.25 0 2.5 0C2.59 .02 2.86 .02 3.17 .02L3.17-.2L2.78-.23C2.36-.25 2.28-.33 2.28-.73L2.28-5.22L2.17-5.27C1.69-5 1.14-4.78 .45-4.53Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-1-3">
+<g id="fdd5814b8a-light-glyph-1-3">
 <path d="M.12-.17L.12 .02C1.53 0 1.53 0 1.81 0C2.08 0 2.08 0 3.55 .02C3.53-.14 3.53-.22 3.53-.31C3.53-.42 3.53-.5 3.55-.66C2.67-.62 2.33-.61 .92-.58L2.3-2.05C3.03-2.83 3.27-3.25 3.27-3.81C3.27-4.69 2.67-5.22 1.72-5.22C1.17-5.22 .8-5.06 .42-4.69L.3-3.66L.52-3.66L.61-4.02C.73-4.45 1.02-4.64 1.52-4.64C2.17-4.64 2.58-4.23 2.58-3.58C2.58-3.02 2.27-2.45 1.41-1.55Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-1-4">
+<g id="fdd5814b8a-light-glyph-1-4">
 <path d="M2.12-1.38L2.12-.8C2.12-.34 2.03-.25 1.67-.23L1.2-.2L1.2 .02C2.2 0 2.2 0 2.39 0C2.56 0 2.56 0 3.58 .02L3.58-.2L3.22-.23C2.84-.25 2.77-.34 2.77-.8L2.77-1.38C3.2-1.38 3.36-1.36 3.58-1.34L3.58-1.88C3.22-1.84 3.08-1.84 2.97-1.86L2.77-1.86L2.77-2.91C2.77-4.27 2.78-4.91 2.81-5.22L2.72-5.27L2.16-5.05L.02-1.55L.09-1.38ZM2.12-1.86L.5-1.86L2.12-4.53Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-1-5">
+<g id="fdd5814b8a-light-glyph-1-5">
 <path d="M.73 .16C1.56-.12 1.94-.3 2.34-.64C3.08-1.27 3.47-2.14 3.47-3.16C3.47-4.44 2.84-5.22 1.84-5.22C.88-5.22 .16-4.47 .16-3.45C.16-2.58 .72-1.94 1.52-1.94C1.77-1.94 2.06-2.02 2.2-2.14L2.73-2.58C2.67-1.3 1.84-.38 .47-.03L.47 .02ZM1.81-4.97C2.16-4.97 2.41-4.83 2.58-4.53C2.72-4.28 2.8-3.91 2.8-3.56C2.8-2.88 2.41-2.41 1.81-2.41C1.22-2.41 .8-2.94 .8-3.73C.8-4.5 1.2-4.97 1.81-4.97Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-1-6">
+<g id="fdd5814b8a-light-glyph-1-6">
 <path d="M.33-3.78L.56-3.78L.7-4.2C.78-4.45 1.27-4.72 1.66-4.72C2.14-4.72 2.55-4.31 2.55-3.83C2.55-3.27 2.09-2.78 1.56-2.78C1.5-2.78 1.42-2.8 1.31-2.8L1.2-2.81L1.11-2.41L1.17-2.36C1.45-2.5 1.59-2.53 1.8-2.53C2.44-2.53 2.8-2.12 2.8-1.44C2.8-.67 2.33-.16 1.62-.16C1.28-.16 .97-.27 .75-.48C.56-.66 .47-.83 .31-1.23L.11-1.16C.27-.7 .33-.42 .38-.05C.78 .09 1.11 .16 1.39 .16C2 .16 2.7-.19 3.11-.7C3.38-1.02 3.5-1.34 3.5-1.7C3.5-2.06 3.34-2.38 3.08-2.56C2.89-2.7 2.72-2.77 2.33-2.83C2.94-3.3 3.17-3.66 3.17-4.09C3.17-4.78 2.61-5.22 1.77-5.22C1.25-5.22 .91-5.08 .55-4.72Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-1-7">
+<g id="fdd5814b8a-light-glyph-1-7">
 <path d="M3.16-5.09L2.88-5.22C2.14-4.98 1.83-4.83 1.45-4.5C.67-3.83 .25-2.91 .25-1.88C.25-.62 .84 .16 1.83 .16C2.81 .16 3.55-.62 3.55-1.66C3.55-2.53 3.03-3.09 2.22-3.09C1.84-3.09 1.61-3 1.17-2.64C1.08-2.58 1.08-2.56 1-2.52C1.16-3.88 1.78-4.62 3.16-5.03ZM1.94-2.64C2.52-2.64 2.89-2.14 2.89-1.39C2.89-.61 2.52-.09 1.92-.09C1.28-.09 .94-.66 .94-1.67C.94-1.94 .97-2.08 1.05-2.2C1.22-2.47 1.56-2.64 1.94-2.64Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-1-8">
+<g id="fdd5814b8a-light-glyph-1-8">
 <path d="M1.27-2.61C.97-2.47 .83-2.39 .67-2.23C.38-1.94 .23-1.59 .23-1.2C.23-.42 .86 .16 1.72 .16C2.7 .16 3.52-.62 3.52-1.56C3.52-2.17 3.23-2.5 2.38-2.89C3.06-3.36 3.3-3.67 3.3-4.12C3.3-4.78 2.77-5.22 1.97-5.22C1.06-5.22 .41-4.64 .41-3.84C.41-3.33 .61-3.05 1.27-2.61ZM2.16-2.23C2.62-2.02 2.92-1.66 2.92-1.25C2.92-.61 2.44-.11 1.83-.11C1.19-.11 .77-.56 .77-1.27C.77-1.81 .98-2.17 1.55-2.52ZM1.69-3.2C1.22-3.44 .97-3.75 .97-4.12C.97-4.62 1.33-4.97 1.88-4.97C2.42-4.97 2.78-4.59 2.78-4.05C2.78-3.61 2.59-3.31 2.11-3Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-2-0">
+<g id="fdd5814b8a-light-glyph-2-0">
 <path d="M7.12-3.39C7.28-3.39 7.48-3.39 7.48-3.59C7.48-3.81 7.28-3.81 7.14-3.81L.92-3.81C.78-3.81 .58-3.81 .58-3.59C.58-3.39 .78-3.39 .94-3.39ZM7.14-1.38C7.28-1.38 7.48-1.38 7.48-1.59C7.48-1.8 7.28-1.8 7.12-1.8L.94-1.8C.78-1.8 .58-1.8 .58-1.59C.58-1.38 .78-1.38 .92-1.38Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-2-1">
+<g id="fdd5814b8a-light-glyph-2-1">
 <path d="M4.25-2.39L7.14-2.39C7.28-2.39 7.48-2.39 7.48-2.59C7.48-2.8 7.28-2.8 7.14-2.8L4.25-2.8L4.25-5.7C4.25-5.84 4.25-6.05 4.03-6.05C3.83-6.05 3.83-5.84 3.83-5.7L3.83-2.8L.92-2.8C.78-2.8 .58-2.8 .58-2.59C.58-2.39 .78-2.39 .92-2.39L3.83-2.39L3.83 .52C3.83 .66 3.83 .86 4.03 .86C4.25 .86 4.25 .66 4.25 .52Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-2-2">
+<g id="fdd5814b8a-light-glyph-2-2">
 <path d="M3.44 2.48C3.44 2.45 3.44 2.44 3.25 2.27C1.95 .95 1.62-1 1.62-2.59C1.62-4.41 2.02-6.2 3.3-7.5C3.44-7.62 3.44-7.64 3.44-7.67C3.44-7.75 3.39-7.78 3.33-7.78C3.23-7.78 2.3-7.08 1.69-5.77C1.16-4.61 1.03-3.47 1.03-2.59C1.03-1.78 1.14-.53 1.72 .64C2.33 1.92 3.23 2.59 3.33 2.59C3.39 2.59 3.44 2.56 3.44 2.48Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-2-3">
+<g id="fdd5814b8a-light-glyph-2-3">
 <path d="M3-2.59C3-3.41 2.89-4.66 2.31-5.83C1.69-7.11 .8-7.78 .69-7.78C.64-7.78 .59-7.73 .59-7.67C.59-7.64 .59-7.62 .78-7.44C1.81-6.41 2.39-4.77 2.39-2.59C2.39-.81 2.02 1 .72 2.31C.59 2.44 .59 2.45 .59 2.48C.59 2.55 .64 2.59 .69 2.59C.8 2.59 1.73 1.89 2.34 .58C2.88-.58 3-1.72 3-2.59Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-3-0">
+<g id="fdd5814b8a-light-glyph-3-0">
 <path d="M.72-2.02C.72-1.27 .67-.86 .56-.3C1.3 .05 1.89 .17 2.64 .17C4.42 .17 5.58-.75 5.58-2.19C5.58-3.08 5.05-3.69 4.06-3.95L2.94-4.25C2.19-4.44 1.88-4.75 1.88-5.25C1.88-5.94 2.42-6.42 3.2-6.42C3.73-6.42 4.19-6.23 4.56-5.88L4.62-5.05L5.03-5.05C5.03-5.7 5.08-6.19 5.17-6.47L5.12-6.59C4.45-6.83 3.94-6.92 3.28-6.92C1.62-6.92 .64-6.12 .64-4.8C.64-3.94 1.16-3.31 2.09-3.03L3.48-2.61C4.05-2.44 4.31-2.14 4.31-1.66C4.31-.92 3.67-.38 2.83-.38C2.14-.38 1.5-.67 1.19-1.14L1.11-2.02Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-4-0">
+<g id="fdd5814b8a-light-glyph-4-0">
 <path d="M1.98-2.59C1.98-2.89 1.75-3.14 1.44-3.14C1.14-3.14 .89-2.89 .89-2.59C.89-2.3 1.14-2.05 1.44-2.05C1.75-2.05 1.98-2.3 1.98-2.59Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-4-1">
+<g id="fdd5814b8a-light-glyph-4-1">
 <path d="M6.84-2.39C7.02-2.39 7.2-2.39 7.2-2.59C7.2-2.8 7.02-2.8 6.84-2.8L1.22-2.8C1.05-2.8 .86-2.8 .86-2.59C.86-2.39 1.05-2.39 1.22-2.39Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-5-0">
+<g id="fdd5814b8a-light-glyph-5-0">
 <path d="M0-.16L.06 .05C.28-.12 .48-.2 .75-.2C.94-.2 1.16-.16 1.55-.06C2 .05 2.23 .08 2.44 .08C2.53 .08 2.59 .06 2.81 0C2.91-.47 2.97-.72 3.05-1.08L2.88-1.08L2.72-.62C2.67-.48 2.58-.44 2.42-.44C2.33-.44 2.2-.45 2.05-.48L1.91-.52C1.66-.56 1.41-.61 1.27-.61C1.02-.61 .81-.56 .53-.45L3.11-3.34L3.16-3.58L3.08-3.66L2.91-3.48C2.83-3.41 2.77-3.38 2.66-3.38C2.39-3.38 2-3.44 1.64-3.53L1.5-3.56C1.28-3.62 1.14-3.66 1.03-3.66C.91-3.66 .75-3.62 .56-3.58L.33-2.66L.48-2.66L.72-3.09C.84-3.12 .91-3.12 1.02-3.12C1.11-3.12 1.2-3.12 1.34-3.09C1.61-3.03 1.8-3.02 1.97-3.02C2.23-3.02 2.42-3.06 2.67-3.19Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-5-1">
+<g id="fdd5814b8a-light-glyph-5-1">
 <path d="M.16-.67C.16-.52 .14-.42 .09-.17C.08-.08 .08-.06 .06 0C.19 .05 .3 .08 .39 .08C.64 .08 .94-.14 1.17-.5L1.75-1.38L1.83-.86C1.94-.22 2.11 .08 2.38 .08C2.55 .08 2.78-.05 3.03-.27L3.41-.59L3.33-.75C3.06-.52 2.88-.41 2.75-.41C2.64-.41 2.53-.48 2.47-.62C2.39-.77 2.31-1.05 2.28-1.27L2.14-2.03L2.41-2.41C2.77-2.91 2.97-3.08 3.2-3.08C3.31-3.08 3.41-3.02 3.45-2.91L3.55-2.94L3.67-3.58C3.58-3.62 3.52-3.66 3.44-3.66C3.14-3.66 2.83-3.38 2.36-2.69L2.08-2.27L2.03-2.62C1.95-3.38 1.75-3.66 1.3-3.66C1.09-3.66 .94-3.59 .86-3.5L.42-2.86L.55-2.78C.78-3.05 .94-3.16 1.08-3.16C1.33-3.16 1.5-2.84 1.62-2.09L1.7-1.62L1.41-1.16C1.08-.66 .81-.41 .61-.41C.5-.41 .41-.44 .39-.48L.31-.69Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-5-2">
+<g id="fdd5814b8a-light-glyph-5-2">
 <path d="M-.05 1.36C-.06 1.42-.06 1.47-.06 1.5C-.06 1.83 .22 2.09 .56 2.09C1.36 2.09 2.2 1.16 2.64-.25L3.72-3.58L3.62-3.66C3.41-3.56 3.23-3.53 3.06-3.52L2.8-2.52C2.72-2.16 2.45-1.59 2.2-1.23C1.94-.84 1.56-.5 1.39-.5C1.3-.5 1.23-.69 1.25-.88L1.25-.97L1.36-2.44C1.38-2.67 1.39-2.97 1.39-3.17C1.39-3.52 1.34-3.66 1.22-3.66C1.11-3.66 1.02-3.59 .64-3.34L.02-2.92L.11-2.78L.48-3.02L.52-3.03C.59-3.08 .64-3.11 .67-3.11C.78-3.11 .84-2.97 .84-2.72C.84-2.7 .84-2.66 .83-2.59L.7-.77L.7-.45C.7-.14 .83 .08 1.02 .08C1.3 .08 1.94-.56 2.52-1.42L2.14-.12C1.75 1.22 1.38 1.77 .84 1.77C.58 1.77 .38 1.56 .38 1.3C.38 1.27 .38 1.2 .39 1.14L.31 1.11Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-5-3">
+<g id="fdd5814b8a-light-glyph-5-3">
 <path d="M6.03-5.03L6.05-5.25L5.92-5.25L5.23-5.22C5.12-5.22 4.97-5.22 4.62-5.23L4.16-5.25L4.12-5.03L4.5-5.02C4.67-5.02 4.77-4.95 4.77-4.8C4.77-4.77 4.77-4.75 4.75-4.72L4.22-1.34C3.84-.91 3.62-.7 3.23-.52C2.95-.36 2.67-.3 2.38-.3C1.73-.3 1.33-.64 1.33-1.17C1.33-1.3 1.34-1.42 1.38-1.62L2.05-5.25L1.81-5.23C1.61-5.23 1.45-5.22 1.38-5.22C1.3-5.22 1.14-5.23 .94-5.23L.69-5.25L.67-5.03L1.06-5.02C1.27-5.02 1.31-4.97 1.31-4.84C1.31-4.78 1.3-4.56 1.27-4.41L.78-1.56C.75-1.41 .73-1.22 .73-1.09C.73-.33 1.25 .14 2.09 .14C2.42 .14 2.73 .06 3.09-.11C3.55-.33 3.8-.52 4.19-.98C4.12-.62 4.08-.44 3.98-.02L4.02 .02L4.19 .02L4.66 0C4.69 0 4.84 0 5.09 .02L5.33 .02L5.38-.19L4.92-.22C4.75-.23 4.67-.28 4.67-.38C4.67-.5 4.69-.53 4.72-.8L5.36-4.64C5.41-4.94 5.47-4.98 5.75-5.02Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-5-4">
+<g id="fdd5814b8a-light-glyph-5-4">
 <path d="M2.69-5.03L2.72-5.25L2.53-5.25L1.84-5.22C1.73-5.22 1.59-5.22 1.27-5.23L.78-5.25L.77-5.03L1.11-5.02C1.3-5.02 1.38-4.95 1.38-4.81C1.38-4.78 1.38-4.75 1.38-4.72L.66 .16C.53 .94 .31 1.31-.05 1.31C-.14 1.31-.2 1.31-.27 1.28L-.25 1.48C-.16 1.53-.06 1.56 .02 1.56C.44 1.56 .83 1.2 1.08 .59C1.2 .3 1.27 .06 1.34-.41L1.98-4.64C2.03-4.94 2.08-4.98 2.38-5.02Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-6-0">
+<g id="fdd5814b8a-light-glyph-6-0">
 <path d="M2.16-6.41C2.47-6.47 2.62-6.48 3.3-6.48C3.67-6.48 4.25-6.42 4.55-6.34C4.8-6.28 4.83-6.23 4.83-6L4.83-5.36L5.19-5.36C5.19-5.95 5.23-6.44 5.34-6.88C4.86-6.89 4.56-6.89 4.12-6.89C3.89-6.89 3.53-6.89 3.06-6.89C2.58-6.88 2.22-6.88 1.98-6.88C1.67-6.88 1.27-6.88 .45-6.89L.22-6.89L.22-6.59L.7-6.56C1.16-6.55 1.2-6.45 1.2-5.67L1.2-1.2C1.2-.41 1.16-.33 .7-.3L.22-.27L.22 .03C.81 .02 1.16 0 1.67 0C2.19 0 2.55 .02 3.14 .03L3.14-.27L2.66-.3C2.2-.33 2.16-.41 2.16-1.2Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-7-0">
+<g id="fdd5814b8a-light-glyph-7-0">
+<path d="M3.98-3.09C3.98-3.56 4.03-3.97 4.11-4.33C3.72-4.56 3.38-4.67 2.95-4.67C2.48-4.67 1.92-4.48 1.33-4.11C.62-3.67 .27-2.97 .27-2.09C.27-.75 1.2 .2 2.55 .2C3.06 .2 3.81 .02 3.91-.14L4.11-.45L4.02-.61C3.66-.41 3.33-.31 2.97-.31C1.86-.31 1.14-1.17 1.14-2.5C1.14-3.56 1.64-4.16 2.53-4.16C2.97-4.16 3.45-3.95 3.62-3.7L3.7-3.09Z"/>
+</g>
+<g id="fdd5814b8a-light-glyph-7-1">
+<path d="M2.78-4.67C1.33-4.67 .31-3.66 .31-2.16C.31-.75 1.2 .2 2.5 .2C4.03 .2 5.12-.88 5.12-2.36C5.12-3.7 4.14-4.67 2.78-4.67ZM2.61-4.34C3.52-4.34 4.2-3.34 4.2-2C4.2-.84 3.69-.12 2.88-.12C1.91-.12 1.25-1.09 1.25-2.5C1.25-3.7 1.72-4.34 2.61-4.34Z"/>
+</g>
+<g id="fdd5814b8a-light-glyph-7-2">
+<path d="M4.09 .03C4.69 0 4.7 0 4.88 0C5.02 0 5.02 0 5.7 .03L5.7-.27L5.3-.3C4.95-.31 4.92-.38 4.92-1.02L4.92-2.94C4.92-4.11 4.38-4.67 3.27-4.67C2.89-4.67 2.69-4.61 2.47-4.42L1.72-3.77L1.72-4.64L1.62-4.67C1.11-4.47 .59-4.33 .06-4.27L.06-3.98L.44-3.98C.84-3.98 .88-3.92 .88-3.27L.88-1.02C.88-.39 .84-.31 .52-.3L.06-.27L.06 .03C.73 .02 1 0 1.3 0C1.58 0 1.86 .02 2.53 .03L2.53-.27L2.08-.3C1.75-.31 1.72-.39 1.72-1.02L1.72-3.12C1.72-3.58 2.38-4.06 2.98-4.06C3.66-4.06 4.09-3.56 4.09-2.8Z"/>
+</g>
+<g id="fdd5814b8a-light-glyph-7-3">
+<path d="M.41-1.42C.41-.73 .38-.44 .3-.05C.81 .12 1.2 .2 1.67 .2C2.97 .2 3.89-.5 3.89-1.47C3.89-1.78 3.81-2.02 3.62-2.22C3.36-2.47 3.03-2.58 2.16-2.75C1.33-2.91 1.06-3.11 1.06-3.56C1.06-4.06 1.42-4.34 2.03-4.34C2.69-4.34 3.2-4 3.2-3.53L3.2-3.3L3.48-3.3C3.48-3.88 3.5-4.11 3.53-4.42C3-4.61 2.64-4.67 2.23-4.67C1.08-4.67 .38-4.12 .38-3.23C.38-2.75 .59-2.41 1.05-2.2C1.31-2.08 1.84-1.92 2.52-1.78C2.97-1.67 3.16-1.47 3.16-1.09C3.16-.55 2.66-.17 1.95-.17C1.22-.17 .7-.52 .7-1.02L.7-1.42Z"/>
+</g>
+<g id="fdd5814b8a-light-glyph-7-4">
+<path d="M.98-3.81L.98-.94C.98-.2 1.31 .12 2.08 .12C2.3 .12 2.55 .06 2.61 0L3.08-.53L2.95-.7C2.7-.56 2.55-.52 2.36-.52C1.97-.52 1.81-.7 1.81-1.2L1.81-3.81L3.09-3.81L3.19-4.34L1.81-4.28L1.81-4.67C1.81-5.08 1.84-5.44 1.92-6.08L1.8-6.19C1.56-6.05 1.27-5.91 .95-5.81C.98-5.52 1-5.33 1-5.03L1-4.33L.22-3.98L.22-3.77Z"/>
+</g>
+<g id="fdd5814b8a-light-glyph-7-5">
+<path d="M1.23-1.11C.94-1.11 .67-.83 .67-.53C.67-.23 .94 .05 1.22 .05C1.55 .05 1.83-.22 1.83-.53C1.83-.83 1.55-1.11 1.23-1.11Z"/>
+</g>
+<g id="fdd5814b8a-light-glyph-7-6">
 <path d="M.16-.23L.16 .03C2.03 0 2.03 0 2.38 0C2.73 0 2.73 0 4.67 .03C4.64-.17 4.64-.28 4.64-.42C4.64-.55 4.64-.64 4.67-.88C3.52-.81 3.06-.81 1.22-.77L3.03-2.69C4-3.72 4.3-4.27 4.3-5.02C4.3-6.16 3.52-6.88 2.25-6.88C1.53-6.88 1.05-6.67 .56-6.17L.39-4.81L.67-4.81L.81-5.28C.97-5.86 1.33-6.09 2-6.09C2.84-6.09 3.41-5.56 3.41-4.72C3.41-3.97 2.98-3.23 1.86-2.03Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-7-1">
+<g id="fdd5814b8a-light-glyph-7-7">
 <path d="M.42-4.97L.73-4.97L.92-5.52C1.03-5.86 1.66-6.2 2.17-6.2C2.83-6.2 3.34-5.67 3.34-5.05C3.34-4.3 2.77-3.67 2.05-3.67C1.97-3.67 1.86-3.67 1.73-3.69L1.58-3.7L1.47-3.17L1.53-3.11C1.91-3.28 2.11-3.33 2.38-3.33C3.2-3.33 3.67-2.8 3.67-1.89C3.67-.88 3.08-.2 2.14-.2C1.69-.2 1.28-.36 .98-.64C.73-.86 .61-1.09 .42-1.62L.16-1.53C.36-.92 .44-.56 .5-.06C1.03 .12 1.47 .2 1.83 .2C2.62 .2 3.55-.25 4.09-.92C4.44-1.33 4.61-1.77 4.61-2.23C4.61-2.72 4.41-3.12 4.05-3.38C3.8-3.56 3.56-3.64 3.08-3.73C3.88-4.34 4.17-4.81 4.17-5.39C4.17-6.28 3.42-6.88 2.33-6.88C1.64-6.88 1.2-6.67 .72-6.2Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-7-2">
+<g id="fdd5814b8a-light-glyph-7-8">
 <path d="M2.03-1.22C1.77-1.14 1.58-1.08 1.06-.92C.98-.17 .73 .48 .16 1.44L.3 1.55L.7 1.36C1.52 .31 1.89-.31 2.17-1.09Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-8-0">
+<g id="fdd5814b8a-light-glyph-8-0">
 <path d="M3.69-.72C3.69-.25 3.66-.2 3.38-.17L3.09-.16L3.09 .02C3.45 0 3.66 0 3.97 0C4.28 0 4.5 0 4.84 .02L4.84-.16L4.56-.17C4.28-.2 4.25-.25 4.25-.72L4.25-3.41C4.25-3.88 4.28-3.92 4.56-3.94L4.84-3.97L4.84-4.14C4.41-4.12 4.28-4.12 3.97-4.12C3.67-4.12 3.53-4.12 3.09-4.14L3.09-3.97L3.38-3.94C3.66-3.92 3.69-3.88 3.69-3.41L3.69-2.34C3.56-2.33 3.44-2.33 3.19-2.33L1.8-2.33C1.55-2.33 1.41-2.33 1.3-2.34L1.3-3.41C1.3-3.88 1.33-3.92 1.59-3.94L1.89-3.97L1.89-4.14C1.45-4.12 1.31-4.12 1-4.12C.7-4.12 .56-4.12 .12-4.14L.12-3.97L.42-3.94C.69-3.92 .72-3.88 .72-3.41L.72-.72C.72-.25 .69-.2 .42-.17L.12-.16L.12 .02C.48 0 .69 0 1 0C1.31 0 1.53 0 1.89 .02L1.89-.16L1.59-.17C1.33-.2 1.3-.25 1.3-.72L1.3-2.05C1.45-2.06 1.55-2.06 1.8-2.06L3.19-2.06C3.42-2.06 3.53-2.06 3.69-2.05Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-8-1">
+<g id="fdd5814b8a-light-glyph-8-1">
 <path d="M.09-.14L.09 .02C1.22 0 1.22 0 1.44 0C1.64 0 1.64 0 2.8 .02C2.78-.11 2.78-.17 2.78-.25C2.78-.33 2.78-.39 2.8-.52C2.11-.48 1.84-.48 .73-.45L1.81-1.61C2.41-2.23 2.58-2.56 2.58-3.02C2.58-3.7 2.11-4.12 1.36-4.12C.92-4.12 .62-4 .33-3.7L.23-2.89L.41-2.89L.48-3.17C.58-3.52 .8-3.66 1.2-3.66C1.72-3.66 2.05-3.34 2.05-2.83C2.05-2.38 1.8-1.94 1.11-1.22Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-9-0">
+<g id="fdd5814b8a-light-glyph-9-0">
 <path d="M2.02 11.55L3.92 11.55L3.92 11.16L2.41 11.16L2.41 0L3.92 0L3.92-.41L2.02-.41Z"/>
 </g>
-<g id="ff71753c3d-light-glyph-9-1">
+<g id="fdd5814b8a-light-glyph-9-1">
 <path d="M2.14 11.55L2.14-.41L.22-.41L.22 0L1.73 0L1.73 11.16L.22 11.16L.22 11.55Z"/>
 </g>
 </g>
 </defs>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-0" x="3.492" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-0" x="3.492" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-0" x="11.118" y="14.259"/>
-<use xlink:href="#ff71753c3d-light-glyph-1-1" x="14.744796" y="14.259"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-0" x="11.118" y="14.259"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-1" x="14.744796" y="14.259"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-1" x="17.12985" y="14.259"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-1" x="17.12985" y="14.259"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-0" x="23.041" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-0" x="23.041" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-1" x="34.721881" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-1" x="34.721881" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-3-0" x="40.171423" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-3-0" x="40.171423" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-2" x="46.264" y="14.028"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-2" x="46.264" y="14.028"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-4-0" x="52.609" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-4-0" x="52.609" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-3-0" x="57.545165" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-3-0" x="57.545165" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-3" x="63.637" y="13.915"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-3" x="63.637" y="13.915"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-1" x="69.983" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-1" x="69.983" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-2" x="80.249192" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-2" x="80.249192" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-3" x="88.966467" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-3" x="88.966467" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-5-0" x="94.721" y="8.056"/>
+<use xlink:href="#fdd5814b8a-light-glyph-5-0" x="94.721" y="8.056"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-2" x="94.526" y="15.007"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-2" x="94.526" y="15.007"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-3" x="98.935" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-3" x="98.935" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-5-0" x="104.693" y="8.056"/>
+<use xlink:href="#fdd5814b8a-light-glyph-5-0" x="104.693" y="8.056"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-3" x="104.499" y="14.893"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-3" x="104.499" y="14.893"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-1" x="110.845" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-1" x="110.845" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-6-0" x="121.101229" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-6-0" x="121.101229" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-2" x="128.550557" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-2" x="128.550557" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-3" x="132.826869" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-3" x="132.826869" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-5-1" x="138.71" y="8.056"/>
+<use xlink:href="#fdd5814b8a-light-glyph-5-1" x="138.71" y="8.056"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-2" x="138.387" y="15.007"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-2" x="138.387" y="15.007"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-3" x="143.289" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-3" x="143.289" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-5-2" x="149.047" y="6.65"/>
+<use xlink:href="#fdd5814b8a-light-glyph-5-2" x="149.047" y="6.65"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-3" x="148.853" y="15.509"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-3" x="148.853" y="15.509"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-1" x="155.488" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-1" x="155.488" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-3" x="165.744229" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-3" x="165.744229" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-5-2" x="171.502" y="6.65"/>
+<use xlink:href="#fdd5814b8a-light-glyph-5-2" x="171.502" y="6.65"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-2" x="171.308" y="15.622"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-2" x="171.308" y="15.622"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-3" x="176.005" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-3" x="176.005" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-5-1" x="181.892" y="8.056"/>
+<use xlink:href="#fdd5814b8a-light-glyph-5-1" x="181.892" y="8.056"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-3" x="181.569" y="14.893"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-3" x="181.569" y="14.893"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-3" x="186.471" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-3" x="186.471" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-1" x="16.359" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-1" x="192.67786" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-0" x="23.040022" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-7-0" x="202.814537" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-7-1" x="207.237932" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-7-2" x="212.677511" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-7-3" x="218.475745" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-7-4" x="222.699887" y="12.17"/>
+<use xlink:href="#fdd5814b8a-light-glyph-7-5" x="225.947695" y="12.17"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-4" x="38.291" y="29.779"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-1" x="16.359" y="33.704"/>
+</g>
+<g fill="currentColor">
+<use xlink:href="#fdd5814b8a-light-glyph-2-0" x="23.040022" y="33.704"/>
+</g>
+<g fill="currentColor">
+<use xlink:href="#fdd5814b8a-light-glyph-1-4" x="38.291" y="29.779"/>
 </g>
 <path fill="none" stroke-width="0.398" stroke="currentColor" stroke-miterlimit="10" d="M0 0L9.97 0" transform="matrix(1, 0, 0, -1, 35.198, 31.213)"/>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-5" x="35.198" y="37.141"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-5" x="35.198" y="37.141"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-5-3" x="38.961085" y="37.141"/>
+<use xlink:href="#fdd5814b8a-light-glyph-5-3" x="38.961085" y="37.141"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-2" x="46.49" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-2" x="46.49" y="33.704"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-7-0" x="50.636798" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-7-6" x="50.636798" y="33.704"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-4" x="55.747612" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-4" x="55.747612" y="33.704"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-2" x="59.188" y="35.562"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-2" x="59.188" y="35.562"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-1" x="65.533" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-1" x="65.533" y="33.704"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-4" x="75.789229" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-4" x="75.789229" y="33.704"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-6" x="79.231" y="35.448"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-6" x="79.231" y="35.448"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-3" x="83.639" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-3" x="83.639" y="33.704"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-3" x="87.789" y="29.589"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-3" x="87.789" y="29.589"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-1" x="94.134" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-1" x="94.134" y="33.704"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-2" x="105.461" y="29.012"/>
-<use xlink:href="#ff71753c3d-light-glyph-1-7" x="109.2468" y="29.012"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-2" x="105.461" y="29.012"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-7" x="109.2468" y="29.012"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-5-4" x="113.585327" y="29.012"/>
+<use xlink:href="#fdd5814b8a-light-glyph-5-4" x="113.585327" y="29.012"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-8-0" x="116.008" y="30.58"/>
+<use xlink:href="#fdd5814b8a-light-glyph-8-0" x="116.008" y="30.58"/>
 </g>
 <path fill="none" stroke-width="0.398" stroke="currentColor" stroke-miterlimit="10" d="M0 0L16.02 0" transform="matrix(1, 0, 0, -1, 105.461, 31.213)"/>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-5" x="106.741" y="38.082"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-5" x="106.741" y="38.082"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-5-3" x="110.504085" y="38.082"/>
+<use xlink:href="#fdd5814b8a-light-glyph-5-3" x="110.504085" y="38.082"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-8-1" x="116.713" y="35.894"/>
+<use xlink:href="#fdd5814b8a-light-glyph-8-1" x="116.713" y="35.894"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-4" x="124.46" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-4" x="124.46" y="33.704"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-2" x="127.902" y="35.562"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-2" x="127.902" y="35.562"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-2" x="132.311" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-2" x="132.311" y="33.704"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-4" x="136.587312" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-4" x="136.587312" y="33.704"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-2" x="140.027" y="35.562"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-2" x="140.027" y="35.562"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-1" x="146.372" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-1" x="146.372" y="33.704"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-7-0" x="156.508678" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-7-6" x="156.508678" y="33.704"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-4" x="161.609529" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-4" x="161.609529" y="33.704"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-6" x="165.052" y="35.448"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-6" x="165.052" y="35.448"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-3" x="169.46" y="33.704"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-3" x="169.46" y="33.704"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-2" x="13.221" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-2" x="13.221" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-0" x="23.042671" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-0" x="23.042671" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-8" x="35.811" y="49.488"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-8" x="35.811" y="49.488"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-5-4" x="40.149527" y="49.488"/>
+<use xlink:href="#fdd5814b8a-light-glyph-5-4" x="40.149527" y="49.488"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-8-0" x="42.573" y="51.056"/>
+<use xlink:href="#fdd5814b8a-light-glyph-8-0" x="42.573" y="51.056"/>
 </g>
 <path fill="none" stroke-width="0.398" stroke="currentColor" stroke-miterlimit="10" d="M0 0L13.46 0" transform="matrix(1, 0, 0, -1, 35.198, 51.69)"/>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-5" x="35.198" y="58.558"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-5" x="35.198" y="58.558"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-5-3" x="38.961085" y="58.558"/>
+<use xlink:href="#fdd5814b8a-light-glyph-5-3" x="38.961085" y="58.558"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-8-1" x="45.17" y="56.37"/>
+<use xlink:href="#fdd5814b8a-light-glyph-8-1" x="45.17" y="56.37"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-9-0" x="49.977" y="46.106"/>
+<use xlink:href="#fdd5814b8a-light-glyph-9-0" x="49.977" y="46.106"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-2" x="54.371" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-2" x="54.371" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-4" x="58.647312" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-4" x="58.647312" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-2" x="62.087" y="56.038"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-2" x="62.087" y="56.038"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-4-1" x="68.432" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-4-1" x="68.432" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-4" x="78.688229" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-4" x="78.688229" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-6" x="82.13" y="55.925"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-6" x="82.13" y="55.925"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-3" x="86.539" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-3" x="86.539" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-3" x="90.688" y="50.066"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-3" x="90.688" y="50.066"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-4-1" x="97.034" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-4-1" x="97.034" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-7-1" x="107.160715" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-7-7" x="107.160715" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-4" x="112.271529" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-4" x="112.271529" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-3" x="115.713" y="50.066"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-3" x="115.713" y="50.066"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-3" x="115.713" y="56.877"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-3" x="115.713" y="56.877"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-9-1" x="120.121" y="46.106"/>
+<use xlink:href="#fdd5814b8a-light-glyph-9-1" x="120.121" y="46.106"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-7-2" x="126.051" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-7-8" x="126.051" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-6-0" x="150.250155" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-6-0" x="150.250155" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-0" x="158.810261" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-0" x="158.810261" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-2" x="170.964" y="49.488"/>
-<use xlink:href="#ff71753c3d-light-glyph-1-7" x="174.7498" y="49.488"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-2" x="170.964" y="49.488"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-7" x="174.7498" y="49.488"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-5-4" x="179.088327" y="49.488"/>
+<use xlink:href="#fdd5814b8a-light-glyph-5-4" x="179.088327" y="49.488"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-8-0" x="181.511" y="51.056"/>
+<use xlink:href="#fdd5814b8a-light-glyph-8-0" x="181.511" y="51.056"/>
 </g>
 <path fill="none" stroke-width="0.398" stroke="currentColor" stroke-miterlimit="10" d="M0 0L16.02 0" transform="matrix(1, 0, 0, -1, 170.964, 51.69)"/>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-5" x="172.244" y="58.558"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-5" x="172.244" y="58.558"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-5-3" x="176.007085" y="58.558"/>
+<use xlink:href="#fdd5814b8a-light-glyph-5-3" x="176.007085" y="58.558"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-8-1" x="182.216" y="56.37"/>
+<use xlink:href="#fdd5814b8a-light-glyph-8-1" x="182.216" y="56.37"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-4" x="189.963" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-4" x="189.963" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-3" x="193.405" y="55.925"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-3" x="193.405" y="55.925"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-2" x="197.814" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-2" x="197.814" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-4" x="202.090312" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-4" x="202.090312" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-2" x="205.53" y="56.038"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-2" x="205.53" y="56.038"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-4-1" x="211.875" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-4-1" x="211.875" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-0-4" x="222.131229" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-0-4" x="222.131229" y="54.18"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-1-6" x="225.573" y="55.925"/>
+<use xlink:href="#fdd5814b8a-light-glyph-1-6" x="225.573" y="55.925"/>
 </g>
 <g fill="currentColor">
-<use xlink:href="#ff71753c3d-light-glyph-2-3" x="229.981" y="54.18"/>
+<use xlink:href="#fdd5814b8a-light-glyph-2-3" x="229.981" y="54.18"/>
 </g>
 </g></svg></figure>
 <div class="comment"><p>Two neighbouring ions of a honeycomb iridate or of α-RuCl<sub>3</sub>, on a <i>z</i> bond, each with a hole in the <i>t</i><sub>2g</sub> shell: the exchange between their <i>j</i> = 1/2 doublets, to first order in Hund’s coupling, for <i>t</i>²/<i>U</i> ≪ λ ≪ <i>U</i> and <i>J</i><sub>H</sub> ≪ <i>U</i> (<a href="https://doi.org/10.1103/PhysRevLett.112.077204">Rau, Lee and Kee, 2014</a>). With the hopping through the ligands alone, <i>t</i><sub>1</sub> = <i>t</i><sub>3</sub> = 0, the Heisenberg term cancels and the Kitaev term is left, ferromagnetic (<a href="https://doi.org/10.1103/PhysRevLett.102.017205">Jackeli and Khaliullin, 2009</a>).</p></div>
@@ -5958,7 +5988,8 @@ Limit[SchriefferWolff[{H0, V}, doublets, 3], λ -&gt; 0]</code></pre><button typ
 <use xlink:href="#f255537bee-light-glyph-4-1" x="287.084" y="18.566"/>
 </g>
 </g></svg></div>
-<div class="typed" style="--size:22.0;--characters:53"><span class="label">Input</span><pre><code>dots = δ/2 (n[1] - n[2]) + t PlusHC[cDag[1] ** c[2]];
+<div class="typed" style="--size:19.0;--characters:53"><span class="label">Input</span><pre><code>n[i_] := cDag[i] ** c[i];
+dots = δ/2 (n[1] - n[2]) + t PlusHC[cDag[1] ** c[2]];
 jumps = {{ΓL, (1 - n[2]) ** cDag[1]}, {ΓR, c[2]}};
 LindbladVEV[ΓR n[2], dots, jumps]</code></pre><details class="whole"><summary>Complete input</summary><div class="copyable"><pre><code>Needs["FermiWick`"]
 n[i_] := cDag[i] ** c[i];
@@ -6093,7 +6124,7 @@ current = LindbladVEV[ΓR n[2], dots, jumps]</code></pre><button type="button" d
 <use xlink:href="#f4c296e525-light-glyph-2-0" x="138.097" y="23.19"/>
 </g>
 </g></svg></figure>
-<div class="comment"><p>Two dots in series between a source and a drain at large bias, in the Coulomb blockade, so that at most one electron is on them. The current is a Lorentzian in the detuning δ of the two levels, with a width set by the hopping and by the coupling to the drain (<a href="https://doi.org/10.1103/PhysRevB.53.1050">Stoof and Nazarov, 1996</a>); for electrons with spin Γ<sub>L</sub> becomes 2Γ<sub>L</sub>. From this line the hopping between two dots is measured (<a href="https://doi.org/10.1103/RevModPhys.75.1">van der Wiel et al., 2002</a>).</p></div>
+<div class="comment"><p>Two dots in series between a source and a drain at large bias, in the Coulomb blockade, so that at most one electron is on them. The current is a Lorentzian in the detuning δ of the two levels, with a width set by the hopping and by the couplings to the source and to the drain (<a href="https://doi.org/10.1103/PhysRevB.53.1050">Stoof and Nazarov, 1996</a>); for electrons with spin Γ<sub>L</sub> becomes 2Γ<sub>L</sub>. From this line the hopping between two dots is measured (<a href="https://doi.org/10.1103/RevModPhys.75.1">van der Wiel et al., 2002</a>).</p></div>
 </section>
 </div>
 </header>
@@ -6148,11 +6179,11 @@ current = LindbladVEV[ΓR n[2], dots, jumps]</code></pre><button type="button" d
 })();
 </script>
 <main>
-<section class="note terms" id="what-it-does"><div class="wrap"><header><h2>What it does</h2><p class="lead">Sites can be symbols, and a formula then holds for any distinct sites. With numbered sites the same expression can be written as a matrix on the Fock space.</p></header><dl><div><dt>Normal order</dt><dd>Any product in normal order, or written with densities, spins and double occupancies; exchange, chirality and user-defined operators are recognised.</dd></div><div><dt>Wick’s theorem</dt><dd>Expectation values of products of any length in a Gaussian state, with normal and anomalous contractions. The symmetries of the state, or explicit rules, say which amplitudes there are. <a class="see" href="#parton-mean-field">Example: Parton mean field</a></dd></div><div><dt><a href="https://n4sd4q.github.io/FermiWick/guides/mean-field.html">Mean field</a></dt><dd>The quadratic operator that has the same average and the same first variation as a given one in a Gaussian state (Hartree–Fock–Bogoliubov), for any number of fermions; the self-consistent state, at zero and at finite temperature. <a class="see" href="#stripes-in-the-doped-hubbard-model">Example: Stripes in the Hubbard model</a></dd></div><div><dt><a href="https://n4sd4q.github.io/FermiWick/guides/superconductors.html">Quadratic Hamiltonians</a></dt><dd>The Bogoliubov–de Gennes matrix, with symbols or numbers, the ground state and the thermal state.</dd></div><div><dt><a href="https://n4sd4q.github.io/FermiWick/guides/gutzwiller-projectors.html">Gutzwiller projectors</a></dt><dd>Local projectors of any form, with expectation values in the Gutzwiller approximation.</dd></div><div><dt><a href="https://n4sd4q.github.io/FermiWick/guides/effective-hamiltonians.html">Effective Hamiltonians</a></dt><dd>The Schrieffer–Wolff transformation on a low-energy subspace, to the order one asks for: exchange, ring exchange and chirality, Kondo coupling, <i>t</i>–<i>J</i> model, multi-orbital superexchange, SU(<i>N</i>) flavours, superconducting contacts. <a class="see" href="#ring-exchange-on-a-plaquette">Example: Ring exchange on a plaquette</a></dd></div><div><dt><a href="https://n4sd4q.github.io/FermiWick/guides/open-systems.html">Open systems</a></dt><dd>The equations of motion of the averages under the Lindblad equation, and the steady state, with symbols for the rates. <a class="see" href="#current-through-a-double-quantum-dot">Example: A double quantum dot</a></dd></div><div><dt><a href="https://n4sd4q.github.io/FermiWick/guides/exact-diagonalisation.html">Exact diagonalisation</a></dt><dd>Sparse matrices on the Fock space, or on its states with given <i>N</i>, <i>S</i><sup>z</sup>, momentum or parity: spectra, correlations, Green’s functions, dynamical structure factors, entanglement. Without the matrix of <i>H</i>, ground states up to the Hubbard model on 4 × 4 sites at half filling. On smaller clusters, diagonalised in full, thermodynamics and Green’s functions at any temperature. <a class="see" href="#opening">Example: Hubbard model, square lattice</a></dd></div><div><dt>Qubits</dt><dd>The Jordan–Wigner transformation of an operator into Pauli strings, with symbolic coefficients, and back.</dd></div><div><dt><a href="https://n4sd4q.github.io/FermiWick/guides/latex-output.html">LaTeX</a></dt><dd>Any result, and Wick’s theorem written out with its contractions drawn.</dd></div></dl></div></section>
+<section class="note terms" id="what-it-does"><div class="wrap"><header><h2>What it does</h2><p class="lead">Sites can be symbols, and a formula then holds for any distinct sites. With numbered sites the same expression can be written as a matrix on the Fock space.</p></header><dl><div><dt>Normal order</dt><dd>Any product in normal order, or written with densities, spins and double occupancies; exchange, chirality and user-defined operators are recognised.</dd></div><div><dt>Wick’s theorem</dt><dd>Expectation values of products of any length in a Gaussian state, with normal and anomalous contractions. The symmetries of the state, or explicit rules, say which amplitudes there are. <a class="see" href="#parton-mean-field">Example: Parton mean field</a></dd></div><div><dt><a href="https://n4sd4q.github.io/FermiWick/guides/mean-field.html">Mean field</a></dt><dd>The quadratic operator that has the same average and the same first variation as a given one in a Gaussian state (Hartree–Fock–Bogoliubov), for products of any number of operators; the self-consistent state, at zero and at finite temperature. <a class="see" href="#stripes-in-the-doped-hubbard-model">Example: Stripes in the Hubbard model</a></dd></div><div><dt><a href="https://n4sd4q.github.io/FermiWick/guides/superconductors.html">Quadratic Hamiltonians</a></dt><dd>The Bogoliubov–de Gennes matrix, with symbols or numbers, the ground state and the thermal state.</dd></div><div><dt><a href="https://n4sd4q.github.io/FermiWick/guides/gutzwiller-projectors.html">Gutzwiller projectors</a></dt><dd>Local projectors of any form, with expectation values in the Gutzwiller approximation, to first order in the contractions between sites: densities and hopping. The exchange, of second order, is given by <code>WickVEV</code> with the option <code>MaxOrder</code>.</dd></div><div><dt><a href="https://n4sd4q.github.io/FermiWick/guides/effective-hamiltonians.html">Effective Hamiltonians</a></dt><dd>The Schrieffer–Wolff transformation on a degenerate low-energy subspace, to the order one asks for: exchange, ring exchange and chirality, Kondo coupling, <i>t</i>–<i>J</i> model, multi-orbital superexchange, SU(<i>N</i>) flavours, superconducting contacts. <a class="see" href="#ring-exchange-on-a-plaquette">Example: Ring exchange on a plaquette</a></dd></div><div><dt><a href="https://n4sd4q.github.io/FermiWick/guides/open-systems.html">Open systems</a></dt><dd>The equations of motion of the averages under the Lindblad equation, and the steady state, with symbols for the rates. <a class="see" href="#current-through-a-double-quantum-dot">Example: A double quantum dot</a></dd></div><div><dt><a href="https://n4sd4q.github.io/FermiWick/guides/exact-diagonalisation.html">Exact diagonalisation</a></dt><dd>Sparse matrices on the Fock space, or on its states with given <i>N</i>, <i>S</i><sup>z</sup>, momentum or parity: spectra, correlations, Green’s functions, dynamical structure factors, entanglement. Without the matrix of <i>H</i>, ground states up to the Hubbard model on 4 × 4 sites at half filling. On smaller clusters, diagonalised in full, thermodynamics and Green’s functions at any temperature. <a class="see" href="#opening">Example: Hubbard model, square lattice</a></dd></div><div><dt>Qubits</dt><dd>The Jordan–Wigner transformation of an operator into Pauli strings, with symbolic coefficients, and back.</dd></div><div><dt><a href="https://n4sd4q.github.io/FermiWick/guides/latex-output.html">LaTeX</a></dt><dd>Any result, and Wick’s theorem written out with its contractions drawn.</dd></div></dl></div></section>
 <section class="install" id="install"><div class="wrap"><h2>Installation</h2><div class="steps"><p class="step">Install the paclet once:</p><div class="copyable"><code>PacletInstall["https:/<wbr>/<wbr>github.com/<wbr>n4sd4q/<wbr>FermiWick/<wbr>releases/<wbr>download/<wbr>v0.8.1/<wbr>FermiWick-0.8.1.paclet"]</code><button type="button" data-copy>Copy</button></div><p class="step">Load the package in every session:</p><div class="copyable"><code>Needs["FermiWick`"]</code><button type="button" data-copy>Copy</button></div><p class="remark">Mathematica 13.0 or later; no dependencies. Free software (GPL-3).</p><p class="remark">Version 0.8.1.</p></div></div></section>
-<section class="note table" id="notation" style="--letters:22"><div class="wrap"><header><h2>Notation</h2></header><dl><div><dt><code>cDag[i, s] ** c[j, s]</code></dt><dd>creators and annihilators, multiplied in the order written: <i>c</i><sup class="dagger">†</sup><sub>iσ</sub> <i>c</i><sub>jσ</sub>. The labels can also be orbitals, momenta, any others</dd></div><div><dt><code>Sum[x, {s, $Spins}]</code></dt><dd>the sum over the spin, <code>SpinUp</code> and <code>SpinDown</code></dd></div><div><dt><code>PlusHC[x]</code></dt><dd><i>x</i> + h.c.</dd></div><div><dt><code>nTotOp[i], SdotS[i, j]</code></dt><dd>the density <i>n</i><sub>i</sub>, the exchange <b>S</b><sub>i</sub> · <b>S</b><sub>j</sub>; also <code>SzOp</code>, <code>SpOp</code>, <code>DOp</code>, and operators defined by the user</dd></div><div><dt><code>χ[i, j], Δ[i, j]</code></dt><dd>the contractions of a Gaussian state, ⟨<i>c</i><sup class="dagger">†</sup><sub>iσ</sub><i>c</i><sub>jσ</sub>⟩ and ⟨<i>c</i><sub>i↑</sub><i>c</i><sub>j↓</sub>⟩</dd></div><div><dt><code>c[1, s], c[d[i, m], s]</code></dt><dd>a site is a number, a symbol or an expression, such as the orbital <i>m</i> of the atom <i>i</i>; two different symbols are two different sites. In <code>DOp</code> and in the projectors a list is several sites: for coordinates write <code>r[x, y]</code></dd></div></dl></div></section>
+<section class="note table" id="notation" style="--letters:22"><div class="wrap"><header><h2>Notation</h2></header><dl><div><dt><code>cDag[i, s] ** c[j, s]</code></dt><dd>creators and annihilators, multiplied in the order written: <i>c</i><sup class="dagger">†</sup><sub>iσ</sub> <i>c</i><sub>jσ</sub>. The labels can also be orbitals, momenta, any others</dd></div><div><dt><code>Sum[x, {s, $Spins}]</code></dt><dd>the sum over the spin, <code>SpinUp</code> and <code>SpinDown</code></dd></div><div><dt><code>PlusHC[x]</code></dt><dd><i>x</i> + h.c.; a symbol in a coefficient counts as real, unless it is declared complex: <code>PlusHC[x, "Complex" -&gt; {τ}]</code></dd></div><div><dt><code>nTotOp[i], SdotS[i, j]</code></dt><dd>the density <i>n</i><sub>i</sub>, the exchange <b>S</b><sub>i</sub> · <b>S</b><sub>j</sub>; also <code>SzOp</code>, <code>SpOp</code>, <code>DOp</code>, and operators defined by the user</dd></div><div><dt><code>χ[i, j], Δ[i, j]</code></dt><dd>the contractions of a Gaussian state, ⟨<i>c</i><sup class="dagger">†</sup><sub>iσ</sub><i>c</i><sub>jσ</sub>⟩ and ⟨<i>c</i><sub>i↑</sub><i>c</i><sub>j↓</sub>⟩</dd></div><div><dt><code>c[1, s], c[d[i, m], s]</code></dt><dd>a site is a number, a symbol or an expression, such as the orbital <i>m</i> of the atom <i>i</i>; two different symbols are two different sites. In <code>DOp</code> and in the projectors a list is several sites: for coordinates write <code>r[x, y]</code></dd></div></dl></div></section>
 <section class="note prose" id="checks"><div class="wrap"><header><h2>Checks</h2></header><div class="body"><p>The symbolic results are compared with exact matrices on small clusters: <code>WickVEV</code> and <code>MeanField</code> in random Gibbs states of quadratic Hamiltonians with pairing, <code>SchriefferWolff</code>, order by order, with the canonical transformation computed from the exact eigenstates. The matrices agree with the Jordan–Wigner construction and with exact solutions of Hubbard clusters. The formulas of this page are the results of the inputs shown, rearranged.</p></div></div></section>
-<section class="note prose" id="scope-and-related-software"><div class="wrap"><header><h2>Scope and related software</h2></header><div class="body"><p>FermiWick treats spin-½ fermions, and modes with any labels. There are no bosons. The clusters are small, up to sixteen sites for the Hubbard model at half filling: for larger ones or time evolution there are <a href="https://quspin.github.io/QuSpin/">QuSpin</a> (Python) and <a href="https://awietek.github.io/xdiag/">XDiag</a> (C++ and Julia). In <code>SchriefferWolff</code> the large part must be diagonal in the occupations, so that Hund’s coupling enters as a perturbation. The Green’s functions are those of one particle, for a Hamiltonian that conserves the number of electrons; the dynamical correlations of spin and density are those of the ground state. For the dynamics of larger open systems there is <a href="https://qutip.org/">QuTiP</a>, for molecules on a quantum computer <a href="https://github.com/quantumlib/OpenFermion">OpenFermion</a> (Python).</p><p>In Mathematica, <a href="https://github.com/rokzitko/sneg">SNEG</a> has bosons, Majorana fermions, arbitrary spin and exact diagonalisation, with Wick contractions in the vacuum or in the Fermi sea, and <a href="https://arxiv.org/abs/1301.4494">DiracQ</a> commutators of many-body operators. <a href="https://github.com/quantum-mob/Q3">Q3</a> treats qubits, spins, bosons and fermions, with Gaussian states of fermions given by their covariance matrix. FermiWick adds symbolic expectation values and mean-field Hamiltonians in a Gaussian state declared by its symmetries, and strong-coupling expansions written with spin operators. In Python, <a href="https://pymablock.readthedocs.io/">Pymablock</a> does the Schrieffer–Wolff transformation of matrices, numerical or symbolic, and of second-quantised operators; FermiWick writes the result with spin operators, such as <b>S</b><sub>i</sub> · <b>S</b><sub>j</sub> and the chirality. <a href="https://github.com/jfeist/QuantumAlgebra.jl">QuantumAlgebra.jl</a> (Julia) handles equations of motion and cumulant expansions; <a href="https://github.com/fevangelista/wickd">wick&amp;d</a>, <a href="https://github.com/ValeevGroup/SeQuant">SeQuant</a>, <a href="https://github.com/edeprince3/pdaggerq">pdaggerq</a> and SymPy’s <a href="https://docs.sympy.org/latest/modules/physics/secondquant.html">secondquant</a> are built for the equations of quantum chemistry.</p></div></div></section>
+<section class="note prose" id="scope-and-related-software"><div class="wrap"><header><h2>Scope and related software</h2></header><div class="body"><p>FermiWick treats spin-½ fermions, and modes with any labels. There are no bosons. The clusters are small, up to sixteen sites for the Hubbard model at half filling: for larger ones or time evolution there are <a href="https://quspin.github.io/QuSpin/">QuSpin</a> (Python) and <a href="https://awietek.github.io/xdiag/">XDiag</a> (C++ and Julia). In <code>SchriefferWolff</code> the large part must be diagonal in the occupations and have the same energy on the whole low-energy subspace: Hund’s coupling, and what splits those states, such as the energies of the conduction electrons in the Kondo problem, enter as perturbations. The Green’s functions are those of one particle, for a Hamiltonian that conserves the number of electrons; the dynamical correlations of spin and density are those of the ground state. For the dynamics of larger open systems there is <a href="https://qutip.org/">QuTiP</a>, for molecules on a quantum computer <a href="https://github.com/quantumlib/OpenFermion">OpenFermion</a> (Python).</p><p>In Mathematica, <a href="https://github.com/rokzitko/sneg">SNEG</a> has bosons, Majorana fermions, arbitrary spin and exact diagonalisation, with Wick contractions in the vacuum or in the Fermi sea, and <a href="https://arxiv.org/abs/1301.4494">DiracQ</a> commutators of many-body operators. <a href="https://github.com/quantum-mob/Q3">Q3</a> treats qubits, spins, bosons and fermions, with Gaussian states of fermions given by their covariance matrix. FermiWick adds symbolic expectation values and mean-field Hamiltonians in a Gaussian state declared by its symmetries, and strong-coupling expansions written with spin operators. In Python, <a href="https://pymablock.readthedocs.io/">Pymablock</a> does the Schrieffer–Wolff transformation of matrices, numerical or symbolic, and of second-quantised operators; FermiWick writes the result with spin operators, such as <b>S</b><sub>i</sub> · <b>S</b><sub>j</sub> and the chirality. <a href="https://github.com/jfeist/QuantumAlgebra.jl">QuantumAlgebra.jl</a> (Julia) handles equations of motion and cumulant expansions; <a href="https://github.com/fevangelista/wickd">wick&amp;d</a>, <a href="https://github.com/ValeevGroup/SeQuant">SeQuant</a>, <a href="https://github.com/edeprince3/pdaggerq">pdaggerq</a> and SymPy’s <a href="https://docs.sympy.org/latest/modules/physics/secondquant.html">secondquant</a> are built for the equations of quantum chemistry.</p></div></div></section>
 <section class="note prose" id="how-to-cite"><div class="wrap"><header><h2>How to cite</h2></header><div class="body"><div class="copyable"><pre><code>@software{africani_fermiwick,
   author  = {Africani, Nazzareno},
   title   = {{FermiWick}: {Wick}'s theorem, mean field,
