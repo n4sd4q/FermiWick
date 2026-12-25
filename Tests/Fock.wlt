@@ -251,6 +251,10 @@ VerificationTest[Module[{s = FockSector[FockSpace[{1, 2}], "N" -> 2, "Sz" -> 0, 
    {s["Dimension"], Table[BasisState[s, o] . BasisState[s, o], {o, OccupationBasis[s]}], Normal[BasisState[s, {0, 1, 1, 0}] + BasisState[s, {1, 0, 0, 1}]], Length[Union[states]],
     Normal[SpinSquared[s]]}],
   {2, {1, 1}, {0, 0}, 2, {{0, 0}, {0, 0}}}, TestID -> "the states of a sector with a symmetry"]
+VerificationTest[Module[{s = momentum[4, 4, 0, 0], up1 = FockSector[FockSpace[Range[4]], "N" -> 5, "Sz" -> 1/2], v, w},
+   v = N[Normalize[Range[s["Dimension"]]]]; w = FockMatrix[cDag[1, up], s];
+   {Dimensions[w] == {up1["Dimension"], s["Dimension"]}, Abs[Norm[w . v]^2 - FockExpectation[c[1, up] ** cDag[1, up], v, s]] < 10^-12, Dimensions[FockMatrix[nOp[1, up], s]] == {s["Dimension"], s["Dimension"]}}],
+  {True, True, True}, TestID -> "a matrix from a sector with symmetries to another number of electrons"]
 VerificationTest[With[{sp = FockSpace[Range[4]]}, Quiet[{FockSector[sp, "Symmetries" -> {{1, 2, 3} -> 1}], FockSector[sp, "Symmetries" -> {translation[4] -> E^(I/3)}], FockSector[sp, "Symmetries" -> translation[4]],
      FockSector[sp, "N" -> 4, "Counts" -> {{{1, 2}, 1}}, "Symmetries" -> {translation[4] -> 1}], LowestStates[hubbard[Range[4], {{1, 2}, {2, 3}}, 1, 4], momentum[4, 4, 0, 0], 1],
      LehmannGreen[N[hubbard[Range[4], {{1, 2}}, 1, 4]], momentum[4, 4, 0, 0], {c[1, up]}]}]],

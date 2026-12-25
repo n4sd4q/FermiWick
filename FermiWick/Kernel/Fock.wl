@@ -407,7 +407,7 @@ makeSector[sp : FockSpace[a_Association], n_, sz_, cnt_, sym_] := Module[{parent
    {smallest, which, sign} = orbits[m, k, group[[All, 1]]]; r = Union[smallest]; chi = group[[All, 2]];
    length = Lookup[Counts[smallest], r];
    allowed = Table[length[[j]] == Length[group], {j, Length[r]}];
-   With[{short = Flatten[Position[allowed, False]]}, If[short =!= {}, allowed[[short]] = AllTrue[#, oneQ[Conjugate[#[[2]]]] &] & /@ stabilisers[m, r[[short]], group]]];
+   With[{short = Flatten[Position[allowed, False]]}, If[short =!= {}, allowed[[short]] = AllTrue[#, oneQ[#[[2]]] &] & /@ stabilisers[m, r[[short]], group]]];
    {r, length} = {Pick[r, allowed], Pick[length, allowed]};
    position = Lookup[AssociationThread[r, Range[Length[r]]], smallest, 0];
    (* "Orbits": the states with the symmetry in the basis of the sector without it, a column chi_h s_h(k) for each orbit; to be divided by the square root of "Lengths" *)
@@ -453,8 +453,9 @@ stringOf[sp_, op_] := Which[
 fockTerms[sp_, expr_] := Select[{#[[1]], Join @@ (stringOf[sp, #] & /@ #[[2]])} & /@ FermiWick`Private`iTermList[ToLadderBasis[expr]],
    #[[1]] =!= 0 &];
 FockMatrix::op = "`1` is not a ladder operator of FermiWick, and ToLadderBasis does not write it with c and cDag.";
-(* with symmetries: the matrix elements between the states of the sector, whether the operator has the symmetry or not *)
-FockMatrix[expr_, s_FockSector?symmetricQ] := FockMatrix[expr, {s, s}];
+(* with symmetries: the matrix elements between the states of the sector, whether the operator has the symmetry or not; to a sector without symmetries, if the operator changes N, Sz or a count *)
+FockMatrix[expr_, s_FockSector?symmetricQ] := With[{parent = parentOf[s]}, With[{targets = DeleteDuplicates[targetSector[parent, #[[2]]] & /@ fockTerms[s["Space"], expr]]},
+    Which[targets === {} || targets === {parent}, FockMatrix[expr, {s, s}], Length[targets] == 1, FockMatrix[expr, {s, First[targets]}], True, Message[FockMatrix::mixed]; $Failed]]];
 FockMatrix[expr_, t : {_FockSpace | _FockSector, _FockSpace | _FockSector}] /; AnyTrue[t, symmetricQ] := With[{m = FockMatrix[expr, parentOf /@ t]}, If[m === $Failed, $Failed, between[t, m]]];
 FockMatrix[expr_, t : (_FockSpace | _FockSector | {_FockSpace | _FockSector, _FockSpace | _FockSector})] :=
   With[{terms = fockTerms[spaceOf[t], expr]},
@@ -1173,7 +1174,7 @@ vectorOf[state_, s_] := Module[{m = matrixSector[s, 1], l = s["Space"]["Count"]/
    places = Table[With[{of = m["Second"]["Moves"][[g]]}, {of[[1]], of[[2]]}], {g, Length[m["Characters"]]}];
    sign m["Characters"][[h]] m["First"]["Sign"][[u]] Extract[places[[All, 2]], Transpose[{h, d}]] Extract[state, Transpose[{Extract[places[[All, 1]], Transpose[{h, d}]], column}]]/
       Sqrt[m["First"]["Length"][[column]]] If[symmetricQ[s], Sqrt[N[s["Lengths"]]], 1]];
-LowestStates[H_, s_FockSector, k_Integer?Positive] := Module[{split = None, m, e, v},
+LowestStates[H_ /; ! MatrixQ[H], s_FockSector, k_Integer?Positive] := Module[{split = None, m, e, v},
    checkInvariant[H, s];
    If[k == 1 && s["Dimension"] > $FockDenseLimit || largeQ[s], split = separated[H, s, 1]];
    Which[
