@@ -31,7 +31,7 @@ ContractionTable[general, {1, 2}, "Normal"]
 
 Nothing is fixed: on one site the diagonal entries are the densities, $\langle n_{1\uparrow}\rangle=\chi_{11}^{\uparrow\uparrow}$ and
 $\langle n_{1\downarrow}\rangle=\chi_{11}^{\downarrow\downarrow}$, and the other one, $\langle c^\dagger_{1\uparrow}c_{1\downarrow}\rangle=\langle S_1^+\rangle$, a
-transverse magnetization. Hermiticity, $\langle c^\dagger_bc_a\rangle=\langle c^\dagger_ac_b\rangle^{\ast}$, always holds: an amplitude is
+transverse magnetisation. Hermiticity, $\langle c^\dagger_bc_a\rangle=\langle c^\dagger_ac_b\rangle^{\ast}$, always holds: an amplitude is
 written with its modes in canonical order, the other order as its conjugate. Then $\langle c_ac_b\rangle$, antisymmetric, so
 that on one site only $\langle c_{1\uparrow}c_{1\downarrow}\rangle$ is left:
 
@@ -107,8 +107,8 @@ ContractionTable[sz, {1, 2}, "Anomalous"]
 ```
 
 On one site $\chi^\uparrow_{ii}$ and $\chi^\downarrow_{ii}$ are the densities of each spin, and half their difference the
-magnetization. In the exchange $\mathbf S_1\cdot\mathbf S_2$ of such a state the hopping of each spin enters, the spin
-flip $\chi^\uparrow\chi^{\downarrow\ast}$, and the product of the magnetizations:
+magnetisation. In the exchange $\mathbf S_1\cdot\mathbf S_2$ of such a state the hopping of each spin enters, the spin
+flip $\chi^\uparrow\chi^{\downarrow\ast}$, and the product of the magnetisations:
 
 ```mathematica
 WickVEV[SdotS[1, 2], GaussianState[{"SpinRotationZ", "Charge"}]]
@@ -118,7 +118,7 @@ $$-\frac{1}{4} {\chi^{\downarrow}_{12}} {\chi^{\downarrow}_{12}}^{\ast}-\frac{1}
 
 **Spin rotations** (`"SpinRotation"`, SU(2)): the hopping is the same for both spins, $\chi_{ij}$; the pairing is a
 singlet, $\Delta_{ij}=\langle c_{i\uparrow}c_{j\downarrow}\rangle=-\langle c_{i\downarrow}c_{j\uparrow}\rangle$, symmetric in the sites; no
-magnetization:
+magnetisation:
 
 ```mathematica
 su2 = GaussianState["SpinRotation"];
@@ -188,10 +188,10 @@ $$0$$
 
 ## On one site
 
-The contractions on one site are the densities, the magnetization and the on-site pairing, and the options fix them:
+The contractions on one site are the densities, the magnetisation and the on-site pairing, and the options fix them:
 `"Filling" -> ν` sets $\langle n_{i\sigma}\rangle=\nu$; `"Magnetization" -> m` makes them $\nu\pm m$ (in the general state a
 vector `{mx, my, mz}`, and a function of the site, `m[#] &`, for a pattern); `"OnSitePairing" -> η` sets
-$\langle c_{i\uparrow}c_{i\downarrow}\rangle=\eta$. A state with a magnetization along $z$, and the correlation of two spins in it:
+$\langle c_{i\uparrow}c_{i\downarrow}\rangle=\eta$. A state with a magnetisation along $z$, and the correlation of two spins in it:
 
 ```mathematica
 magnetic = GaussianState[{"SpinRotationZ", "Charge"}, "Filling" -> 1/2, "Magnetization" -> m];
@@ -225,7 +225,7 @@ WickVEV[SzOp[1] ** SzOp[2], flip]
 
 $$\frac{h^2}{2}-\frac{g^2}{2}$$
 
-and a magnetization that alternates from site to site, on numbered sites:
+and a magnetisation that alternates from site to site, on numbered sites:
 
 ```mathematica
 neel = GaussianState[{{cDag[i_, s_], c[j_, r_]} /; i === j :> KroneckerDelta[s, r] (1/2 + (-1)^i If[s === SpinUp, m, -m])}];

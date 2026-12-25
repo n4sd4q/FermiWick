@@ -52,7 +52,7 @@ The state decides what survives: a contraction that its symmetries forbid is zer
 in every state with time reversal; `ContractionTable` shows what a state keeps
 ([Declaring a state](Declaring-a-State)).
 
-## Can a site have its own filling or magnetization?
+## Can a site have its own filling or magnetisation?
 
 Yes, with rules on the ladder operators, which can depend on the site in any way
 ([Declaring a state](Declaring-a-State#by-rules)).

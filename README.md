@@ -179,7 +179,7 @@ WickVEV[J SdotS[i, j], SpinSingletState["Pairing" -> Δ]]
 
 $$-\frac{3}{2} J \Delta_{ij} \Delta_{ij}^{\ast}-\frac{3}{2} J \chi_{ij} \chi_{ij}^{\ast}$$
 
-**Mean field.** The Hubbard interaction of a site, in a state with magnetization $m$ along $z$:
+**Mean field.** The Hubbard interaction of a site, in a state with magnetisation $m$ along $z$:
 
 ```mathematica
 magnetic = GaussianState[{"SpinRotationZ", "Charge"}, "Filling" -> 1/2, "Magnetization" -> m];

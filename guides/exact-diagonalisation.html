@@ -27,7 +27,7 @@
 <p><code>FermiWick`Fock` </code> writes any expression of the package as a sparse matrix, on the Fock space of a few sites or on a sector with fixed quantum numbers: a model is solved exactly, in closed form when it is small, and a symbolic result can be checked. Every block on this page runs after</p>
 <div class="code"><pre><code>Needs["FermiWick`"]</code></pre><button type="button" data-copy>Copy</button></div>
 <h2 id="spaces-and-sectors"><a href="#spaces-and-sectors">Spaces and sectors</a></h2>
-<p><code>FockSpace[sites]</code> has the modes <code>c[i, s]</code> of the sites, numbered site by site with the spin fastest; <code>FockSector[space, "N" -&gt; n, "Sz" -&gt; sz]</code> is the part with <code>n</code> particles and spin <code>sz</code>:</p>
+<p><code><a class="function" href="functions.html#FockSpace">FockSpace</a>[sites]</code> has the modes <code><a class="function" href="functions.html#c">c</a>[i, s]</code> of the sites, numbered site by site with the spin fastest; <code><a class="function" href="functions.html#FockSector">FockSector</a>[space, "N" -&gt; n, "Sz" -&gt; sz]</code> is the part with <code>n</code> particles and spin <code>sz</code>:</p>
 <div class="code"><pre><code>space = FockSpace[Range[4]];
 {space["Dimension"], FockSector[space, "N" -&gt; 4, "Sz" -&gt; 0]["Dimension"]}</code></pre><button type="button" data-copy>Copy</button></div>
 <pre class="out"><code>{256, 36}</code></pre>
@@ -379,7 +379,7 @@ Tally[Simplify[Eigenvalues[Normal[FockMatrix[atom[1], two]]]]]</code></pre><butt
 </svg></div>
 <p>With two electrons in three orbitals the lowest level has nine states, three for the spin and three for the orbitals: the largest spin, as in Hund’s first rule.</p>
 <h2 id="the-hubbard-dimer-analytically"><a href="#the-hubbard-dimer-analytically">The Hubbard dimer, analytically</a></h2>
-<p><code>FockMatrix[expr, sector]</code> is the matrix of an expression, symbolic coefficients included. The dimer, with the interaction in the form symmetric about half filling, <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\frac U2\sum_i(n_i-1)^2" style="width:6.173em;height:1.469em;vertical-align:-0.450em;margin:0 -0.10em" viewBox="0 0 61.499 14.636">
+<p><code><a class="function" href="functions.html#FockMatrix">FockMatrix</a>[expr, sector]</code> is the matrix of an expression, symbolic coefficients included. The dimer, with the interaction in the form symmetric about half filling, <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\frac U2\sum_i(n_i-1)^2" style="width:6.173em;height:1.469em;vertical-align:-0.450em;margin:0 -0.10em" viewBox="0 0 61.499 14.636">
 <defs>
 <g>
 <g id="m86df29d58-glyph-0-0">
@@ -603,7 +603,7 @@ Eigenvalues[Normal[FockMatrix[dimer, sector]]]</code></pre><button type="button"
 <use xlink:href="#m1857fd749-glyph-0-4" x="224.876" y="1.385"/>
 </g>
 </svg></div>
-<p>The eigenvectors are exact too, and <code>StateToKet</code> writes a state with the occupations of the sites. The ground state is the lowest of the four energies for every <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="t, U \gt 0" style="width:3.682em;height:1.046em;vertical-align:-0.254em;margin:0 -0.10em" viewBox="0 0 36.684 10.416">
+<p>The eigenvectors are exact too, and <code><a class="function" href="functions.html#StateToKet">StateToKet</a></code> writes a state with the occupations of the sites. The ground state is the lowest of the four energies for every <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="t, U \gt 0" style="width:3.682em;height:1.046em;vertical-align:-0.254em;margin:0 -0.10em" viewBox="0 0 36.684 10.416">
 <defs>
 <g>
 <g id="ma33c99227-glyph-0-0">
@@ -1103,7 +1103,7 @@ FullSimplify[StateToKet[sector, ground], t &gt; 0 &amp;&amp; U &gt; 0]</code></p
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#m54674d25e-glyph-0-0" x="1.121" y="5.813"/>
 </g>
-</svg></span> as variables. <code>PartitionFunction[H, space, T, μ]</code> gives it exactly, as a sum over the levels of every sector:</p>
+</svg></span> as variables. <code><a class="function" href="functions.html#PartitionFunction">PartitionFunction</a>[H, space, T, μ]</code> gives it exactly, as a sum over the levels of every sector:</p>
 <div class="code"><pre><code>space = FockSpace[{1, 2}];
 Z = PartitionFunction[dimer, space, T, μ]</code></pre><button type="button" data-copy>Copy</button></div>
 <div class="out"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="e^{\frac{2 \mu +\frac{1}{2} \left(-\sqrt{16 t^2+U^2}-U\right)}{T}}+e^{\frac{2 \mu +\frac{1}{2} \left(\sqrt{16 t^2+U^2}-U\right)}{T}}+2 e^{\frac{\mu +\frac{1}{2} (2 t-U)}{T}}+2 e^{\frac{\mu -t-\frac{U}{2}}{T}}+2 e^{\frac{3 \mu +\frac{1}{2} (2 t-U)}{T}}+2 e^{\frac{3 \mu -t-\frac{U}{2}}{T}}+3 e^{\frac{2 \mu }{T}}+e^{\frac{2 \mu -U}{T}}+e^{\frac{4 \mu -U}{T}}+e^{-\frac{U}{T}}" style="width:39.636em;height:4.660em;" viewBox="0 0 365.629 42.984">
@@ -2263,7 +2263,7 @@ FullSimplify[{-D[Ω, μ], -D[Ω, {μ, 2}]} /. μ -&gt; 0, T &gt; 0]</code></pre>
 <use xlink:href="#mab8266371-glyph-0-1" x="48.079227" y="8.787"/>
 </g>
 </svg></div>
-<p>With numbers, <code>GrandPotential[H, space, T, μ]</code> is <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="-T\log Z" style="width:4.151em;height:1.210em;vertical-align:-0.382em;margin:0 -0.10em" viewBox="0 0 41.358 12.06">
+<p>With numbers, <code><a class="function" href="functions.html#GrandPotential">GrandPotential</a>[H, space, T, μ]</code> is <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="-T\log Z" style="width:4.151em;height:1.210em;vertical-align:-0.382em;margin:0 -0.10em" viewBox="0 0 41.358 12.06">
 <defs>
 <g>
 <g id="mc4ac70f26-glyph-0-0">
@@ -2302,7 +2302,7 @@ FullSimplify[{-D[Ω, μ], -D[Ω, {μ, 2}]} /. μ -&gt; 0, T &gt; 0]</code></pre>
 </g>
 </svg></span> computed from the lowest level, without overflow at a low temperature.</p>
 <h3 id="the-greens-function"><a href="#the-greens-function">The Green’s function</a></h3>
-<p><code>LehmannGreen[H, space, modes]</code> is the single-particle Green’s function as a sum over the same levels, the Lehmann representation, <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="G_{ab}(z)=\sum_{nm}(w_n+w_m)\,\langle n|c_a|m\rangle\langle m|c^\dagger_b|n\rangle/(z-E_m+E_n)" style="width:25.497em;height:1.452em;vertical-align:-0.461em;margin:0 -0.10em" viewBox="0 0 254.015 14.463">
+<p><code><a class="function" href="functions.html#LehmannGreen">LehmannGreen</a>[H, space, modes]</code> is the single-particle Green’s function as a sum over the same levels, the Lehmann representation, <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="G_{ab}(z)=\sum_{nm}(w_n+w_m)\,\langle n|c_a|m\rangle\langle m|c^\dagger_b|n\rangle/(z-E_m+E_n)" style="width:25.497em;height:1.452em;vertical-align:-0.461em;margin:0 -0.10em" viewBox="0 0 254.015 14.463">
 <defs>
 <g>
 <g id="m99e207620-glyph-0-0">
@@ -2710,7 +2710,7 @@ First[g["GroundSectors"]]</code></pre><button type="button" data-copy>Copy</butt
 <use xlink:href="#mf95d8ba7d-glyph-0-1" x="20.672679" y="8.787"/>
 </g>
 </svg></div>
-<p><code>GreenMatrix[g, z]</code> is the matrix <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="G_{ab}(z)" style="width:3.048em;height:1.243em;vertical-align:-0.361em;margin:0 -0.10em" viewBox="0 0 30.363 12.384">
+<p><code><a class="function" href="functions.html#GreenMatrix">GreenMatrix</a>[g, z]</code> is the matrix <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="G_{ab}(z)" style="width:3.048em;height:1.243em;vertical-align:-0.361em;margin:0 -0.10em" viewBox="0 0 30.363 12.384">
 <defs>
 <g>
 <g id="mf651c076a-glyph-0-0">
@@ -4467,7 +4467,7 @@ MatrixForm[FullSimplify[bonding, T &gt; 0 &amp;&amp; t &gt; 0 &amp;&amp; U &gt; 
 </g>
 </svg></span> maps one orbital onto the other).</p>
 <h2 id="with-numbers"><a href="#with-numbers">With numbers</a></h2>
-<p><code>LowestStates[H, k]</code> gives the <code>k</code> lowest energies and states of a matrix with numbers, dense or (on large sectors) by the Lanczos and Arnoldi methods, and <code>StateToKet</code> writes them:</p>
+<p><code><a class="function" href="functions.html#LowestStates">LowestStates</a>[H, k]</code> gives the <code>k</code> lowest energies and states of a matrix with numbers, dense or (on large sectors) by the Lanczos and Arnoldi methods, and <code><a class="function" href="functions.html#StateToKet">StateToKet</a></code> writes them:</p>
 <div class="code"><pre><code>{energies, states} = LowestStates[FockMatrix[dimer /. {t -&gt; 1, U -&gt; 4}, sector], 1];
 Chop[StateToKet[sector, First[states]]]</code></pre><button type="button" data-copy>Copy</button></div>
 <pre class="out"><code>-0.270598 Ket[{{0}, {↑↓}}] + 0.653281 Ket[{{↓}, {↑}}] - 0.653281 Ket[{{↑}, {↓}}] - 0.270598 Ket[{{↑↓}, {0}}]</code></pre>
@@ -4478,9 +4478,9 @@ ringSector = FockSector[FockSpace[Range[10]], "N" -&gt; 10, "Sz" -&gt; 0];
 {energies, states} = LowestStates[FockMatrix[ring[10], ringSector], 1];
 Table[FockExpectation[SdotS[1, 1 + d], First[states], ringSector], {d, 5}]</code></pre><button type="button" data-copy>Copy</button></div>
 <pre class="out"><code>{-0.322566, 0.103488, -0.107313, 0.0724331, -0.0859561}</code></pre>
-<p>A ring of twelve sites has 853 776 states. Above <code>$FockDenseLimit</code> the ground state is found by the Lanczos recursion, and several states by Arnoldi, with degenerate multiplets complete.</p>
+<p>A ring of twelve sites has 853 776 states. Above <code><a class="function" href="functions.html#$FockDenseLimit">$FockDenseLimit</a></code> the ground state is found by the Lanczos recursion, and several states by Arnoldi, with degenerate multiplets complete.</p>
 <h2 id="the-spectral-function-of-a-larger-cluster"><a href="#the-spectral-function-of-a-larger-cluster">The spectral function of a larger cluster</a></h2>
-<p>With a sector in place of the space, <code>LehmannGreen[H, sector, modes]</code> is the Green’s function in the ground state of that sector. It is found by the Lanczos recursion, from matrices on the sector and on its neighbours only, so that it reaches the clusters where a ground state can be found. A mode may be a linear combination of the operators <code>c</code>: here the one with momentum <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="k" style="width:0.674em;height:0.937em;vertical-align:-0.109em;margin:0 -0.10em" viewBox="0 0 6.715 9.34">
+<p>With a sector in place of the space, <code><a class="function" href="functions.html#LehmannGreen">LehmannGreen</a>[H, sector, modes]</code> is the Green’s function in the ground state of that sector. It is found by the Lanczos recursion, from matrices on the sector and on its neighbours only, so that it reaches the clusters where a ground state can be found. A mode may be a linear combination of the operators <code><a class="function" href="functions.html#c">c</a></code>: here the one with momentum <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="k" style="width:0.674em;height:0.937em;vertical-align:-0.109em;margin:0 -0.10em" viewBox="0 0 6.715 9.34">
 <defs>
 <g>
 <g id="meb5cc0f84-glyph-0-0">
@@ -4491,7 +4491,7 @@ Table[FockExpectation[SdotS[1, 1 + d], First[states], ringSector], {d, 5}]</code
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#meb5cc0f84-glyph-0-0" x="1.121" y="8.249"/>
 </g>
-</svg></span> on a ring of eight sites, whose half-filled sector has 4900 states. <code>SpectralFunction[g, ω, η]</code> is <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="-\mathrm{Im}\thinspace\mathrm{Tr}\,G(\omega+i\eta)/\pi" style="width:9.382em;height:1.258em;vertical-align:-0.376em;margin:0 -0.10em" viewBox="0 0 93.471 12.538">
+</svg></span> on a ring of eight sites, whose half-filled sector has 4900 states. <code><a class="function" href="functions.html#SpectralFunction">SpectralFunction</a>[g, ω, η]</code> is <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="-\mathrm{Im}\thinspace\mathrm{Tr}\,G(\omega+i\eta)/\pi" style="width:9.382em;height:1.258em;vertical-align:-0.376em;margin:0 -0.10em" viewBox="0 0 93.471 12.538">
 <defs>
 <g>
 <g id="m3c1860a82-glyph-0-0">
@@ -4961,7 +4961,7 @@ half = FockSector[FockSpace[Range[0, 9]], "N" -&gt; 10, "Sz" -&gt; 0];
 {half["Dimension"], First[First[LowestStates[FockMatrix[N[ten[{0, 0}]], half], 1]]]}</code></pre><button type="button" data-copy>Copy</button></div>
 <pre class="out"><code>{63504, -5.10409}</code></pre>
 <h2 id="a-spin-model-in-its-own-space"><a href="#a-spin-model-in-its-own-space">A spin model, in its own space</a></h2>
-<p>With one fermion on every site (<code>"Counts"</code>), the sector is the space of the spins, and <code>SdotS</code> is the Heisenberg exchange. The ring of ten spins, whose energy per site tends to <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\frac14-\ln 2" style="width:3.584em;height:1.474em;vertical-align:-0.450em;margin:0 -0.10em" viewBox="0 0 35.701 14.685">
+<p>With one fermion on every site (<code>"Counts"</code>), the sector is the space of the spins, and <code><a class="function" href="functions.html#SdotS">SdotS</a></code> is the Heisenberg exchange. The ring of ten spins, whose energy per site tends to <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\frac14-\ln 2" style="width:3.584em;height:1.474em;vertical-align:-0.450em;margin:0 -0.10em" viewBox="0 0 35.701 14.685">
 <defs>
 <g>
 <g id="m643e59a3e-glyph-0-0">
@@ -5379,7 +5379,7 @@ Factor[Det[Normal[FockMatrix[plaquette + 2, three] + SpinSquared[three] - 3/4 Id
 Round[{spin[18], spin[19]}, 0.0001]</code></pre><button type="button" data-copy>Copy</button></div>
 <pre class="out"><code>{0.75, 3.75}</code></pre>
 <h2 id="entanglement"><a href="#entanglement">Entanglement</a></h2>
-<p><code>EntanglementEntropy[v, sector, sites]</code> is the von Neumann entropy of some sites in the state <code>v</code>, from their <code>ReducedDensityMatrix</code>, with the signs that come from the fermions of the other sites. As <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="U" style="width:1.017em;height:0.910em;vertical-align:-0.119em;margin:0 -0.10em" viewBox="0 0 10.132 9.071">
+<p><code><a class="function" href="functions.html#EntanglementEntropy">EntanglementEntropy</a>[v, sector, sites]</code> is the von Neumann entropy of some sites in the state <code>v</code>, from their <code><a class="function" href="functions.html#ReducedDensityMatrix">ReducedDensityMatrix</a></code>, with the signs that come from the fermions of the other sites. As <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="U" style="width:1.017em;height:0.910em;vertical-align:-0.119em;margin:0 -0.10em" viewBox="0 0 10.132 9.071">
 <defs>
 <g>
 <g id="md95162aa1-glyph-0-0">
@@ -5447,7 +5447,7 @@ entropy[U_] := EntanglementEntropy[LowestStates[FockMatrix[N[hubbardRing[U]], si
 Round[{entropy[0], entropy[4], entropy[100], Log[4.], Log[2.]}, 0.0001]</code></pre><button type="button" data-copy>Copy</button></div>
 <pre class="out"><code>{1.3863, 1.2227, 0.698, 1.3863, 0.6931}</code></pre>
 <h2 id="pauli-strings"><a href="#pauli-strings">Pauli strings</a></h2>
-<p><code>ToPauliStrings</code> writes an operator with the Pauli matrices of the Jordan–Wigner transformation, one for each mode of the space, as one does to put it on a quantum computer; <code>FromPauliStrings</code> is the inverse, and turns a spin chain into fermions. The hopping and the repulsion of a Hubbard dimer:</p>
+<p><code><a class="function" href="functions.html#ToPauliStrings">ToPauliStrings</a></code> writes an operator with the Pauli matrices of the Jordan–Wigner transformation, one for each mode of the space, as one does to put it on a quantum computer; <code><a class="function" href="functions.html#FromPauliStrings">FromPauliStrings</a></code> is the inverse, and turns a spin chain into fermions. The hopping and the repulsion of a Hubbard dimer:</p>
 <div class="code"><pre><code>ToPauliStrings[-t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U DOp[1], FockSpace[{1, 2}]] // InputForm</code></pre><button type="button" data-copy>Copy</button></div>
 <pre class="out"><code>&lt;|"IIII" -&gt; U/4, "IXZX" -&gt; -1/2*t, "IYZY" -&gt; -1/2*t, "IZII" -&gt; -1/4*U, "XZXI" -&gt; -1/2*t, "YZYI" -&gt; -1/2*t, "ZIII" -&gt; -1/4*U, "ZZII" -&gt; U/4|&gt;</code></pre>
 <p>A molecule is written in the same way from its integrals. This is hydrogen near its equilibrium distance, in the two orbitals of the minimal basis STO-3G, bonding and antibonding, with the integrals of <a href="https://doi.org/10.1063/1.4768229">Seeley, Richard and Love (2012)</a> in hartree. The energy of Hartree–Fock is an expectation value by Wick’s theorem, in the state with two electrons in the first orbital; the exact one is the lowest eigenvalue.</p>

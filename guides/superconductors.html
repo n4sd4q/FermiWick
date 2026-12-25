@@ -544,7 +544,7 @@ BdGMatrix[dots]</code></pre><button type="button" data-copy>Copy</button></div>
 <use xlink:href="#m11ec019f3-glyph-0-1" x="20.672679" y="8.787"/>
 </g>
 </svg></div>
-<p>With numbers in place of the symbols, <code>GaussianState[h]</code> is the ground state, or the thermal state at <code>"Temperature" -&gt; T</code>. It is a state like those of <a href="declaring-a-state.html">Declaring a state</a>: <code>WickVEV</code> and <code>MeanField</code> accept it, with operators of any length. A mode of zero energy is half filled, which is the average over the two ground states.</p>
+<p>With numbers in place of the symbols, <code><a class="function" href="functions.html#GaussianState">GaussianState</a>[h]</code> is the ground state, or the thermal state at <code>"Temperature" -&gt; T</code>. It is a state like those of <a href="declaring-a-state.html">Declaring a state</a>: <code><a class="function" href="functions.html#WickVEV">WickVEV</a></code> and <code><a class="function" href="functions.html#MeanField">MeanField</a></code> accept it, with operators of any length. A mode of zero energy is half filled, which is the average over the two ground states.</p>
 <div class="code"><pre><code>state = GaussianState[dots /. {ε -&gt; 1., t -&gt; 1., Δ -&gt; 1/2}];
 Round[{WickVEV[cDag[1] ** c[1], state], WickVEV[c[1] ** c[2], state], WickVEV[cDag[1] ** c[1] ** cDag[2] ** c[2], state]}, 0.0001]</code></pre><button type="button" data-copy>Copy</button></div>
 <pre class="out"><code>{0.0528, 0.2236, 0.0528}</code></pre>
@@ -832,7 +832,7 @@ levels /@ {special, special + 1/2}</code></pre><button type="button" data-copy>C
 <pre class="out"><code>{{-7.5, -7.5, -7.149}, {-8.6636, -8.3082, -8.0434}}</code></pre>
 <p>Away from that point the two energies are split, by an amount that vanishes with the length of the chain.</p>
 <h2 id="the-self-consistent-mean-field"><a href="#the-self-consistent-mean-field">The self-consistent mean field</a></h2>
-<p><code>SelfConsistentState[H, h]</code> solves the Hartree–Fock–Bogoliubov equations of an interacting Hamiltonian on a finite cluster. The quadratic Hamiltonian <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="h" style="width:0.730em;height:0.937em;vertical-align:-0.109em;margin:0 -0.10em" viewBox="0 0 7.273 9.34">
+<p><code><a class="function" href="functions.html#SelfConsistentState">SelfConsistentState</a>[H, h]</code> solves the Hartree–Fock–Bogoliubov equations of an interacting Hamiltonian on a finite cluster. The quadratic Hamiltonian <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="h" style="width:0.730em;height:0.937em;vertical-align:-0.109em;margin:0 -0.10em" viewBox="0 0 7.273 9.34">
 <defs>
 <g>
 <g id="m6929e765f-glyph-0-0">
@@ -1030,7 +1030,7 @@ Round[{WickVEV[SzOp[2], antiferromagnet], Sqrt[1/4 - 1/16.]}, 0.0001]</code></pr
 </g>
 </svg>,</span> it is zero.</p>
 <h2 id="a-junction-through-a-quantum-dot"><a href="#a-junction-through-a-quantum-dot">A junction through a quantum dot</a></h2>
-<p>The perturbation of <code>SchriefferWolff</code> need not conserve the number of electrons. Two superconductors, each reduced to one quasiparticle level at the energy <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="g" style="width:0.747em;height:0.960em;vertical-align:-0.376em;margin:0 -0.10em" viewBox="0 0 7.442 9.564">
+<p>The perturbation of <code><a class="function" href="functions.html#SchriefferWolff">SchriefferWolff</a></code> need not conserve the number of electrons. Two superconductors, each reduced to one quasiparticle level at the energy <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="g" style="width:0.747em;height:0.960em;vertical-align:-0.376em;margin:0 -0.10em" viewBox="0 0 7.442 9.564">
 <defs>
 <g>
 <g id="ma2d475bad-glyph-0-0">
@@ -1167,7 +1167,7 @@ Factor[Coefficient[Expand[TrigReduce[ExpToTrig[energy]]], Cos[φ]]]</code></pre>
 </g>
 </svg>,</span> a π junction (<a href="https://doi.org/10.1103/PhysRevB.43.3740">Spivak and Kivelson, 1991</a>); with an empty dot it is negative.</p>
 <h2 id="greens-functions"><a href="#greens-functions">Green’s functions</a></h2>
-<p><code>LehmannGreen</code> needs a Hamiltonian that conserves the number of electrons. With a pairing term one can diagonalise <code>FockMatrix[H, space]</code> on the whole Fock space; and when <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="S^z" style="width:1.187em;height:0.949em;vertical-align:-0.119em;margin:0 -0.10em" viewBox="0 0 11.83 9.459">
+<p><code><a class="function" href="functions.html#LehmannGreen">LehmannGreen</a></code> needs a Hamiltonian that conserves the number of electrons. With a pairing term one can diagonalise <code><a class="function" href="functions.html#FockMatrix">FockMatrix</a>[H, space]</code> on the whole Fock space; and when <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="S^z" style="width:1.187em;height:0.949em;vertical-align:-0.119em;margin:0 -0.10em" viewBox="0 0 11.83 9.459">
 <defs>
 <g>
 <g id="mb4646cf5b-glyph-0-0">

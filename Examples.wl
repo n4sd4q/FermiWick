@@ -64,7 +64,7 @@ ToSpinChargeBasis[SdotS[1, 1]]
 (*3. Spins on several sites*)
 
 (* ::Text:: *)
-(*Products on several sites are recognized as spin operators: the exchange, written with ladder operators, is S_i.S_j plus a density term.*)
+(*Products on several sites are recognised as spin operators: the exchange, written with ladder operators, is S_i.S_j plus a density term.*)
 
 ToSpinChargeBasis[1/2 Sum[cDag[i, s] ** c[i, r] ** cDag[j, r] ** c[j, s], {s, $Spins}, {r, $Spins}]]
 (* S_i.S_j + n_i n_j/4 *)

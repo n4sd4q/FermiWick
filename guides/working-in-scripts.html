@@ -42,7 +42,7 @@ ToString[InputForm[WickVEV[SdotS[1, 2], SpinSingletState[]]]]</code></pre><butto
 <pre class="out"><code>(-3*Conjugate[χ[1, 2]]*χ[1, 2])/2</code></pre>
 <p><code>Put[expr, "file.m"]</code> saves a result and <code>Get["file.m"]</code> reads it back, in a later session with the package loaded.</p>
 <h2 id="speed"><a href="#speed">Speed</a></h2>
-<p>Most of the time of a large calculation goes to normal ordering and to Wick’s theorem; both work on lists of terms, so it pays to expand a sum into terms you need and to set numbers early (<code>/. t -&gt; 1</code>) for matrices. <code>FockMatrix</code> keeps the matrices of the operators it meets in a cache, which <code>ClearFockCache[]</code> empties when memory runs short.</p>
+<p>Most of the time of a large calculation goes to normal ordering and to Wick’s theorem; both work on lists of terms, so it pays to expand a sum into terms you need and to set numbers early (<code>/. t -&gt; 1</code>) for matrices. <code><a class="function" href="functions.html#FockMatrix">FockMatrix</a></code> keeps the matrices of the operators it meets in a cache, which <code><a class="function" href="functions.html#ClearFockCache">ClearFockCache</a>[]</code> empties when memory runs short.</p>
 <nav class="near" aria-label="Previous and next guide"><a class="back" href="latex-output.html"><span>Previous</span>LaTeX output</a><a class="on" href="conventions.html"><span>Next</span>Conventions</a></nav>
 </main>
 </div>

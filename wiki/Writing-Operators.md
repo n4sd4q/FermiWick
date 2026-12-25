@@ -56,7 +56,7 @@ $$c^\dagger_{1\uparrow}c^\dagger_{1\downarrow}c_{1\downarrow}c_{1\uparrow}$$
 ## Spins on several sites
 
 `SdotS[i, j]` is $\mathbf S_i\cdot\mathbf S_j$ and `SdotScrossS[i, j, k]` the scalar chirality
-$\mathbf S_i\cdot(\mathbf S_j\times\mathbf S_k)$. `ToSpinChargeBasis` recognizes them in a result, also from their
+$\mathbf S_i\cdot(\mathbf S_j\times\mathbf S_k)$. `ToSpinChargeBasis` recognises them in a result, also from their
 components:
 
 ```mathematica
@@ -115,7 +115,7 @@ The defaults are `{"Site"}` for one label and `{"Site", "Spin"}` for two.
 ## Operators of your own
 
 `DefineOperator[head, n, definition, display]` defines an operator on `n` sites from known ones; it stays compact, and
-`ToSpinChargeBasis` recognizes it in a result. Here the operator $b_{ij}$ that annihilates a singlet on two sites, and
+`ToSpinChargeBasis` recognises it in a result. Here the operator $b_{ij}$ that annihilates a singlet on two sites, and
 the number of singlets on a bond, $b^\dagger_{12}b_{12}$:
 
 ```mathematica
@@ -131,7 +131,7 @@ projector on the singlet.
 
 The adjoint of a defined operator stays compact too: `Dagger` gives the operator itself when it is Hermitian, the
 operator with its sites permuted when that is its adjoint (a hopping), and otherwise `AdjointOperator[head][sites]`,
-shown with a dagger, expanded and recognized like the operator itself. Here $b^\dagger_{12}$ and its expectation value
+shown with a dagger, expanded and recognised like the operator itself. Here $b^\dagger_{12}$ and its expectation value
 in a state with the pairing Δ:
 
 ```mathematica

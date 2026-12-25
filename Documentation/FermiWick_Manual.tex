@@ -89,14 +89,14 @@ several sites they are products.}
 \fnentry{DefineOperator}{\fn{DefineOperator[head, n, definition, display]} defines an operator on $n$ sites: \texttt{definition}
 is a function of the sites written with known operators, \texttt{display} a function of the sites that gives its form on
 screen. The operator stays compact; \fn{NormalOrder}, \fn{WickVEV} and \fn{MeanField} expand it, and \fn{ToSpinChargeBasis}
-recognizes it again. Options: \texttt{"Recognize"} (default \texttt{True} for $n\ge2$) and \texttt{"Required" -> All}
-(recognize it only when it is present whole; by default its diagonal part may leave a remainder, as in
+recognises it again. Options: \texttt{"Recognize"} (default \texttt{True} for $n\ge2$) and \texttt{"Required" -> All}
+(recognise it only when it is present whole; by default its diagonal part may leave a remainder, as in
 $J\,\mathbf S\cdot\mathbf S+(J_z-J)S^zS^z$). A one-site operator on several sites is the product. \fn{\$DefinedOperators} is the
 registry.}
 \example{define}
 \fnentry{AdjointOperator}{The adjoint of a defined operator stays compact: \fn{Dagger} gives the operator itself when it is
 Hermitian, the operator with its sites permuted when that is its adjoint (a hopping), and otherwise
-\fn{AdjointOperator[head][sites]}, registered automatically, shown with a dagger, expanded and recognized like the
+\fn{AdjointOperator[head][sites]}, registered automatically, shown with a dagger, expanded and recognised like the
 operator itself. Here the hopping of the example above and an operator that annihilates a singlet pair on a bond:}
 \example{adjoint}
 
@@ -107,7 +107,7 @@ site and is even or odd, so the sites are reordered with the fermion sign only a
 \example{centerdot}
 \fnentry{OperatorCommutator, OperatorAnticommutator}{$ab-ba$ and $ab+ba$, in normal order.}
 \example{anticommutator}
-\fnentry{ToSpinChargeBasis}{Writes an expression with $n$, $S^z$, $S^\pm$, $D$, $B$, $B^\dagger$ and recognizes the defined
+\fnentry{ToSpinChargeBasis}{Writes an expression with $n$, $S^z$, $S^\pm$, $D$, $B$, $B^\dagger$ and recognises the defined
 operators; \texttt{"Recognize" -> False} leaves them expanded.}
 \example{tospincharge}
 \example{norecognize}
@@ -161,9 +161,9 @@ is a singlet, $\Delta_{ij}=\langle c_{i\uparrow}c_{j\downarrow}\rangle=-\langle 
 \fncont{With time reversal, \texttt{"TimeReversal"} ($T=i\sigma^yK$), the components of opposite spins are conjugates of each
 other ($\chi^\downarrow_{ij}=\chi^{\uparrow*}_{ij}$, $\chi^{\downarrow\uparrow}_{ij}=-\chi^{\uparrow\downarrow*}_{ij}$,
 $\Delta^{\downarrow\uparrow}_{ij}=-\Delta^{\uparrow\downarrow*}_{ij}$, $\Delta^{\downarrow\downarrow}_{ij}=\Delta^{\uparrow\uparrow*}_{ij}$), on one site there is
-no magnetization, and with SU(2) the amplitudes are real:}
+no magnetisation, and with SU(2) the amplitudes are real:}
 \example{timereversal}
-\fncont{The contractions on one site are the densities, the magnetization and the on-site pairing; the options fix them:
+\fncont{The contractions on one site are the densities, the magnetisation and the on-site pairing; the options fix them:
 \begin{tabular}{llp{6.6cm}}\toprule option & default & \\ \midrule
 \texttt{"Hopping"}, \texttt{"Pairing"} & $\chi$, $\Delta$ & names of the amplitudes \\
 \texttt{"Filling"} & \texttt{Automatic} & $\langle n_{i\sigma}\rangle=\nu$; \texttt{Automatic}: the amplitudes $\chi^\sigma_{ii}$ ($\chi_{ii}$ with SU(2)) \\
@@ -173,7 +173,7 @@ state, or a function of the site; \texttt{Automatic}: none when the filling is f
 \texttt{"Hermitian"} & \texttt{True} & $\langle c^\dagger_bc_a\rangle=\langle c^\dagger_ac_b\rangle^*$; \texttt{False}: an amplitude of its own \\
 \texttt{"Rules"} & \texttt{\{\}} & replacements applied to the results \\ \bottomrule\end{tabular}
 
-A state with $S^z$ conserved, at half filling with a magnetization $m$ along $z$:}
+A state with $S^z$ conserved, at half filling with a magnetisation $m$ along $z$:}
 \example{magnetic}
 \fncont{\fn{GaussianState[\{\{op1, op2\} :> value, \dots\}]} declares the contractions by rules instead, with patterns in the
 operators. Pairs with no rule contract to zero, and $\langle c\,c^\dagger\rangle$ follows from $\langle c^\dagger c\rangle$ by the
@@ -304,7 +304,7 @@ a sector (the image sector is found from the change of $N$, $S^z$ and of every c
 must be summed first (\texttt{Sum[\dots, \{s, \$Spins\}]}).}
 \example{fockmatrix}
 \example{fockmatrixsymbolic}
-\fnentry{FockExpectation}{\fn{FockExpectation[expr, v, sector]} is $\langle v|\,\texttt{expr}\,|v\rangle$ for a normalized
+\fnentry{FockExpectation}{\fn{FockExpectation[expr, v, sector]} is $\langle v|\,\texttt{expr}\,|v\rangle$ for a normalised
 vector \texttt{v} of the sector (or space); an operator that leaves the sector gives $0$. Here the singlet of two sites:}
 \example{fockexpectation}
 \fnentry{StateToKet}{\fn{StateToKet[target, v]} writes a vector as kets of the local occupations ($0$, $\uparrow$,

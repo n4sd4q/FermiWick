@@ -27,13 +27,13 @@
 <p>Every result of FermiWick can be written in LaTeX, for a paper or for notes; Wick’s theorem can be written out, with the contractions drawn. Every block on this page runs after</p>
 <div class="code"><pre><code>Needs["FermiWick`"]</code></pre><button type="button" data-copy>Copy</button></div>
 <h2 id="formulas"><a href="#formulas">Formulas</a></h2>
-<p><code>ToTeX[expr]</code> writes ladder and local operators, spins and amplitudes as in a paper:</p>
+<p><code><a class="function" href="functions.html#ToTeX">ToTeX</a>[expr]</code> writes ladder and local operators, spins and amplitudes as in a paper:</p>
 <div class="code"><pre><code>ToTeX[ToSpinChargeBasis[OperatorCommutator[SdotS[1, 2], SdotS[2, 3]]]]</code></pre><button type="button" data-copy>Copy</button></div>
 <pre class="out"><code>-i \mathbf S_{1}\cdot(\mathbf S_{2}\times\mathbf S_{3})</code></pre>
 <div class="code"><pre><code>ToTeX[WickVEV[SdotS[1, 2], SpinSingletState["Pairing" -&gt; Δ]]]</code></pre><button type="button" data-copy>Copy</button></div>
 <pre class="out"><code>-\frac{3}{2} \Delta_{12} \Delta_{12}^*-\frac{3}{2} \chi_{12} \chi_{12}^*</code></pre>
 <h2 id="wicks-theorem-written-out"><a href="#wicks-theorem-written-out">Wick’s theorem written out</a></h2>
-<p><code>WickTeX[product, state]</code> writes <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\langle O_1\cdots O_{2n}\rangle" style="width:5.494em;height:1.237em;vertical-align:-0.355em;margin:0 -0.10em" viewBox="0 0 54.737 12.324">
+<p><code><a class="function" href="functions.html#WickTeX">WickTeX</a>[product, state]</code> writes <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\langle O_1\cdots O_{2n}\rangle" style="width:5.494em;height:1.237em;vertical-align:-0.355em;margin:0 -0.10em" viewBox="0 0 54.737 12.324">
 <defs>
 <g>
 <g id="m4dd58f251-glyph-0-0">
@@ -92,7 +92,7 @@
 </svg></span> as the sum of its pairings, drawn as contractions (the LaTeX package <a href="https://ctan.org/pkg/simpler-wick">simpler-wick</a>), then their values and the result; the options <code>"Values" -&gt; False</code> and <code>"Result" -&gt; False</code> stop earlier. Only the pairings that the state allows are drawn:</p>
 <div class="code"><pre><code>WickTeX[cDag[1, SpinUp] ** cDag[2, SpinDown] ** c[3, SpinDown] ** c[4, SpinUp], SpinSingletState["Pairing" -&gt; Δ], "Values" -&gt; False, "Result" -&gt; False]</code></pre><button type="button" data-copy>Copy</button></div>
 <pre class="out"><code>\langle c^\dagger_{1\uparrow} c^\dagger_{2\downarrow} c_{3\downarrow} c_{4\uparrow}\rangle = \wick{\c1 c^\dagger_{1\uparrow} \c1 c^\dagger_{2\downarrow} \c1 c_{3\downarrow} \c1 c_{4\uparrow}} + \wick{\c2 c^\dagger_{1\uparrow} \c1 c^\dagger_{2\downarrow} \c1 c_{3\downarrow} \c2 c_{4\uparrow}}</code></pre>
-<p><code>WickPairings[product, state]</code> gives the same pairings as data: their signs, pairs and values.</p>
+<p><code><a class="function" href="functions.html#WickPairings">WickPairings</a>[product, state]</code> gives the same pairings as data: their signs, pairs and values.</p>
 <h2 id="in-a-document"><a href="#in-a-document">In a document</a></h2>
 <p>The formulas need <code>amsmath</code> and, for the contractions, <code>simpler-wick</code>; compile twice, so that the contractions are placed:</p>
 <div class="code"><pre><code>Export["wick.tex", WickTeX[cDag[1, SpinUp] ** cDag[2, SpinDown] ** c[3, SpinDown] ** c[4, SpinUp], SpinSingletState["Pairing" -&gt; Δ]], "Text"]</code></pre><button type="button" data-copy>Copy</button></div>

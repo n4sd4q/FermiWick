@@ -24,10 +24,10 @@
 <nav aria-label="Guides"><h2>Start</h2><ul><li><a href="installation.html">Installation</a></li><li><a href="writing-operators.html">Writing operators</a></li><li><a href="faq.html">FAQ</a></li></ul><h2>Recipes</h2><ul><li><a href="declaring-a-state.html">Declaring a state</a></li><li><a href="mean-field.html" aria-current="page">Mean field</a><ul><li><a href="#the-mean-field-of-an-interaction">The mean field of an interaction</a></li><li><a href="#the-fields">The fields</a></li><li><a href="#any-order">Any order</a></li><li><a href="#the-variational-property">The variational property</a></li><li><a href="#a-self-consistent-loop">A self-consistent loop</a></li></ul></li><li><a href="superconductors.html">Superconductors</a></li><li><a href="effective-hamiltonians.html">Effective Hamiltonians</a></li><li><a href="exact-diagonalisation.html">Exact diagonalisation</a></li><li><a href="open-systems.html">Open systems</a></li><li><a href="gutzwiller-projectors.html">Gutzwiller projectors</a></li><li><a href="latex-output.html">LaTeX output</a></li><li><a href="working-in-scripts.html">Working in scripts</a></li></ul><h2>Reference</h2><ul><li><a href="conventions.html">Conventions</a></li></ul></nav></aside>
 <main id="text">
 <h1>Mean field</h1>
-<p><code>MeanField[expr, state]</code> is the Hartree–Fock–Bogoliubov Hamiltonian of an operator in a Gaussian state: in every normal-ordered product two operators are kept, in every way, and the rest is replaced by its expectation value, with the constant that keeps the energy right. The result is quadratic, and has the same expectation value and the same first variation as the operator. Every block on this page runs after</p>
+<p><code><a class="function" href="functions.html#MeanField">MeanField</a>[expr, state]</code> is the Hartree–Fock–Bogoliubov Hamiltonian of an operator in a Gaussian state: in every normal-ordered product two operators are kept, in every way, and the rest is replaced by its expectation value, with the constant that keeps the energy right. The result is quadratic, and has the same expectation value and the same first variation as the operator. Every block on this page runs after</p>
 <div class="code"><pre><code>Needs["FermiWick`"]</code></pre><button type="button" data-copy>Copy</button></div>
 <h2 id="the-mean-field-of-an-interaction"><a href="#the-mean-field-of-an-interaction">The mean field of an interaction</a></h2>
-<p>The Hubbard interaction of a site, in a state with magnetization <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="m" style="width:1.003em;height:0.693em;vertical-align:-0.109em;margin:0 -0.10em" viewBox="0 0 9.993 6.904">
+<p>The Hubbard interaction of a site, in a state with magnetisation <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="m" style="width:1.003em;height:0.693em;vertical-align:-0.109em;margin:0 -0.10em" viewBox="0 0 9.993 6.904">
 <defs>
 <g>
 <g id="m9f68aa400-glyph-0-0">
@@ -263,7 +263,7 @@ Collect[ToSpinChargeBasis[MeanField[U DOp[1], pairing]], U]</code></pre><button 
 </g>
 </svg></div>
 <h2 id="the-fields"><a href="#the-fields">The fields</a></h2>
-<p>The fields are the coefficients of the result (<code>OperatorCoefficients</code>). The exchange of a bond, in the state invariant under spin rotations, gives a hopping field proportional to the bond’s own amplitude:</p>
+<p>The fields are the coefficients of the result (<code><a class="function" href="functions.html#OperatorCoefficients">OperatorCoefficients</a></code>). The exchange of a bond, in the state invariant under spin rotations, gives a hopping field proportional to the bond’s own amplitude:</p>
 <div class="code"><pre><code>fields = OperatorCoefficients[MeanField[J SdotS[i, j], SpinSingletState[]]];
 fields[cDag[i, SpinUp] ** c[j, SpinUp]]</code></pre><button type="button" data-copy>Copy</button></div>
 <div class="out"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="-\frac{3}{4} J \chi_{ij}^*" style="width:3.663em;height:2.432em;" viewBox="0 0 33.794 22.436">
@@ -531,7 +531,7 @@ fields[cDag[i, SpinUp] ** c[j, SpinUp]]</code></pre><button type="button" data-c
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#m087b24ffa-glyph-0-1" x="28.097861" y="7.95"/>
 </g>
-</svg>:</span> a state with the magnetization <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\pm m" style="width:1.838em;height:0.893em;vertical-align:-0.186em;margin:0 -0.10em" viewBox="0 0 18.311 8.897">
+</svg>:</span> a state with the magnetisation <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\pm m" style="width:1.838em;height:0.893em;vertical-align:-0.186em;margin:0 -0.10em" viewBox="0 0 18.311 8.897">
 <defs>
 <g>
 <g id="mace2f7052-glyph-0-0">

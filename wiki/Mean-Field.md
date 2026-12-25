@@ -9,7 +9,7 @@ Needs["FermiWick`"]
 
 ## The mean field of an interaction
 
-The Hubbard interaction of a site, in a state with magnetization $m$ along z (see
+The Hubbard interaction of a site, in a state with magnetisation $m$ along z (see
 [Declaring a state](Declaring-a-State)):
 
 ```mathematica
@@ -65,7 +65,7 @@ $$0$$
 ## A self-consistent loop
 
 The antiferromagnet of the Hubbard model on a ring of six sites, at half filling, with $U=4t$: a state with the
-magnetization $\pm m$ alternating from site to site (declared by a rule), its mean-field Hamiltonian, and the
+magnetisation $\pm m$ alternating from site to site (declared by a rule), its mean-field Hamiltonian, and the
 single-particle matrix of each spin, read from the coefficients.
 
 ```mathematica

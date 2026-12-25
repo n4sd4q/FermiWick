@@ -26,7 +26,7 @@
 <h1>Conventions</h1>
 <p>The conventions of FermiWick, in one place. The <a href="https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf">manual</a> gives them with every function.</p>
 <h2 id="operators"><a href="#operators">Operators</a></h2>
-<ul><li><code>c[i, s]</code> annihilates a fermion on site <code>i</code> with spin <code>s</code>, <code>cDag[i, s]</code> creates it; <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\{c_{i\sigma},c^\dagger_{j\sigma&#x27;}\}=\delta_{ij}\delta_{\sigma\sigma&#x27;}" style="width:8.311em;height:1.668em;vertical-align:-0.677em;margin:0 -0.10em" viewBox="0 0 82.795 16.616">
+<ul><li><code><a class="function" href="functions.html#c">c</a>[i, s]</code> annihilates a fermion on site <code>i</code> with spin <code>s</code>, <code><a class="function" href="functions.html#cDag">cDag</a>[i, s]</code> creates it; <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\{c_{i\sigma},c^\dagger_{j\sigma&#x27;}\}=\delta_{ij}\delta_{\sigma\sigma&#x27;}" style="width:8.311em;height:1.668em;vertical-align:-0.677em;margin:0 -0.10em" viewBox="0 0 82.795 16.616">
 <defs>
 <g>
 <g id="m83a7fc60a-glyph-0-0">
@@ -121,7 +121,7 @@
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#m83a7fc60a-glyph-6-0" x="79.012" y="9.895"/>
 </g>
-</svg>.</span> The spin is <code>SpinUp</code> (↑), <code>SpinDown</code> (↓) or a symbol. Different symbolic sites are different sites.</li><li><code>a ** b</code> is the product in the order written; <code>a · b</code> (<code>\[CenterDot]</code>) the product in normal order, every <code>cDag</code> to the left of every <code>c</code>.</li><li>Local operators: <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="n_{i\sigma}=c^\dagger_{i\sigma}c_{i\sigma}" style="width:5.228em;height:1.439em;vertical-align:-0.449em;margin:0 -0.10em" viewBox="0 0 52.088 14.338">
+</svg>.</span> The spin is <code><a class="function" href="functions.html#SpinUp">SpinUp</a></code> (↑), <code><a class="function" href="functions.html#SpinDown">SpinDown</a></code> (↓) or a symbol. Different symbolic sites are different sites.</li><li><code>a ** b</code> is the product in the order written; <code>a · b</code> (<code>\[CenterDot]</code>) the product in normal order, every <code>cDag</code> to the left of every <code>c</code>.</li><li>Local operators: <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="n_{i\sigma}=c^\dagger_{i\sigma}c_{i\sigma}" style="width:5.228em;height:1.439em;vertical-align:-0.449em;margin:0 -0.10em" viewBox="0 0 52.088 14.338">
 <defs>
 <g>
 <g id="mf8411f76b-glyph-0-0">
@@ -556,7 +556,7 @@
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#md285abb1c-glyph-4-1" x="43.783482" y="13.357"/>
 </g>
-</svg>.</span></li><li><code>Dagger</code> takes the amplitudes χ, Δ as complex and every other symbol as real, unless listed with <code>"Complex"</code>.</li></ul>
+</svg>.</span></li><li><code><a class="function" href="functions.html#Dagger">Dagger</a></code> takes the amplitudes χ, Δ as complex and every other symbol as real, unless listed with <code>"Complex"</code>.</li></ul>
 <h2 id="contractions"><a href="#contractions">Contractions</a></h2>
 <p>A Gaussian state has one amplitude for each contraction: the hopping <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\chi_{ij}^{\sigma\sigma&#x27;}=\langle c^\dagger_{i\sigma}c_{j\sigma&#x27;}\rangle" style="width:6.854em;height:1.741em;vertical-align:-0.655em;margin:0 -0.10em" viewBox="0 0 68.281 17.343">
 <defs>
@@ -1580,7 +1580,7 @@
 </g>
 </svg></span> are real.</p>
 <h2 id="wicks-theorem-and-the-mean-field"><a href="#wicks-theorem-and-the-mean-field">Wick’s theorem and the mean field</a></h2>
-<p><code>WickVEV</code> brings the operator to normal order and applies Wick’s theorem to each product, with the sign of the pairing. <code>MeanField</code> replaces each normal-ordered product <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="O_1\cdots O_{2n}" style="width:4.636em;height:1.096em;vertical-align:-0.291em;margin:0 -0.10em" viewBox="0 0 46.189 10.914">
+<p><code><a class="function" href="functions.html#WickVEV">WickVEV</a></code> brings the operator to normal order and applies Wick’s theorem to each product, with the sign of the pairing. <code><a class="function" href="functions.html#MeanField">MeanField</a></code> replaces each normal-ordered product <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="O_1\cdots O_{2n}" style="width:4.636em;height:1.096em;vertical-align:-0.291em;margin:0 -0.10em" viewBox="0 0 46.189 10.914">
 <defs>
 <g>
 <g id="m2b8e6f04a-glyph-0-0">
@@ -1858,7 +1858,7 @@
 </svg></div>
 <p>the hats marking the operators left out: the result has the expectation value and the first variation of the operator.</p>
 <h2 id="matrices"><a href="#matrices">Matrices</a></h2>
-<p>The modes of a <code>FockSpace</code> are numbered site by site, then orbital, with the spin fastest (↑ before ↓). The basis states are the occupation vectors, mode 1 the most significant bit, and the ladder operators are the Jordan–Wigner matrices <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="c_m=Z\otimes\cdots\otimes Z\otimes\sigma^-\otimes1\otimes\cdots" style="width:14.731em;height:1.182em;vertical-align:-0.257em;margin:0 -0.10em" viewBox="0 0 146.76 11.771">
+<p>The modes of a <code><a class="function" href="functions.html#FockSpace">FockSpace</a></code> are numbered site by site, then orbital, with the spin fastest (↑ before ↓). The basis states are the occupation vectors, mode 1 the most significant bit, and the ladder operators are the Jordan–Wigner matrices <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="c_m=Z\otimes\cdots\otimes Z\otimes\sigma^-\otimes1\otimes\cdots" style="width:14.731em;height:1.182em;vertical-align:-0.257em;margin:0 -0.10em" viewBox="0 0 146.76 11.771">
 <defs>
 <g>
 <g id="m3d09cb4fc-glyph-0-0">
@@ -1969,7 +1969,7 @@
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#m9f68aa400-glyph-0-0" x="1.121" y="5.813"/>
 </g>
-</svg>.</span> <code>LehmannGreen</code> gives the Lehmann sum over the whole Fock space,</p>
+</svg>.</span> <code><a class="function" href="functions.html#LehmannGreen">LehmannGreen</a></code> gives the Lehmann sum over the whole Fock space,</p>
 <div class="math"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="G_{ab}(z)=\sum_{nm}(w_n+w_m)\,\frac{\langle n|c_a|m\rangle\langle m|c^\dagger_b|n\rangle}{z-E_m+E_n}," style="width:19.853em;height:3.163em;" viewBox="0 0 183.137 29.18">
 <defs>
 <g>
@@ -2489,7 +2489,7 @@
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#m9395448dd-glyph-3-2" x="244.249" y="9.897"/>
 </g>
-</svg>.</span> <code>PartitionFunction</code> is <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Z=\mathrm{Tr}\,e^{-(H-\mu N)/T}" style="width:8.551em;height:1.167em;vertical-align:-0.109em;margin:0 -0.10em" viewBox="0 0 85.187 11.625">
+</svg>.</span> <code><a class="function" href="functions.html#PartitionFunction">PartitionFunction</a></code> is <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Z=\mathrm{Tr}\,e^{-(H-\mu N)/T}" style="width:8.551em;height:1.167em;vertical-align:-0.109em;margin:0 -0.10em" viewBox="0 0 85.187 11.625">
 <defs>
 <g>
 <g id="m0c09a4426-glyph-0-0">
@@ -2575,7 +2575,7 @@
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#m0c09a4426-glyph-5-2" x="78.788507" y="6.918"/>
 </g>
-</svg></span> and <code>GrandPotential</code> is <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\Omega=-T\log Z" style="width:6.398em;height:1.210em;vertical-align:-0.382em;margin:0 -0.10em" viewBox="0 0 63.739 12.06">
+</svg></span> and <code><a class="function" href="functions.html#GrandPotential">GrandPotential</a></code> is <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\Omega=-T\log Z" style="width:6.398em;height:1.210em;vertical-align:-0.382em;margin:0 -0.10em" viewBox="0 0 63.739 12.06">
 <defs>
 <g>
 <g id="mbf95f2bff-glyph-0-0">
@@ -2626,7 +2626,7 @@
 </g>
 </svg>.</span></p>
 <h2 id="gutzwiller"><a href="#gutzwiller">Gutzwiller</a></h2>
-<p><code>GutzwillerProjector[i]</code> is <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\sqrt2\,[\cos\theta\,P_i^{(1)}+\sin\theta\,(P_i^{(0)}+D_i)]" style="width:14.633em;height:1.701em;vertical-align:-0.464em;margin:0 -0.10em" viewBox="0 0 145.788 16.943">
+<p><code><a class="function" href="functions.html#GutzwillerProjector">GutzwillerProjector</a>[i]</code> is <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\sqrt2\,[\cos\theta\,P_i^{(1)}+\sin\theta\,(P_i^{(0)}+D_i)]" style="width:14.633em;height:1.701em;vertical-align:-0.464em;margin:0 -0.10em" viewBox="0 0 145.788 16.943">
 <defs>
 <g>
 <g id="md04c8c8e1-glyph-0-0">
@@ -2768,7 +2768,7 @@
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#md04c8c8e1-glyph-2-4" x="141.789975" y="12.321"/>
 </g>
-</svg></span> at half filling, and <code>GutzwillerVEV</code> is <code>WickVEV</code> to first order in the contractions between different sites.</p>
+</svg></span> at half filling, and <code><a class="function" href="functions.html#GutzwillerVEV">GutzwillerVEV</a></code> is <code><a class="function" href="functions.html#WickVEV">WickVEV</a></code> to first order in the contractions between different sites.</p>
 <nav class="near" aria-label="Previous and next guide"><a class="back" href="working-in-scripts.html"><span>Previous</span>Working in scripts</a><span></span></nav>
 </main>
 </div>

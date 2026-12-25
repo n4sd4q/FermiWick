@@ -67,7 +67,7 @@ GutzwillerVEV[LocalSandwich[P, {1}, 1], real]
 
 $$\frac{1}{4} \left(\lambda _0^2+2 \lambda _1^2+\lambda _2^2\right)$$
 
-is its normalization in the state above, and the hopping between two sites is reduced by
+is its normalisation in the state above, and the hopping between two sites is reduced by
 
 ```mathematica
 Simplify[GutzwillerVEV[LocalSandwich[P, {1, 2}, hop], real]/WickVEV[hop, real]]

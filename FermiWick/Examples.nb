@@ -39,7 +39,7 @@ c[1, SpinUp] ** cDag[1, SpinDown] ** c[1, SpinDown]]\n(* DOp[1]: the double \
 occupancy *)", "Input"], Cell["ToSpinChargeBasis[SdotS[1, 1]]\n(* 3/4 n - 3/2 \
 D: a spin 1/2 lives only on a singly occupied site *)", "Input"], 
   Cell["3. Spins on several sites", "Section"], 
-  Cell["Products on several sites are recognized as spin operators: the \
+  Cell["Products on several sites are recognised as spin operators: the \
 exchange, written with ladder operators, is S_i.S_j plus a density term.", 
    "Text"], Cell["ToSpinChargeBasis[1/2 Sum[cDag[i, s] ** c[i, r] ** cDag[j, \
 r] ** c[j, s], {s, $Spins}, {r, $Spins}]]\n(* S_i.S_j + n_i n_j/4 *)", 

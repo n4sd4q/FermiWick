@@ -85,10 +85,10 @@
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#m00bd4d638-glyph-0-0" x="1.27" y="7.886"/>
 </g>
-</svg></span> on its own site, and each site is reduced once in its local algebra of four states. <code>GutzwillerProjector</code> is one example; any local operator will do (<a href="#projectors-of-your-own">below</a>). Every block on this page runs after</p>
+</svg></span> on its own site, and each site is reduced once in its local algebra of four states. <code><a class="function" href="functions.html#GutzwillerProjector">GutzwillerProjector</a></code> is one example; any local operator will do (<a href="#projectors-of-your-own">below</a>). Every block on this page runs after</p>
 <div class="code"><pre><code>Needs["FermiWick`"]; Needs["FermiWick`Gutzwiller`"]</code></pre><button type="button" data-copy>Copy</button></div>
 <h2 id="the-projector"><a href="#the-projector">The projector</a></h2>
-<p><code>GutzwillerProjector[i]</code> is the variational Gutzwiller operator at half filling, <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="P_i=\sqrt2\,[\cos\theta\,P_i^{(1)}+\sin\theta\,(P_i^{(0)}+D_i)]" style="width:16.860em;height:1.701em;vertical-align:-0.464em;margin:0 -0.10em" viewBox="0 0 167.973 16.943">
+<p><code><a class="function" href="functions.html#GutzwillerProjector">GutzwillerProjector</a>[i]</code> is the variational Gutzwiller operator at half filling, <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="P_i=\sqrt2\,[\cos\theta\,P_i^{(1)}+\sin\theta\,(P_i^{(0)}+D_i)]" style="width:16.860em;height:1.701em;vertical-align:-0.464em;margin:0 -0.10em" viewBox="0 0 167.973 16.943">
 <defs>
 <g>
 <g id="ma8327fe87-glyph-0-0">
@@ -358,7 +358,7 @@
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#m67c538a23-glyph-2-1" x="33.358712" y="8.254"/>
 </g>
-</svg></span> is no projection at all. <code>LocalSandwich[P, {i, j, ...}, X]</code> is <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="P_iP_j\cdots X\cdots P_jP_i" style="width:7.600em;height:1.298em;vertical-align:-0.507em;margin:0 -0.10em" viewBox="0 0 75.712 12.935">
+</svg></span> is no projection at all. <code><a class="function" href="functions.html#LocalSandwich">LocalSandwich</a>[P, {i, j, ...}, X]</code> is <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="P_iP_j\cdots X\cdots P_jP_i" style="width:7.600em;height:1.298em;vertical-align:-0.507em;margin:0 -0.10em" viewBox="0 0 75.712 12.935">
 <defs>
 <g>
 <g id="m2afd19285-glyph-0-0">
@@ -425,7 +425,7 @@
 </g>
 </svg>.</span></p>
 <h2 id="expectation-values"><a href="#expectation-values">Expectation values</a></h2>
-<p><code>GutzwillerVEV[expr, state]</code> is <code>WickVEV</code> to first order in the contractions between different sites. An operator whose average starts at second order, such as <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\mathbf S_i\cdot\mathbf S_j" style="width:2.712em;height:1.307em;vertical-align:-0.507em;margin:0 -0.10em" viewBox="0 0 27.019 13.025">
+<p><code><a class="function" href="functions.html#GutzwillerVEV">GutzwillerVEV</a>[expr, state]</code> is <code><a class="function" href="functions.html#WickVEV">WickVEV</a></code> to first order in the contractions between different sites. An operator whose average starts at second order, such as <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\mathbf S_i\cdot\mathbf S_j" style="width:2.712em;height:1.307em;vertical-align:-0.507em;margin:0 -0.10em" viewBox="0 0 27.019 13.025">
 <defs>
 <g>
 <g id="m7c163928c-glyph-0-0">
@@ -1031,7 +1031,7 @@ GutzwillerVEV[LocalSandwich[P, {1}, 1], real]</code></pre><button type="button" 
 <use xlink:href="#mb51de90ff-glyph-1-1" x="77.398" y="3.631"/>
 </g>
 </svg></div>
-<p>is its normalization in the state above, and the hopping between two sites is reduced by</p>
+<p>is its normalisation in the state above, and the hopping between two sites is reduced by</p>
 <div class="code"><pre><code>Simplify[GutzwillerVEV[LocalSandwich[P, {1, 2}, hop], real]/WickVEV[hop, real]]</code></pre><button type="button" data-copy>Copy</button></div>
 <div class="out"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\frac{1}{4} \lambda _1^2 \left(\lambda _0+\lambda _2\right){}^2" style="width:7.522em;height:2.448em;" viewBox="0 0 69.391 22.585">
 <defs>
@@ -1183,7 +1183,7 @@ GutzwillerVEV[LocalSandwich[P, {1}, 1], real]</code></pre><button type="button" 
 <use xlink:href="#m219b07412-glyph-4-1" x="66.264" y="10.282"/>
 </g>
 </svg></div>
-<p><code>LocalSandwich[PL, sites, X, PR]</code> takes different operators on the left and on the right.</p>
+<p><code><a class="function" href="functions.html#LocalSandwich">LocalSandwich</a>[PL, sites, X, PR]</code> takes different operators on the left and on the right.</p>
 <nav class="near" aria-label="Previous and next guide"><a class="back" href="open-systems.html"><span>Previous</span>Open systems</a><a class="on" href="latex-output.html"><span>Next</span>LaTeX output</a></nav>
 </main>
 </div>

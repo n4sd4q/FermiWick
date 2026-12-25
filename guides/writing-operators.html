@@ -27,7 +27,7 @@
 <p>Operators are typed as sums and products of ladder operators. The package keeps them compact and reads them back as local operators and spins. Every block on this page runs after</p>
 <div class="code"><pre><code>Needs["FermiWick`"]</code></pre><button type="button" data-copy>Copy</button></div>
 <h2 id="ladder-operators"><a href="#ladder-operators">Ladder operators</a></h2>
-<p><code>c[i, s]</code> annihilates a fermion on site <code>i</code> with spin <code>s</code>, and <code>cDag[i, s]</code> creates it. The spin is <code>SpinUp</code>, <code>SpinDown</code> (shown as ↑ and ↓) or a symbol; the site is a number, a symbol, or an expression such as <code>d[i, m]</code>, the orbital <code>m</code> of the atom <code>i</code> (a list stands for several sites). <code>**</code> multiplies in the order written, and <code>NormalOrder</code> brings every creator to the left:</p>
+<p><code><a class="function" href="functions.html#c">c</a>[i, s]</code> annihilates a fermion on site <code>i</code> with spin <code>s</code>, and <code><a class="function" href="functions.html#cDag">cDag</a>[i, s]</code> creates it. The spin is <code><a class="function" href="functions.html#SpinUp">SpinUp</a></code>, <code><a class="function" href="functions.html#SpinDown">SpinDown</a></code> (shown as ↑ and ↓) or a symbol; the site is a number, a symbol, or an expression such as <code>d[i, m]</code>, the orbital <code>m</code> of the atom <code>i</code> (a list stands for several sites). <code>**</code> multiplies in the order written, and <code><a class="function" href="functions.html#NormalOrder">NormalOrder</a></code> brings every creator to the left:</p>
 <div class="code"><pre><code>NormalOrder[c[1, SpinUp] ** cDag[1, SpinUp]]</code></pre><button type="button" data-copy>Copy</button></div>
 <div class="out"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="1-c^\dagger_{1\uparrow}c_{1\uparrow}" style="width:4.836em;height:1.722em;" viewBox="0 0 44.61 15.883">
 <defs>
@@ -82,7 +82,7 @@
 </svg></div>
 <p><code>a · b</code> (typed <code>\[CenterDot]</code>, or <code>Esc . Esc</code>) is the product already in normal order.</p>
 <h2 id="sums-and-sites-as-symbols"><a href="#sums-and-sites-as-symbols">Sums, and sites as symbols</a></h2>
-<p>Sums are ordinary sums; <code>$Spins</code> is the list of the two spins. Different symbols are different sites, so a result written with symbols holds on any lattice:</p>
+<p>Sums are ordinary sums; <code><a class="function" href="functions.html#$Spins">$Spins</a></code> is the list of the two spins. Different symbols are different sites, so a result written with symbols holds on any lattice:</p>
 <div class="code"><pre><code>NormalOrder[Sum[c[i, s] ** cDag[j, s], {s, $Spins}]]</code></pre><button type="button" data-copy>Copy</button></div>
 <div class="out"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="-c^\dagger_{j\downarrow}c_{i\downarrow}-c^\dagger_{j\uparrow}c_{i\uparrow}" style="width:7.367em;height:1.783em;" viewBox="0 0 67.954 16.447">
 <defs>
@@ -161,7 +161,7 @@
 </svg></div>
 <p>To include the case <code>i = j</code>, write it apart, with the same symbol for both.</p>
 <h2 id="local-operators"><a href="#local-operators">Local operators</a></h2>
-<p>Products on one site are local operators, which stay compact: <code>nOp[i, s]</code> and <code>nTotOp[i]</code> (densities), <code>SzOp[i]</code>, <code>SpOp[i]</code>, <code>SmOp[i]</code> (spin), <code>DOp[i]</code> (double occupancy), <code>B[i]</code> and <code>Bdag[i]</code> (doublons), <code>EmptyProjector[i]</code> and <code>SingleOccupationProjector[i]</code>. <code>ToSpinChargeBasis</code> writes any expression with them:</p>
+<p>Products on one site are local operators, which stay compact: <code><a class="function" href="functions.html#nOp">nOp</a>[i, s]</code> and <code><a class="function" href="functions.html#nTotOp">nTotOp</a>[i]</code> (densities), <code><a class="function" href="functions.html#SzOp">SzOp</a>[i]</code>, <code><a class="function" href="functions.html#SpOp">SpOp</a>[i]</code>, <code><a class="function" href="functions.html#SmOp">SmOp</a>[i]</code> (spin), <code><a class="function" href="functions.html#DOp">DOp</a>[i]</code> (double occupancy), <code><a class="function" href="functions.html#B">B</a>[i]</code> and <code><a class="function" href="functions.html#Bdag">Bdag</a>[i]</code> (doublons), <code><a class="function" href="functions.html#EmptyProjector">EmptyProjector</a>[i]</code> and <code><a class="function" href="functions.html#SingleOccupationProjector">SingleOccupationProjector</a>[i]</code>. <code><a class="function" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a></code> writes any expression with them:</p>
 <div class="code"><pre><code>ToSpinChargeBasis[SpOp[1] ** SmOp[1]]</code></pre><button type="button" data-copy>Copy</button></div>
 <div class="out"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="-D_{1}+\frac{n_{1}}{2}+S^z_{1}" style="width:7.531em;height:2.217em;" viewBox="0 0 69.467 20.448">
 <defs>
@@ -227,7 +227,7 @@
 <use xlink:href="#md696179ff-glyph-2-0" x="64.187" y="15.394"/>
 </g>
 </svg></div>
-<p>and <code>ToLadderBasis</code> writes them back with ladder operators:</p>
+<p>and <code><a class="function" href="functions.html#ToLadderBasis">ToLadderBasis</a></code> writes them back with ladder operators:</p>
 <div class="code"><pre><code>ToLadderBasis[DOp[1]]</code></pre><button type="button" data-copy>Copy</button></div>
 <div class="out"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="c^\dagger_{1\uparrow}c^\dagger_{1\downarrow}c_{1\downarrow}c_{1\uparrow}" style="width:5.732em;height:1.722em;" viewBox="0 0 52.879 15.883">
 <defs>
@@ -293,7 +293,7 @@
 </g>
 </svg></div>
 <h2 id="spins-on-several-sites"><a href="#spins-on-several-sites">Spins on several sites</a></h2>
-<p><code>SdotS[i, j]</code> is <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\mathbf S_i\cdot\mathbf S_j" style="width:2.712em;height:1.307em;vertical-align:-0.507em;margin:0 -0.10em" viewBox="0 0 27.019 13.025">
+<p><code><a class="function" href="functions.html#SdotS">SdotS</a>[i, j]</code> is <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\mathbf S_i\cdot\mathbf S_j" style="width:2.712em;height:1.307em;vertical-align:-0.507em;margin:0 -0.10em" viewBox="0 0 27.019 13.025">
 <defs>
 <g>
 <g id="m7c163928c-glyph-0-0">
@@ -325,7 +325,7 @@
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#m7c163928c-glyph-1-1" x="23.325" y="9.935"/>
 </g>
-</svg></span> and <code>SdotScrossS[i, j, k]</code> the scalar chirality <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\mathbf S_i\cdot(\mathbf S_j\times\mathbf S_k)" style="width:5.815em;height:1.389em;vertical-align:-0.507em;margin:0 -0.10em" viewBox="0 0 57.934 13.837">
+</svg></span> and <code><a class="function" href="functions.html#SdotScrossS">SdotScrossS</a>[i, j, k]</code> the scalar chirality <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\mathbf S_i\cdot(\mathbf S_j\times\mathbf S_k)" style="width:5.815em;height:1.389em;vertical-align:-0.507em;margin:0 -0.10em" viewBox="0 0 57.934 13.837">
 <defs>
 <g>
 <g id="m3f5923108-glyph-0-0">
@@ -384,7 +384,7 @@
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#m3f5923108-glyph-3-1" x="52.788" y="8.787"/>
 </g>
-</svg>.</span> <code>ToSpinChargeBasis</code> recognizes them in a result, also from their components:</p>
+</svg>.</span> <code><a class="function" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a></code> recognises them in a result, also from their components:</p>
 <div class="code"><pre><code>ToSpinChargeBasis[SpOp[1] ** SmOp[2] + SmOp[1] ** SpOp[2] + 2 SzOp[1] ** SzOp[2]]</code></pre><button type="button" data-copy>Copy</button></div>
 <div class="out"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="2 \mathbf S_{1}\cdot\mathbf S_{2}" style="width:3.764em;height:1.179em;" viewBox="0 0 34.719 10.875">
 <defs>
@@ -426,7 +426,7 @@
 </g>
 </svg></div>
 <h2 id="the-hermitian-conjugate"><a href="#the-hermitian-conjugate">The Hermitian conjugate</a></h2>
-<p><code>Dagger</code> reverses products, exchanges creators and annihilators and conjugates the coefficients: the amplitudes χ, Δ are complex, other symbols are taken as real (the option <code>"Complex" -&gt; {...}</code> lists more complex symbols). <code>PlusHC</code> adds the “+ h.c.”, and <code>HermitianOperatorQ</code> checks a Hamiltonian:</p>
+<p><code><a class="function" href="functions.html#Dagger">Dagger</a></code> reverses products, exchanges creators and annihilators and conjugates the coefficients: the amplitudes χ, Δ are complex, other symbols are taken as real (the option <code>"Complex" -&gt; {...}</code> lists more complex symbols). <code><a class="function" href="functions.html#PlusHC">PlusHC</a></code> adds the “+ h.c.”, and <code><a class="function" href="functions.html#HermitianOperatorQ">HermitianOperatorQ</a></code> checks a Hamiltonian:</p>
 <div class="code"><pre><code>hubbard = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 2}];
 HermitianOperatorQ[hubbard]</code></pre><button type="button" data-copy>Copy</button></div>
 <pre class="out"><code>True</code></pre>
@@ -517,7 +517,7 @@ HermitianOperatorQ[hubbard]</code></pre><button type="button" data-copy>Copy</bu
 </g>
 </svg></div>
 <h2 id="coefficients"><a href="#coefficients">Coefficients</a></h2>
-<p><code>OperatorCoefficients</code> gives the coefficient of every monomial, in normal order; the constant has the key <code>1</code>:</p>
+<p><code><a class="function" href="functions.html#OperatorCoefficients">OperatorCoefficients</a></code> gives the coefficient of every monomial, in normal order; the constant has the key <code>1</code>:</p>
 <div class="code"><pre><code>OperatorCoefficients[ToLadderBasis[hubbard], cDag[2, SpinDown] ** c[1, SpinDown]]</code></pre><button type="button" data-copy>Copy</button></div>
 <div class="out"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="-t" style="width:1.504em;height:1.007em;" viewBox="0 0 13.878 9.285">
 <defs>
@@ -538,7 +538,7 @@ HermitianOperatorQ[hubbard]</code></pre><button type="button" data-copy>Copy</bu
 </g>
 </svg></div>
 <h2 id="modes-with-any-labels"><a href="#modes-with-any-labels">Modes with any labels</a></h2>
-<p><code>c[l1, l2, ...]</code> can carry any labels: orbitals, momenta, labels of your own. <code>DeclareModeLabels</code> says what each one is: <code>"Site"</code> (used for locality), <code>"Spin"</code> (a spin ½), or any other name, compared with <code>KroneckerDelta</code>:</p>
+<p><code><a class="function" href="functions.html#c">c</a>[l1, l2, ...]</code> can carry any labels: orbitals, momenta, labels of your own. <code><a class="function" href="functions.html#DeclareModeLabels">DeclareModeLabels</a></code> says what each one is: <code>"Site"</code> (used for locality), <code>"Spin"</code> (a spin ½), or any other name, compared with <code>KroneckerDelta</code>:</p>
 <div class="code"><pre><code>DeclareModeLabels[{"Site", "Orbital", "Spin"}];
 NormalOrder[c[1, a, SpinUp] ** cDag[1, b, SpinUp]]</code></pre><button type="button" data-copy>Copy</button></div>
 <div class="out"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="\delta _{a,b}-c^\dagger_{1,b,\uparrow}c_{1,a,\uparrow}" style="width:7.455em;height:1.726em;" viewBox="0 0 68.774 15.921">
@@ -626,7 +626,7 @@ NormalOrder[c[1, a, SpinUp] ** cDag[1, b, SpinUp]]</code></pre><button type="but
 </svg></div>
 <p>The defaults are <code>{"Site"}</code> for one label and <code>{"Site", "Spin"}</code> for two.</p>
 <h2 id="operators-of-your-own"><a href="#operators-of-your-own">Operators of your own</a></h2>
-<p><code>DefineOperator[head, n, definition, display]</code> defines an operator on <code>n</code> sites from known ones; it stays compact, and <code>ToSpinChargeBasis</code> recognizes it in a result. Here the operator <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="b_{ij}" style="width:1.210em;height:1.335em;vertical-align:-0.507em;margin:0 -0.10em" viewBox="0 0 12.056 13.299">
+<p><code><a class="function" href="functions.html#DefineOperator">DefineOperator</a>[head, n, definition, display]</code> defines an operator on <code>n</code> sites from known ones; it stays compact, and <code><a class="function" href="functions.html#ToSpinChargeBasis">ToSpinChargeBasis</a></code> recognises it in a result. Here the operator <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="b_{ij}" style="width:1.210em;height:1.335em;vertical-align:-0.507em;margin:0 -0.10em" viewBox="0 0 12.056 13.299">
 <defs>
 <g>
 <g id="m29c4f312f-glyph-0-0">
@@ -844,7 +844,7 @@ ToSpinChargeBasis[Dagger[pair[1, 2]] ** pair[1, 2]]</code></pre><button type="bu
 <use xlink:href="#m8b2621184-glyph-0-2" x="42.827" y="11.95"/>
 </g>
 </svg>,</span> the projector on the singlet.</p>
-<p>The adjoint of a defined operator stays compact too: <code>Dagger</code> gives the operator itself when it is Hermitian, the operator with its sites permuted when that is its adjoint (a hopping), and otherwise <code>AdjointOperator[head][sites]</code>, shown with a dagger, expanded and recognized like the operator itself. Here <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="b^\dagger_{12}" style="width:1.483em;height:1.426em;vertical-align:-0.436em;margin:0 -0.10em" viewBox="0 0 14.774 14.209">
+<p>The adjoint of a defined operator stays compact too: <code><a class="function" href="functions.html#Dagger">Dagger</a></code> gives the operator itself when it is Hermitian, the operator with its sites permuted when that is its adjoint (a hopping), and otherwise <code><a class="function" href="functions.html#AdjointOperator">AdjointOperator</a>[head][sites]</code>, shown with a dagger, expanded and recognised like the operator itself. Here <span class="keep"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="b^\dagger_{12}" style="width:1.483em;height:1.426em;vertical-align:-0.436em;margin:0 -0.10em" viewBox="0 0 14.774 14.209">
 <defs>
 <g>
 <g id="m00119b6e4-glyph-0-0">

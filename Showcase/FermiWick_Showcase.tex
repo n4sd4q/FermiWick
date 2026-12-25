@@ -61,7 +61,7 @@ The projectors are complete, and $P^1$ commutes with the spin:
 \subsection{The spin--charge basis and the recognition of spin operators}
 A product of ladder operators on several sites is decomposed into local operators; spin flips become $S^+_1S^-_2$:
 \example{decompose}
-\fn{ToSpinChargeBasis} then recognizes the operators that act on several sites. The sum of the products of the spin
+\fn{ToSpinChargeBasis} then recognises the operators that act on several sites. The sum of the products of the spin
 components is the exchange $\mathbf S_1\cdot\mathbf S_2$, and \texttt{"Recognize" -> False} shows its expansion:
 \example{recognizess}
 \example{norecognize}
@@ -78,7 +78,7 @@ These are identities of the whole Fock space, not only of the singly occupied se
 
 \subsection{Operators of your own}
 \fn{DefineOperator} defines an operator on several sites by its expression in known operators; it stays compact, is
-expanded when needed and recognized in the results. A spin-conserving hopping on a bond, and its commutator with the
+expanded when needed and recognised in the results. A spin-conserving hopping on a bond, and its commutator with the
 density at its end:
 \example{define}
 The recognition keeps the fermion signs, also with the sites out of order: the Hermitian conjugate of the hopping from
@@ -148,7 +148,7 @@ With $S^z$ conserved, the pairing on two sites; with SU(2) and time reversal, th
 \example{symz}
 \example{symsu2tr}
 The exchange in a state that conserves $S^z$ and the particle number: the hopping of each spin, the spin flip
-$\chi^\uparrow\chi^{\downarrow\ast}$ and the product of the magnetizations $\frac12(\chi^\uparrow_{ii}-\chi^\downarrow_{ii})$:
+$\chi^\uparrow\chi^{\downarrow\ast}$ and the product of the magnetisations $\frac12(\chi^\uparrow_{ii}-\chi^\downarrow_{ii})$:
 \example{szexchange}
 The state of most calculations, invariant under spin rotations with the particle number conserved, has a short name:
 \fn{SpinSingletState[]} is \texttt{GaussianState[\{"SpinRotation", "Charge"\}, "Filling" -> 1/2]}, the filling fixed at
@@ -177,14 +177,14 @@ Filling and on-site pairing are options:
 \example{doubleocc}
 
 \subsection{Magnetic and general states}
-A state need not be invariant. Local magnetizations $m_i$, $\langle n_{i\sigma}\rangle=\frac12\pm m_i$, with no
+A state need not be invariant. Local magnetisations $m_i$, $\langle n_{i\sigma}\rangle=\frac12\pm m_i$, with no
 contractions between sites, give the classical exchange:
 \example{magnetic}
 \example{magneticexchange}
-The same state follows from the symmetry: rotations about $z$, the magnetization $m_i$ on each site, and only the local
+The same state follows from the symmetry: rotations about $z$, the magnetisation $m_i$ on each site, and only the local
 contractions:
 \example{magneticsym}
-The general state has every contraction: a transverse magnetization on one site, $\langle S^+_1\rangle=\chi^{\uparrow\downarrow}_{11}$,
+The general state has every contraction: a transverse magnetisation on one site, $\langle S^+_1\rangle=\chi^{\uparrow\downarrow}_{11}$,
 and the pairing between two sites in the correlation of two pairs:
 \example{general}
 \example{generalanomalous}
@@ -255,7 +255,7 @@ state at \texttt{"Temperature" -> T}.
 The mean-field Hamiltonian of an interacting $H$ depends on the state, which must in turn be its ground state.
 \fn{SelfConsistentState[H, h]} solves this condition on a finite cluster, starting from the state of a quadratic
 Hamiltonian $h$, which chooses the symmetry to be broken. For the Hubbard dimer, with hopping $t$ and repulsion $U$, a
-staggered field gives the antiferromagnet, whose magnetization is $\sqrt{1/4-t^2/U^2}$ for $U>2t$; here $t=1$ and $U=4$:
+staggered field gives the antiferromagnet, whose magnetisation is $\sqrt{1/4-t^2/U^2}$ for $U>2t$; here $t=1$ and $U=4$:
 \example{selfconsistent}
 
 % =====================================================================================================================
@@ -265,14 +265,14 @@ $P^G_i=\sqrt2\,[\cos\theta\,P^1_i+\sin\theta\,(P^0_i+D_i)]$, with $\theta=0$ the
 \fn{GutzwillerVEV}, the expectation value to first order in the contractions between different sites. In the
 spin--charge basis:
 \example{gutzwillerprojector}
-At half filling $P^G$ is normalized for every $\theta$, and the double occupancy is $d=\frac12\sin^2\theta$:
+At half filling $P^G$ is normalised for every $\theta$, and the double occupancy is $d=\frac12\sin^2\theta$:
 \example{gutzwillernorm}
 \example{gutzwillerd}
 In a state with real hopping (time reversal), the hopping between two projected sites is reduced by
 \example{hopping}
 which is the factor $q=8d(1-2d)$ of Brinkman and Rice~\cite{BR70}:
 \example{brq}
-Minimizing $8d(1-2d)\,\varepsilon_0+Ud$, with $\varepsilon_0<0$ the kinetic energy of the free electrons per site, gives
+Minimising $8d(1-2d)\,\varepsilon_0+Ud$, with $\varepsilon_0<0$ the kinetic energy of the free electrons per site, gives
 \example{brd}
 so that $d$ vanishes at $U_c=8|\varepsilon_0|$, the Brinkman--Rice transition. The exchange, instead, is enhanced: for
 $\theta=0$ it is four times its value in the free state, the factor $g_s=4$ of Zhang, Gros, Rice and Shiba at half
