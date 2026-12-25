@@ -623,7 +623,7 @@ lowestComplete[H_, k_] := Module[{n = Length[H], kk, basis = {}, new, hs, e, v, 
 Options[LehmannGreen] = {"Temperature" -> 0, "ChemicalPotential" -> 0, "Assumptions" :> $Assumptions, "Tolerance" -> 10^-9, "ResidueCutoff" -> 10^-12, "N" -> All,
    "UseSz" -> Automatic, "Steps" -> 200};
 (* H: a matrix on the whole space, a function sector -> matrix, or an expression of FermiWick (its matrix is built sector by sector) *)
-LehmannGreen[H_, sp_FockSpace, modes0_List, opts : OptionsPattern[]] := With[{h = matrixFunction[H]},
+LehmannGreen[H_, sp_FockSpace, modes0_List, opts : OptionsPattern[]] := With[{h = matrixFunction[H, sp]},
    If[AllTrue[modes0, MatchQ[#, _Integer | _c | _cDag] &], lehmannGreen[h, sp, modes0, opts],
     (* linear combinations m_a = Sum_x U_ax c_x: G_ab = Sum_xy U_ax G_xy U_by^* *)
     Module[{combinations = modeTerms[LehmannGreen, sp, #] & /@ modes0, modes, U, g},
@@ -631,7 +631,8 @@ LehmannGreen[H_, sp_FockSpace, modes0_List, opts : OptionsPattern[]] := With[{h 
      U = Table[Total[Cases[m, {x_, mode} :> x]], {m, combinations}, {mode, modes}];
      g = lehmannGreen[h, sp, modes, opts];
      If[g === $Failed, $Failed, <|g, "Modes" -> modes0, "Residues" -> (U . # . Transpose[lehmannConj[U]] & /@ g["Residues"])|>]]]];
-matrixFunction[H_] := If[MatrixQ[H] || MatchQ[H, _Function | _Symbol], H, With[{e = H}, FockMatrix[e, #] &]];
+matrixFunction[H_, sp_] := If[MatrixQ[H] || MatchQ[H, _Function | _Symbol], H,                       (* the expression is read once, and not for every sector *)
+   With[{terms = fockTerms[sp, H]}, If[terms === {}, SparseArray[{}, {1, 1} #["Dimension"]], fockOperator[#, terms]] &]];
 (* the matrix on a sector with machine numbers from the start: with the symmetries the exact ones are sums of square roots *)
 numericMatrix[H_, s_] := With[{terms = MapAt[N, fockTerms[s["Space"], H], {All, 1}]}, With[{m = fockOperator[{parentOf[s], parentOf[s]}, terms]}, If[m === $Failed, $Failed, between[{s, s}, m]]]];
 (* a mode, or a linear combination of modes, as a list {coefficient, mode index} *)
@@ -811,7 +812,7 @@ lehmannLessEqual[a_, b_, assum_] :=
       TrueQ[Quiet[Resolve[ForAll[vars, assum, d >= 0], Reals]]]]]];
 lehmannLevels[H_, isMatrix_, sp_, modes0_, modes_, useSz_, temp_, mu_, assum_, tol_, cutoff_, nOpt_] :=
   Module[{m = sp["Count"], zeroT = PossibleZeroQ[temp], keysOf, weighted, sec, block, dec, spinOf, all, energies, E0 = Missing["NotAvailable"],
-    groundKeys = {}, deg = Missing["NotAvailable"], ref = 0, Z = 1, weight, entries = {}, numericPoles, free = Missing["NotAvailable"], exact},
+    groundKeys = {}, deg = Missing["NotAvailable"], ref = 0, Z = 1, weight, entries = {}, together = {{}, {}}, numericPoles, free = Missing["NotAvailable"], exact},
    spinOf[a_] := If[useSz, If[OddQ[a], 1/2, -1/2], 0];
    keysOf[n_] := If[useSz, Table[{n, sz}, {sz, -Min[n, m - n]/2, Min[n, m - n]/2}], {{n, All}}];
    sec[k_] := sec[k] = FockSector[sp, "N" -> k[[1]], "Sz" -> k[[2]]];
@@ -847,6 +848,14 @@ lehmannLevels[H_, isMatrix_, sp_, modes0_, modes_, useSz_, temp_, mu_, assum_, t
          If[d0["Numeric"] && d1["Numeric"],
           amp = Table[If[x === None, None, Conjugate[d1["Vectors"]] . (x . Transpose[d0["Vectors"]])], {x, cd}],
           cd = Replace[cd, x : Except[None] :> Normal[x], {1}]];
+         If[d0["Numeric"] && d1["Numeric"] && NumericQ[weight[k, 1] + weight[tk, 1]],
+          With[{members = Flatten[Position[amp, _List, {1}, Heads -> False]], states = Function[{x, d}, Join @@ MapThread[ConstantArray, {x, d["Mult"]}]]},
+           With[{a = Flatten /@ amp[[members]], w = Flatten[Outer[Plus, states[weight[tk, #] & /@ Range[Length[d1["Energies"]]], d1], states[weight[k, #] & /@ Range[Length[d0["Energies"]]], d0]]],
+             difference = Flatten[Outer[Subtract, states[d1["Energies"], d1], states[d0["Energies"], d0]]]},
+            With[{keep = Pick[Range[Length[w]], UnitStep[10^-5 cutoff - Abs[w] Total[Abs[a]^2]], 0]},              (* the terms are many: the cutoff itself is for their sums *)
+             If[keep =!= {}, With[{rows = ConstantArray[0. I, {Length[keep], Length[modes], Length[modes]}]}, Module[{x = rows},
+                Do[x[[All, members[[p]], members[[q]]]] = w[[keep]] Conjugate[a[[p, keep]]] a[[q, keep]], {p, Length[members]}, {q, Length[members]}];
+                together = {Join[together[[1]], difference[[keep]]], Join[together[[2]], x]}]]]]]],
          Do[w = weight[k, i] + weight[tk, j];
           If[! (NumericQ[w] && Abs[w] <= cutoff),
            r = If[d0["Numeric"] && d1["Numeric"],
@@ -856,8 +865,11 @@ lehmannLevels[H_, isMatrix_, sp_, modes0_, modes_, useSz_, temp_, mu_, assum_, t
              With[{p0 = lehmannProjector[d0, i], p1 = lehmannProjector[d1, j]},
               Table[If[cd[[p]] === None || cd[[q]] === None, 0, Tr[p0 . Transpose[cd[[p]]] . p1 . cd[[q]]]], {p, Length[modes]}, {q, Length[modes]}]]];
            AppendTo[entries, {d1["Energies"][[j]] - d0["Energies"][[i]], w r}]],
-          {i, Length[d0["Energies"]]}, {j, Length[d1["Energies"]]}]]], {grp, GatherBy[modes, spinOf]}]],
+          {i, Length[d0["Energies"]]}, {j, Length[d1["Energies"]]}]]]], {grp, GatherBy[modes, spinOf]}]],
     {k, Flatten[keysOf /@ Range[0, m - 1], 1]}];
+   If[entries === {} && together[[1]] =!= {}, together = gatheredPoles[together[[1]], together[[2]], assum, tol, cutoff];
+    Return[DeleteMissing[<|"Temperature" -> temp, "GroundEnergy" -> E0, "GroundSectors" -> If[groundKeys === {}, Missing[], Union[groundKeys[[All, 1]]]],
+       "Degeneracy" -> deg, "GrandPotential" -> free, "Modes" -> modes0, "Poles" -> together[[1]], "Residues" -> together[[2]]|>]]];
    (* one pole for each energy difference; the residues that vanish are dropped *)
    numericPoles = VectorQ[entries[[All, 1]], NumericQ];
    entries = If[numericPoles,
@@ -875,7 +887,7 @@ levelEnergies[b_, exact_, assum_, tol_] :=
    With[{v = Sort[Re[Eigenvalues[N[Normal[(b + ConjugateTranspose[b])/2]]]]]}, {Mean[#], Length[#]} & /@ Split[v, Abs[#1 - #2] <= tol &]],
    With[{v = Simplify[Eigenvalues[Normal[b]], assum]}, {First[#], Length[#]} & /@ Gather[v, lehmannZeroQ[Simplify[#1 - #2, assum]] &]]];
 thermalBlocks[head_, H0_, sp_, opts_List] :=
-  Module[{H = If[MatrixQ[H0] || MatchQ[H0, _Function | _Symbol], H0, With[{e = H0}, FockMatrix[e, #] &]], m = sp["Count"], isMatrix, useSz, keysOf, keys,
+  Module[{H = matrixFunction[H0, sp], m = sp["Count"], isMatrix, useSz, keysOf, keys, flip,
     sec, block, exact, assum = OptionValue[head, opts, "Assumptions"], tol = OptionValue[head, opts, "Tolerance"], nOpt = OptionValue[head, opts, "N"]},
    isMatrix = MatrixQ[H];
    If[isMatrix && Dimensions[H] =!= {2^m, 2^m}, Message[LehmannGreen::dims, Dimensions[H], 2^m]; Throw[$Failed, fwFail]];
@@ -888,11 +900,14 @@ thermalBlocks[head_, H0_, sp_, opts_List] :=
    keys = Select[Flatten[keysOf /@ If[nOpt === All, Range[0, m], Flatten[{nOpt}]], 1], sec[#]["Dimension"] > 0 &];
    block[k_] := block[k] = With[{s = sec[k]}, With[{b = If[isMatrix, SectorBlock[H, s], H[s]]},
       If[MatrixQ[b] && Dimensions[b] == {s["Dimension"], s["Dimension"]}, b, Message[LehmannGreen::block, s["Constraints"]]; Throw[$Failed, fwFail]]]];
-   exact = ! AllTrue[keys, MatrixQ[block[#], NumericQ] &];
-   <|"Keys" -> keys, "Sector" -> sec, "Block" -> block, "Exact" -> exact, "UseSz" -> useSz, "Assumptions" -> assum, "Tolerance" -> tol|>];
+   (* the two spins exchanged: the sectors {N, Sz} and {N, -Sz} then have the same levels *)
+   flip = useSz && ! isMatrix && ! MatchQ[H0, _Function | _Symbol] && operatorEigenvalue[fockTerms[sp, H0], Riffle[Range[2, m, 2], Range[1, m, 2]]] === 1;
+   exact = ! AllTrue[If[flip, Select[keys, #[[2]] >= 0 &], keys], MatrixQ[block[#], NumericQ] &];
+   <|"Keys" -> keys, "Flip" -> flip, "Sector" -> sec, "Block" -> block, "Exact" -> exact, "UseSz" -> useSz, "Assumptions" -> assum, "Tolerance" -> tol|>];
 (* {N, energy, multiplicity, Sz} for every level *)
-thermalLevels[head_, H_, sp_, opts_List] := With[{b = thermalBlocks[head, H, sp, opts]},
-   Flatten[Table[{k[[1]], #[[1]], #[[2]], k[[2]]} & /@ levelEnergies[b["Block"][k], b["Exact"], b["Assumptions"], b["Tolerance"]], {k, b["Keys"]}], 1]];
+thermalLevels[head_, H_, sp_, opts_List] := Module[{b = thermalBlocks[head, H, sp, opts], levels},
+   levels[k_] := levels[k] = If[b["Flip"] && k[[2]] < 0, levels[{k[[1]], -k[[2]]}], levelEnergies[b["Block"][k], b["Exact"], b["Assumptions"], b["Tolerance"]]];
+   Flatten[Table[{k[[1]], #[[1]], #[[2]], k[[2]]} & /@ levels[k], {k, b["Keys"]}], 1]];
 Options[PartitionFunction] = {"Assumptions" :> $Assumptions, "Tolerance" -> 10^-9, "N" -> All, "UseSz" -> Automatic};
 Options[GrandPotential] = Options[PartitionFunction];
 PartitionFunction[H_, sp_FockSpace, temp_, opts : OptionsPattern[]] := PartitionFunction[H, sp, temp, 0, opts];
@@ -1029,7 +1044,7 @@ LehmannResponse[H_, sp_FockSpace, operators_List, opts : OptionsPattern[]] :=
          difference = Flatten[Outer[Subtract, e1, e0]]; w = Flatten[Outer[Subtract, -x1, -x0]]; same = UnitStep[tol - Abs[difference]];
          If[! zeroT, With[{x = same Flatten[ConstantArray[x0, Length[e1]]]}, elastic[[members, members]] -= Outer[Total[x Conjugate[#1] #2] &, amplitudes, amplitudes, 1]/temp];
           If[to === k, means[[members]] += Total[(x0 # &) /@ (Diagonal[ArrayReshape[#, {Length[e1], Length[e0]}]] & /@ amplitudes), {2}]]];
-         keep = Pick[Range[Length[w]], UnitStep[cutoff - (1 - same) Abs[w] Total[Abs[amplitudes]^2]], 0];
+         keep = Pick[Range[Length[w]], UnitStep[10^-5 cutoff - (1 - same) Abs[w] Total[Abs[amplitudes]^2]], 0];
          If[keep =!= {}, r = ConstantArray[0. I, {Length[keep], n, n}];
           Do[r[[All, members[[i]], members[[j]]]] = w[[keep]] Conjugate[amplitudes[[i, keep]]] amplitudes[[j, keep]], {i, Length[members]}, {j, Length[members]}];
           poles = Join[poles, difference[[keep]]]; residues = Join[residues, r]]],

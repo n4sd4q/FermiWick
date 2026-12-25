@@ -8,7 +8,8 @@
 - New: `LehmannResponse[H, space, {A, ...}]`, the linear response of any operators at any temperature, or in the ground state of a sector: density, spin, current. The static response contains the Curie term.
 - New: `CurrentOperator[H, x]`, the derivative of a Hamiltonian with respect to a vector potential, and `Conductivity[H, space, x]`: the Drude weight, the optical conductivity, the Hall conductivity in units of $e^2/h$.
 - New: `LehmannSelfEnergy[g, H0, z]`, the self-energy of a cluster, whose poles are the zeros of the Green's function.
-- A guide on [thermodynamics and response](https://n4sd4q.github.io/FermiWick/guides/thermodynamics-and-response.html).
+- `LehmannGreen` at a temperature is about three times faster on clusters of five or six sites, `PartitionFunction` and `GrandPotential` twice, with the same results.
+- The showcase begins with nine problems, from the Hamiltonian to a result of the literature, with their figures; a guide on [thermodynamics and response](https://n4sd4q.github.io/FermiWick/guides/thermodynamics-and-response.html).
 
 ## 0.8.1 (2026-12-25)
 

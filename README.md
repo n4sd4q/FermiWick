@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/n4sd4q/FermiWick/releases/latest"><img src="https://img.shields.io/github/v/release/n4sd4q/FermiWick?label=release&color=8A2880" alt="latest release"></a>
   <img src="https://img.shields.io/badge/Mathematica-13.0%2B-8A2880" alt="Mathematica 13.0 or later">
-  <a href="Tests/RunTests.txt"><img src="https://img.shields.io/badge/tests-185%20passed-2E7D32" alt="185 tests passed"></a>
+  <a href="Tests/RunTests.txt"><img src="https://img.shields.io/badge/tests-187%20passed-2E7D32" alt="187 tests passed"></a>
   <a href="https://github.com/n4sd4q/FermiWick/actions/workflows/consistency.yml"><img src="https://github.com/n4sd4q/FermiWick/actions/workflows/consistency.yml/badge.svg" alt="consistency check"></a>
   <img src="https://img.shields.io/badge/license-GPL--3.0--or--later-8A2880" alt="GNU GPL v3 or later">
 </p>
@@ -87,15 +87,16 @@ In a notebook the package looks for a newer release on GitHub once a day; `$Ferm
 - **Effective Hamiltonians.** The Schrieffer–Wolff transformation on a degenerate low-energy subspace of the large part of $H$, to the order one asks for: exchange and ring exchange,
   Kondo coupling, *t*–*J* model, multi-orbital superexchange, SU(*N*) flavours. The large part must be diagonal in the occupations: Hund's exchange enters as a perturbation.
 - **Exact diagonalisation.** The same expressions as sparse matrices on a Fock space, or on its states with given $N$, $S^z$, momentum or parity: spectra, correlations,
-  Green's functions, dynamical structure factors and entanglement. In the largest sectors, up to the 4×4 Hubbard model at half filling, the ground state alone, found without the matrix of $H$, with its
-  correlations and Green's functions; on small clusters, diagonalised in full, thermodynamics and Green's functions at any temperature.
+  Green's functions, structure factors and entanglement. In the largest sectors, up to the 4×4 Hubbard model at half filling, the ground state alone, found without the matrix of $H$, with its
+  correlations and Green's functions.
+- **Thermodynamics and response.** On small clusters, diagonalised in full, entropy, specific heat, compressibility and averages at any temperature; the linear response of density, spin, current or any other operator; Drude weight, optical and
+  Hall conductivity; the self-energy.
 - **Open systems and qubits.** The steady state of the Lindblad equation, with symbols; the Jordan–Wigner transformation into Pauli strings.
 - **LaTeX.** Any result, and Wick's theorem written out with its contractions drawn.
 
 **Scope.** Spin-½ fermions, with any number of orbitals, and modes with labels of any kind. There are no bosons. The clusters are small, up to sixteen sites for
 the Hubbard model at half filling: for larger ones or time evolution there are [QuSpin](https://quspin.github.io/QuSpin/) (Python) and
-[XDiag](https://awietek.github.io/xdiag/) (C++ and Julia). The Green's functions are those of one particle, for a Hamiltonian that conserves the
-number of electrons; the dynamical correlations of spin and density are those of the ground state.
+[XDiag](https://awietek.github.io/xdiag/) (C++ and Julia). Green's functions and response functions are for a Hamiltonian that conserves the number of electrons; at a temperature they need all the levels, that is up to about seven sites.
 
 ## A first example
 
