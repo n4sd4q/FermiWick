@@ -16,12 +16,12 @@ The second condition fixes it but for a constant, and the first fixes the consta
 $$ABCD\longrightarrow AB\langle CD\rangle+\langle AB\rangle CD-AC\langle BD\rangle-\langle AC\rangle BD+AD\langle BC\rangle+\langle AD\rangle BC-\langle ABCD\rangle,$$
 
 with the Hartree, Fock and Bogoliubov terms: every pair of operators is kept in turn, and the rest is replaced by its average. Together the pairs have twice the average of the product, and the last term takes the excess away.
-For $2n$ operators the rule is the same, with the constant $-(n-1)\langle O_1\cdots O_{2n}\rangle$ ([Conventions](Conventions#wicks-theorem-and-the-mean-field)).
+For $2n$ operators the rule is the same, with the constant $-(n-1)\langle O_1\cdots O_{2n}\rangle$ ([Conventions](Conventions.md#wicks-theorem-and-the-mean-field)).
 
 ## The mean field of an interaction
 
 The Hubbard interaction of a site, in a state with magnetisation $m$ along z (see
-[Declaring a state](Declaring-a-State)):
+[Declaring a state](Declaring-a-State.md)):
 
 ```mathematica
 magnetic = GaussianState[{"SpinRotationZ", "Charge"}, "Filling" -> 1/2, "Magnetization" -> m];

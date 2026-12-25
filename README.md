@@ -13,6 +13,7 @@
   <a href="https://github.com/n4sd4q/FermiWick/releases/latest"><img src="https://img.shields.io/github/v/release/n4sd4q/FermiWick?label=release&color=8A2880" alt="latest release"></a>
   <img src="https://img.shields.io/badge/Mathematica-13.0%2B-8A2880" alt="Mathematica 13.0 or later">
   <a href="Tests/RunTests.txt"><img src="https://img.shields.io/badge/tests-166%20passed-2E7D32" alt="166 tests passed"></a>
+  <a href="https://github.com/n4sd4q/FermiWick/actions/workflows/consistency.yml"><img src="https://github.com/n4sd4q/FermiWick/actions/workflows/consistency.yml/badge.svg" alt="consistency check"></a>
   <img src="https://img.shields.io/badge/license-GPL--3.0--or--later-8A2880" alt="GNU GPL v3 or later">
 </p>
 
@@ -20,24 +21,21 @@
   <a href="#installation"><b>Installation</b></a>&nbsp;·
   <a href="https://n4sd4q.github.io/FermiWick/"><b>Website</b></a>&nbsp;·
   <a href="https://n4sd4q.github.io/FermiWick/guides/"><b>Guides</b></a>&nbsp;·
+  <a href="https://n4sd4q.github.io/FermiWick/manual/"><b>Manual</b></a>&nbsp;·
   <a href="https://n4sd4q.github.io/FermiWick/guides/functions.html"><b>Functions</b></a>&nbsp;·
-  <a href="https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf"><b>Manual</b></a>&nbsp;·
   <a href="https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf"><b>Showcase</b></a>&nbsp;·
   <a href="Examples.wl"><b>Guided&nbsp;tour</b></a>
 </p>
 
-FermiWick is a Mathematica package for calculations with fermion operators. You type a Hamiltonian or a product of operators, with sites and
-spins as symbols; the package brings it to normal order, recognises the spin operators in the result, takes expectation values by Wick's theorem in a
-Gaussian state, derives mean-field and strong-coupling Hamiltonians, and writes the same expression as a matrix, to solve a small cluster.
+FermiWick is a Mathematica package for models of interacting fermions, in second quantisation. A Hamiltonian, or any product of operators, is typed with its
+ladder, spin and density operators; sites, orbitals and spins can be symbols. Products are brought to normal order, those on one site are reduced in the algebra of its local
+Hilbert space (empty, ↑, ↓, doubly occupied), and the result is written with spins and densities. Averages in a Gaussian state follow from Wick's theorem, with normal and anomalous
+contractions, for a state declared by its symmetries.
 
-For example, the Hubbard dimer at strong coupling is a Heisenberg exchange with $J=4t^2/U$:
-
-```mathematica
-H = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 2}];
-SchriefferWolff[H, U, 2]
-```
-
-$$\frac{4 t^2 \mathbf S_{1}\cdot\mathbf S_{2}}{U}-\frac{t^2}{U}$$
+From a Hamiltonian the package derives the Hartree–Fock–Bogoliubov mean field, with its self-consistent solution, and at large $U$ the effective Hamiltonian of the
+Schrieffer–Wolff transformation, order by order in $t/U$: superexchange, ring exchange, three-site hopping, Kondo coupling. The same expression is also a sparse matrix on the
+Fock space of a cluster, or on a sector of given particle number, $S^z$, momentum and parity, for its spectrum, its thermodynamics, its Green's functions and its dynamical
+correlation functions. The coefficients can be numbers or symbols.
 
 ## Installation
 
@@ -67,10 +65,10 @@ In a notebook the package looks for a newer release on GitHub once a day; `$Ferm
 | Document | Contents |
 |---|---|
 | [Guided tour](Examples.wl) | where to start: a notebook to run cell by cell, in the paclet or [to download](https://n4sd4q.github.io/FermiWick/FermiWick/Examples.nb) |
-| [Guides](https://n4sd4q.github.io/FermiWick/guides/) | one task each: writing operators, declaring a state, mean field, superconductors, effective Hamiltonians, exact diagonalisation, open systems, LaTeX; a FAQ (also as a [wiki](https://github.com/n4sd4q/FermiWick/wiki)) |
-| [Manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) (PDF) | every function, option and convention, with examples |
+| [Guides](https://n4sd4q.github.io/FermiWick/guides/) | one task each: writing operators, declaring a state, mean field, superconductors, effective Hamiltonians, exact diagonalisation, open systems, LaTeX; a FAQ |
+| [Manual](https://n4sd4q.github.io/FermiWick/manual/) | every function, option and convention, with examples; also in one file, a [PDF](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) |
 | [Functions](https://n4sd4q.github.io/FermiWick/guides/functions.html) | the list of the functions, by task, with a search |
-| [Showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) (PDF) | the package step by step, from the anticommutation relations to Hubbard clusters solved exactly |
+| [Showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) | a PDF: the package step by step, from the anticommutation relations to Hubbard clusters solved exactly |
 | [Website](https://n4sd4q.github.io/FermiWick/) | the package on one page, with more examples |
 | [Changelog](CHANGELOG.md) | what changed in each version |
 
@@ -92,57 +90,14 @@ In a notebook the package looks for a newer release on GitHub once a day; `$Ferm
 - **Open systems and qubits.** The steady state of the Lindblad equation, with symbols; the Jordan–Wigner transformation into Pauli strings.
 - **LaTeX.** Any result, and Wick's theorem written out with its contractions drawn.
 
-<details>
-<summary>The functions, by task</summary>
-
-**Operators**
-- `c[i, s]`, `cDag[i, s]`, `SpinUp`, `SpinDown`, `$Spins`; local operators `nOp`, `nTotOp`, `SzOp`, `SpOp`, `SmOp`, `DOp`, `B`, `Bdag`, `SpinOperator`;
-  `SdotS`, `SdotScrossS`, `EmptyProjector`, `SingleOccupationProjector`; operators of your own with `DefineOperator`;
-  modes with any labels with `DeclareModeLabels`
-- products `**` and `·` (normal-ordered), `NormalOrder`, `OperatorCommutator`, `OperatorAnticommutator`,
-  `ToSpinChargeBasis`, `ToLadderBasis`, `GroupLocalOperators`, `OperatorCoefficients`, `CleanDeltas`
-- `Dagger`, `PlusHC`, `HermitianOperatorQ`
-
-**States, Wick and mean field**
-- `GaussianState` (from symmetries `"SpinRotation"`, `"SpinRotationZ"`, `"Charge"`, `"TimeReversal"`, or from rules),
-  `ContractionTable`, `SpinSingletState`, `StateSelect` with `LocalPairQ` and `AnomalousPairQ`,
-  `Contraction`, `$State`
-- `WickVEV` (options `"MaxOrder"`, `"NormalOrder"`), `VerifyNormalOrder`, `MeanField`
-- quadratic Hamiltonians: `BdGMatrix`, `GaussianState[h]` (its ground state or thermal state), `SelfConsistentState`
-
-**Open systems**
-- `EquationsOfMotion`, `LindbladVEV`
-
-**LaTeX**
-- `ToTeX`, `WickPairings`, `WickTeX`
-
-**Gutzwiller** (``FermiWick`Gutzwiller` ``)
-- `GutzwillerProjector`, `LocalSandwich`, `GutzwillerVEV`, `GutzwillerSimplify`
-
-**Lattices**
-- `DefinePeierlsHopping`, `DefineFlux`
-
-**The package**
-- `$FermiWickVersion`, `FermiWickUpdateCheck`, `$FermiWickUpdateCheck`
-
-**Matrices** (``FermiWick`Fock` ``)
-- `FockSpace`, `FockSector`, `ModeIndex`, `FockMatrix`, `FockExpectation`, `OccupationBasis`, `BasisState`, `StateToKet`
-- `LowestStates`, `LehmannGreen`, `GreenMatrix`, `SpectralFunction` (zero or finite temperature, numbers or symbols), `LehmannCorrelation`,
-  `PartitionFunction`, `GrandPotential`, `SpinSquared`, `ParticleHoleOperator`, `TimeReversal`, `SectorBlock`
-- `ReducedDensityMatrix`, `EntanglementEntropy`; `ToPauliStrings`, `FromPauliStrings` (the Jordan–Wigner transformation)
-- `SchriefferWolff`
-- `FockState`, `ClearFockCache`, `$FockFullLimit`, `$FockMatrixLimit`, `$FockDenseLimit`
-
-</details>
-
-FermiWick treats spin-½ fermions, and modes with any labels. There are no bosons, hence no slave bosons or phonons. The clusters are small, up to sixteen sites for
+**Scope.** Spin-½ fermions, with any number of orbitals, and modes with labels of any kind. There are no bosons, hence no slave bosons or phonons. The clusters are small, up to sixteen sites for
 the Hubbard model at half filling: for larger ones or time evolution there are [QuSpin](https://quspin.github.io/QuSpin/) (Python) and
 [XDiag](https://awietek.github.io/xdiag/) (C++ and Julia). The Green's functions are those of one particle, for a Hamiltonian that conserves the
 number of electrons; the dynamical correlations of spin and density are those of the ground state.
 
 ## A first example
 
-One session, after ``Needs["FermiWick`"]``, from the ladder operators to a solved model.
+One session, after ``Needs["FermiWick`"]``, from the ladder operators to the effective Hamiltonian and the spectrum of a model.
 
 **Ladder operators.** `c[i, s]` annihilates and `cDag[i, s]` creates a fermion on site `i` with spin `s`; `**` multiplies in the order written, and
 `NormalOrder` brings the creators to the left:
@@ -161,8 +116,17 @@ ToSpinChargeBasis[1/2 Sum[cDag[i, s] ** c[i, r] ** cDag[j, r] ** c[j, s], {s, $S
 
 $$\mathbf S_{i}\cdot\mathbf S_{j}+\frac{1}{4} n_{i}n_{j}$$
 
-**A model, solved exactly.** The Hubbard dimer of the first lines (the interaction in the form symmetric about half filling, $\frac U2\sum_i(n_i-1)^2$) is a
-matrix on the sector of two electrons with $S^z=0$. Its spectrum:
+**Strong coupling.** The Hubbard dimer, with the interaction in the form symmetric about half filling, $\frac U2\sum_i(n_i-1)^2$. At second order in the hopping the
+Schrieffer–Wolff transformation leaves a Heisenberg exchange, with $J=4t^2/U$:
+
+```mathematica
+H = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 2}];
+SchriefferWolff[H, U, 2]
+```
+
+$$\frac{4 t^2 \mathbf S_{1}\cdot\mathbf S_{2}}{U}-\frac{t^2}{U}$$
+
+**Exact diagonalisation.** The same Hamiltonian is a matrix on the sector of two electrons with $S^z=0$. Its spectrum:
 
 ```mathematica
 Eigenvalues[Normal[FockMatrix[H, FockSector[FockSpace[{1, 2}], "N" -> 2, "Sz" -> 0]]]]

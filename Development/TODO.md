@@ -13,7 +13,7 @@ A working list, roughly by value; strike or remove an item when it is done (the 
   correlations): what the package is for, in one figure.
 - **Correlation functions at a temperature**, once they exist (below): the spin susceptibility of the dimer, χ(T) with
   the Curie law at high T and the singlet gap at low T.
-- A short **"recipes" page in the wiki**: the ten most common tasks as copyable blocks (a Hamiltonian, its spectrum, a
+- A short **"recipes" page among the guides**: the ten most common tasks as copyable blocks (a Hamiltonian, its spectrum, a
   thermal average, a Green's function, a mean-field Hamiltonian, LaTeX of a result).
 
 ## Features

@@ -52,12 +52,12 @@ amplitude as `r Exp[I φ]` with real `r` and `φ`.
 
 The state decides what survives: a contraction that its symmetries forbid is zero. The chirality, for example, vanishes
 in every state with time reversal; `ContractionTable` shows what a state keeps
-([Declaring a state](Declaring-a-State)).
+([Declaring a state](Declaring-a-State.md)).
 
 ## Can a site have its own filling or magnetisation?
 
 Yes, with rules on the ladder operators, which can depend on the site in any way
-([Declaring a state](Declaring-a-State#by-rules)).
+([Declaring a state](Declaring-a-State.md#by-rules)).
 
 ## Can the spin be a symbol?
 
@@ -74,13 +74,13 @@ $$0$$
 For the Hubbard model at half filling a sector has 4900 states with eight sites, 63 504 with ten, 853 776 with twelve, 1.7×10⁸ with sixteen. A matrix can be built for up to about a million
 states. Beyond that, when the Hamiltonian conserves the number of electrons of each spin, `LowestStates[H, sector, 1]` and `LehmannGreen[H, sector, modes]` do without it, and `"Symmetries"` make the
 sector smaller: on sixteen sites (4×4) the ground state needs less than one GB of memory with the symmetries of the square, and the Green's function at a momentum that has none of them about two
-([Exact diagonalisation](Exact-Diagonalisation#sixteen-sites)).
+([Exact diagonalisation](Exact-Diagonalisation.md#sixteen-sites)).
 
 ## Why eight and ten sites on a square lattice, and not nine?
 
 A periodic cluster need not have its sides along the bonds: squares with sides $(2,2)$ and $(3,1)$ have eight and ten sites and cover
 the plane as well. Nine sites have an odd number of electrons at half filling, and a period of three that frustrates the
-antiferromagnetic order ([Exact diagonalisation](Exact-Diagonalisation#in-two-dimensions-which-clusters)).
+antiferromagnetic order ([Exact diagonalisation](Exact-Diagonalisation.md#in-two-dimensions-which-clusters)).
 
 ## How do I cite FermiWick?
 

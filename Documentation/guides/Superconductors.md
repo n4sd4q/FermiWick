@@ -44,7 +44,7 @@ OperatorCommutator[dots /. {ε -> 0, Δ -> t}, #] & /@ {c[1] + cDag[1], c[2] - c
 $$\\{0,0\\}$$
 
 With numbers in place of the symbols, `GaussianState[h]` is the ground state, or the thermal state at `"Temperature" -> T`. It is a state like those of
-[Declaring a state](Declaring-a-State): `WickVEV` and `MeanField` accept it, with operators of any length. A mode of zero energy is half filled, which is the average over the two ground
+[Declaring a state](Declaring-a-State.md): `WickVEV` and `MeanField` accept it, with operators of any length. A mode of zero energy is half filled, which is the average over the two ground
 states.
 
 ```mathematica

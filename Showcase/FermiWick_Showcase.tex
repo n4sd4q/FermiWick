@@ -350,7 +350,7 @@ The states at low energy can also be chosen, with a projector. For a magnetic im
 the site $0$ of a metal, one electron on the impurity leaves its spin, coupled to that of the metal, and a potential, which vanishes at $\epsilon=-U/2$:
 \example{kondo}
 
-\subsection{Larger clusters, and Wick's theorem checked}
+\subsection{Larger clusters}
 Ground states come from \fn{LowestStates} (dense, or the Lanczos recursion on large sectors) and expectation values from
 \fn{FockExpectation}. On a ring of eight sites at half filling with $U=4t$ (a sector of dimension 4900), the energy per
 site, the double occupancy and the correlation of neighbouring spins are
@@ -361,20 +361,10 @@ With numbers, \fn{LehmannGreen} and \fn{GrandPotential} work on larger clusters:
 $T=t/2$ and $\mu=0$, half filling, a Fock space of 256 states: its grand potential, the number of poles of its local Green's function, and the
 imaginary part of the latter at the first Matsubara frequency, $z=i\pi T$:
 \example{lehmann}
-Wick's theorem is exact in a Gaussian state, and here it can be checked: the contractions of the free ground state of the
-ring with six electrons (a closed shell, so that the ground state is a single Slater determinant), computed from the
-matrices, define a \fn{GaussianState}, and \fn{WickVEV} of an interacting operator in that state is its exact
-expectation value:
+A \fn{GaussianState} can also be declared by numbers. The contractions of the free ground state of the ring with six
+electrons (a closed shell, so that it is a single Slater determinant), computed from the matrices, define one, in which
+\fn{WickVEV} gives the average of any operator, here the spin correlation of two neighbours and the double occupancy:
 \example{wickexact}
-
-% =====================================================================================================================
-\section{Checks}
-The test suite (\texttt{Tests/RunTests.wls}) checks the algebra, the mean-field formulas of the exchange, of the chirality
-and of the Hubbard interaction, the states, and the identities of this showcase. It checks the symbolic engine against the
-matrices: the matrix of an expression equals that of its normal order and of its spin--charge form, and \fn{WickVEV} and
-\fn{MeanField} give the exact values in a random Gibbs state of a quadratic Hamiltonian with pairing, on three sites with
-spin and on two sites with two orbitals. It checks the matrices themselves against the Jordan--Wigner construction, and
-exact diagonalisation on the Hubbard dimer, a magnetic plaquette and Hubbard rings: the residuals are below $10^{-10}$.
 
 Three subjects are not shown here, but in the guides of the website:
 \href{https://n4sd4q.github.io/FermiWick/guides/open-systems.html}{open systems}, with averages in the steady state (\fn{LindbladVEV});
