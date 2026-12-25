@@ -348,7 +348,8 @@ sixteen = FockSector[FockSpace[sites], "N" -> 16, "Sz" -> 0, "Symmetries" -> eve
 ```
 
 The spins are ordered as on a chessboard, up to the farthest site. A sector with more than `$FockMatrixLimit` states, before its symmetries, is not listed, and its ground state is a `FockState`: a matrix,
-as above, with one column for each set of equivalent configurations. `LehmannGreen[H, sector, modes]` works in the same way, for modes with one spin.
+as above, with one column for each set of equivalent configurations. `LehmannGreen[H, sector, modes]` works in the same way, for modes with one spin: the spectral function at the opening of the
+[website](https://n4sd4q.github.io/FermiWick/) is that of this cluster, with a hopping along the diagonals and twisted boundary conditions.
 
 With coordinates as sites, `DOp[{1, 2}]` and the projectors of [Gutzwiller projectors](Gutzwiller-Projectors.md) read the list as the two sites 1 and 2; `nTotOp`, `SzOp`, `SdotS` and `c` read it as one site.
 
