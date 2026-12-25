@@ -1576,5 +1576,5 @@ If[Names[#1 <> "*"] === {}, DeclarePackage[#1, #2]] & @@@ {
    {"FermiWick`Fock`", {"FockSpace", "FockSpaceQ", "FockSector", "FockSectorQ", "ModeIndex", "OccupationBasis", "BasisState", "StateToKet",
      "FockMatrix", "FockExpectation", "ReducedDensityMatrix", "EntanglementEntropy", "ToPauliStrings", "FromPauliStrings", "SpinSquared", "ParticleHoleOperator", "TimeReversal", "SectorBlock", "LowestStates", "LehmannGreen", "LehmannCorrelation",
      "SpectralFunction", "PartitionFunction", "GrandPotential", "GreenMatrix", "SchriefferWolff", "FockState", "ClearFockCache", "$FockFullLimit", "$FockDenseLimit", "$FockMatrixLimit",
-     "LehmannSelfEnergy", "Thermodynamics", "ThermalExpectation", "LehmannResponse", "Conductivity"}},
+     "LehmannSelfEnergy", "Thermodynamics", "ThermalExpectation", "StructureFactor", "LehmannResponse", "Conductivity"}},
    {"FermiWick`Gutzwiller`", {"GutzwillerProjector", "LocalSandwich", "GutzwillerVEV", "GutzwillerSimplify"}}};

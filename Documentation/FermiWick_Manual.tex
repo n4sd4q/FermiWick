@@ -413,6 +413,11 @@ coupled to it) of the whole cluster, from the levels and their fluctuations. $H$
 \fnentry{ThermalExpectation}{\fn{ThermalExpectation[expr, H, space, T, \textbackslash[Mu]]} is the average of an operator, or of a list of operators, at a temperature (or at a list of temperatures); at $T=0$ it is the mean over the ground states.
 The double occupancy and the correlation of the spins of the dimer, at $T=0$ and at $T=1$:}
 \example{thermalexpectation}
+\fnentry{StructureFactor}{\fn{StructureFactor[O, v, sector, q]} is the static structure factor $S(q)=\frac1L\sum_{rr'}e^{iq\cdot(r-r')}\langle O_r^\dagger O_{r'}\rangle$ in the state $v$ of a sector or of a space. The operator of a site \fn{O} chooses the channel:
+\fn{SzOp} the spin (antiferromagnetic at $q=\pi$, or $(\pi,\pi)$), \fn{nTotOp} the charge, \fn{B} the pairs, or any function of a site. \fn{q} is a number for sites on a line, a vector for sites $\{x,y\}$, or a list of them.
+\fn{StructureFactor[O, state, q]} takes a \fn{FockState}, \fn{StructureFactor[O, H, space, T, q]} is at the temperature $T$, \fn{StructureFactor[O, state, sites, q]} is in a \fn{GaussianState}. Options \texttt{"Positions"} (the position of a site, by default its label),
+\texttt{"Connected" -> True} (without the product of the averages), \texttt{"ChemicalPotential"}. The spin and the charge of the Hubbard ring of six sites, at $q=0$ and $q=\pi$:}
+\example{structurefactor}
 \fnentry{LehmannResponse}{\fn{LehmannResponse[H, space, \{A1, \dots\}, "Temperature" -> T]} is the linear response
 $\chi_{ab}(z)=\sum_{nm}(w_n-w_m)\,\langle m|A_a|n\rangle^*\langle m|A_b|n\rangle/(z-E_m+E_n)$, the change of the average of $A_a^\dagger$ when $A_b$ is added to $H$ with a small amplitude, in the form of \fn{LehmannGreen}. With
 \fn{SpectralFunction} it is $-\mathrm{Im}\,\chi/\pi$. The entry \texttt{"Static"} is the response to a constant field in thermal equilibrium: it contains also the Curie term, of the levels that the operators do not mix, and for a conserved quantity it is minus the

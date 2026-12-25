@@ -102,6 +102,10 @@ field that couples to it). They are those of the whole cluster, from the levels 
 Options as PartitionFunction: \"N\" -> n is the canonical ensemble.";
 ThermalExpectation::usage = "ThermalExpectation[expr, H, space, T, \[Mu]] is the average Tr e^(-(H - \[Mu] N)/T) expr/Z of an operator, or of a list of operators, at the temperature T (a number, a list of numbers or a symbol); at T = 0 it is the mean over \
 the ground states. Options as PartitionFunction.";
+StructureFactor::usage = "StructureFactor[O, v, sector, q] is the static structure factor of the operators O[r] of the sites, S(q) = \[CapitalSigma]_rr' e^(I q.(r - r')) <O[r]^\[Dagger] O[r']>/L, in the state v of a sector (or of a space). O chooses the channel: \
+SzOp for the spin (antiferromagnetic at q = \[Pi], or {\[Pi], \[Pi]}), nTotOp for the charge, B for the pairs of a site, or any function of a site. StructureFactor[O, state, q] takes a FockState, StructureFactor[O, H, space, T, q] is at the temperature T, and \
+StructureFactor[O, state, sites, q] is in a GaussianState. q is a number for sites on a line, a vector for sites {x, y}, or a list of them. Options: \"Positions\" (the position of a site, by default its label), \"Connected\" -> True (without the product of the averages, that is \
+without the Bragg peaks), \"ChemicalPotential\".";
 LehmannResponse::usage = "LehmannResponse[H, space, {A1, ...}] is the linear response of some operators, \[Chi]_ab(z) = -\[Integral]d\[Tau] e^(z \[Tau]) <T A_a^\[Dagger](\[Tau]) A_b(0)>_c, exact on a finite cluster: \[Chi]_ab(\[Omega] + I 0) is the change of the average of A_a^\[Dagger] \
 when A_b is added to H with a small amplitude at the frequency \[Omega]. The result has the form of LehmannGreen, for GreenMatrix and SpectralFunction, and the key \"Static\", the response to a constant field in thermal equilibrium, which contains the \
 Curie term of the levels that A does not mix. With A = \[CapitalSigma]_i e^(-I q.r_i) nTotOp[i]/Sqrt[L] it is the density response (Lindhard function without interaction), with SzOp the spin susceptibility, with CurrentOperator that of the \
@@ -967,6 +971,31 @@ ThermalExpectation[expr_, H_, sp_FockSpace, temp_, mu : Except[_Rule | _RuleDela
    at[t_] := With[{r = Chop[traces . thermalWeights[s, t], 10^-13]}, If[ListQ[expr], r, First[r]]];
    If[ListQ[temp], at /@ temp, at[temp]]];
 
+(* the static structure factor, from the correlations between all the pairs of sites; the average is that of a state, of an ensemble or of a Gaussian state *)
+Options[StructureFactor] = {"Positions" -> Identity, "Connected" -> False, "ChemicalPotential" -> 0};
+(* in a vector: the states O[r]|v>, one for each site, and their products *)
+StructureFactor[O_, v_?VectorQ, target : (_FockSpace | _FockSector), q_, opts : OptionsPattern[]] := Module[{s = toSector[target], sites = spaceOf[target]["Sites"], x, w},
+   If[Length[v] =!= s["Dimension"], Message[FockExpectation::dim, Length[v], s["Dimension"]]; Return[$Failed]];
+   x = unfolded[v, s]; s = parentOf[s]; w = Table[FockMatrix[O[r], s] . x, {r, sites}]; If[! MatrixQ[w], Return[$Failed]];
+   structureFactor[sites, lehmannConjugateOne[w] . Transpose[w], If[Length[First[w]] === Length[x], w . lehmannConjugateOne[x], 0 sites], q, OptionValue["Positions"], OptionValue["Connected"]]];
+(* elsewhere: the averages of the products of two sites, and those of the operators if the connected part is wanted *)
+StructureFactor[O_, f_FockState, q_, opts : OptionsPattern[]] := pairAverages[O, First[f]["Sector"]["Space"]["Sites"], FockExpectation[#, f] & /@ # &, q, opts];
+StructureFactor[O_, g_GaussianState, sites_List, q_, opts : OptionsPattern[]] := pairAverages[O, sites, WickVEV[#, g] & /@ # &, q, opts];
+StructureFactor[O_, H_, sp_FockSpace, temp_, q_, opts : OptionsPattern[]] := pairAverages[O, sp["Sites"], ThermalExpectation[#, H, sp, temp, OptionValue["ChemicalPotential"]] &, q, opts];
+pairAverages[O_, sites_, averages_, q_, opts : OptionsPattern[StructureFactor]] := Module[{n = Length[sites], pairs, a, one, connected = TrueQ[OptionValue[StructureFactor, {opts}, "Connected"]]},
+   pairs = Subsets[Range[n], {2}];
+   a = averages[Join[Table[Dagger[O[r]] ** O[r], {r, sites}], Dagger[O[sites[[#1]]]] ** O[sites[[#2]]] & @@@ pairs, If[connected, O /@ sites, {}]]]; If[! FreeQ[a, $Failed], Return[$Failed]];
+   one[c_] := With[{p = Thread[pairs -> c[[n + 1 ;; n + Length[pairs]]]]}, structureFactor[sites, Normal[SparseArray[Join[Table[{i, i} -> c[[i]], {i, n}], p, Reverse[#1] -> lehmannConjugateOne[#2] & @@@ p], {n, n}]],
+      If[connected, c[[-n ;;]], 0 sites], q, OptionValue[StructureFactor, {opts}, "Positions"], connected]];
+   If[MatchQ[a, {__List}], one /@ a, one[a]]];                       (* a list of temperatures gives a list *)
+(* c: the matrix <O[r]^+ O[r']>; its Fourier transform, one momentum or many *)
+structureFactor[sites_, c0_List, mean_, q_, position_, connected_] := Module[{n = Length[sites], x = position /@ sites, c = c0, one, many},
+   If[TrueQ[connected], c = c - Outer[Times, lehmannConjugateOne[mean], mean]];
+   many = If[ListQ[First[x]], MatchQ[q, {__List}], ListQ[q]];
+   one[k_] := With[{phase = Exp[I (k . # & /@ x)] /. Dot[a_, b_] :> a b}, With[{s = phase . c . (Exp[-I (k . # & /@ x)] /. Dot[a_, b_] :> a b)/n}, If[NumericQ[s], Chop[N[Re[s]], 10^-13], Simplify[s]]]];
+   If[many, one /@ q, one[q]]];
+lehmannConjugateOne[x_] := If[NumericQ[x] || ArrayQ[x, _, NumericQ], Conjugate[x], lehmannConj[x]];
+
 (* chi_ab(z) = Sum_nm (w_n - w_m) <m|A_a|n>^* <m|A_b|n> / (z - (E_m - E_n)), and for a constant field also -(1/T) Sum over E_n = E_m of w_n <m|A_a|n>^* <m|A_b|n>, minus the product of the averages *)
 Options[LehmannResponse] = Options[LehmannGreen];
 LehmannResponse[H_, sector_FockSector, operators_List, opts : OptionsPattern[]] := Module[{r, sp = sector["Space"], tol = OptionValue["Tolerance"]},
@@ -1397,7 +1426,7 @@ checkInvariant[H_, s_] := If[symmetricQ[s] && ! MatrixQ[H] && ! MatchQ[H, _Funct
    unevaluated. *)
 General::args = "Invalid arguments in `1`. The forms accepted are given by ?`2`.";
 FockSpace[args___] /; ! MatchQ[{args}, {_Association} | {_List, OptionsPattern[]}] := (Message[FockSpace::args, {args}]; $Failed);
-$fockPublic = {ModeIndex, OccupationBasis, BasisState, StateToKet, FockMatrix, FockExpectation, ReducedDensityMatrix, EntanglementEntropy, ToPauliStrings, FromPauliStrings, SpinSquared, ParticleHoleOperator, TimeReversal, SectorBlock, LowestStates, LehmannGreen, LehmannCorrelation, GreenMatrix, PartitionFunction, GrandPotential, SchriefferWolff, SpectralFunction, LehmannSelfEnergy, Thermodynamics, ThermalExpectation, LehmannResponse, Conductivity};
+$fockPublic = {ModeIndex, OccupationBasis, BasisState, StateToKet, FockMatrix, FockExpectation, ReducedDensityMatrix, EntanglementEntropy, ToPauliStrings, FromPauliStrings, SpinSquared, ParticleHoleOperator, TimeReversal, SectorBlock, LowestStates, LehmannGreen, LehmannCorrelation, GreenMatrix, PartitionFunction, GrandPotential, SchriefferWolff, SpectralFunction, LehmannSelfEnergy, Thermodynamics, ThermalExpectation, StructureFactor, LehmannResponse, Conductivity};
 Scan[Function[f,
    f[args___] := (Message[f::args, HoldForm[f[args]], f]; $Failed);
    DownValues[f] = Prepend[DownValues[f], HoldPattern[f[args___]] :> Block[{$fwInside = True}, Catch[f[args], fwFail]] /; ! TrueQ[$fwInside]]],

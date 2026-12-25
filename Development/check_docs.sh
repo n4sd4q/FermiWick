@@ -10,9 +10,9 @@
 cd "$(dirname "$0")/.." || exit 1
 status=0
 tmp=$(mktemp -d)
-for doc in Showcase Documentation; do
-  SRC=$doc/examples.wl OUT=$tmp/$doc math -script Development/run_examples.wl > $tmp/$doc.log 2>&1 &
-done
+SRC=Documentation/examples.wl OUT=$tmp/Documentation math -script Development/run_examples.wl > $tmp/Documentation.log 2>&1 &
+{ SRC=Showcase/examples.wl OUT=$tmp/Showcase math -script Development/run_examples.wl > $tmp/Showcase.log 2>&1
+  SRC=Showcase/problems.wl OUT=$tmp/Showcase math -script Development/run_examples.wl > $tmp/problems.log 2>&1; } &      # the problems of its first section
 math -script Examples.wl > $tmp/tour.log 2>&1 &
 { math -script Development/check_readme.wl > $tmp/readme.log 2>&1; echo $? > $tmp/readme.status; } &
 wait

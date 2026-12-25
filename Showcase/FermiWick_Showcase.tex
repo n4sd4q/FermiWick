@@ -4,19 +4,87 @@
 \familysetup{document=Showcase}
 
 \begin{document}
-\familytitle{Operators, contractions, mean field, Gutzwiller projectors and matrices}{Worked examples: Wick's theorem, mean field, Gutzwiller
-projectors, strong-coupling expansions, small clusters}{version 0.9.0 \textperiodcentered{} December 2026}
+\familytitle{Mean field, effective Hamiltonians and spectra of fermion models}{Nine problems solved with the package, and the steps of a calculation one by one}{version 0.9.0 \textperiodcentered{} December 2026}
 
 \begin{familyabstract}
-FermiWick is a Wolfram Language package for the algebra of fermion ladder operators. This document goes through
-the main steps, in the order of a calculation: the algebra of the operators (normal order, local operators, the
+FermiWick is a Wolfram Language package for models of interacting fermions written with ladder operators. The document has two parts. The first
+solves nine problems of the theory of correlated electrons, from the Hamiltonian to a result of the literature: spectra, effective spin models, a mean field, thermodynamics, a conductivity, a current. The
+second goes through the main steps, in the order of a calculation: the algebra of the operators (normal order, local operators, the
 spin--charge basis and the recognition of spin operators); the contractions of a Gaussian state, declared by rules or
 taken from ready-made states, and Wick's theorem; the mean-field Hamiltonian of an operator of any order; Gutzwiller
-projectors; and the same operators as matrices, for exact diagonalisation and effective Hamiltonians. The code of each section uses only what the
+projectors; and the same operators as matrices, for exact diagonalisation and effective Hamiltonians. There the code of each section uses only what the
 previous ones introduced.
 \end{familyabstract}
 
 {\small\tableofcontents}
+
+% =====================================================================================================================
+\section{Nine problems}\label{sec:problems}
+Every input of this section is complete after \fn{Needs["FermiWick`"]}: it begins with the Hamiltonian, written as on paper. The functions are explained in the sections that follow, in the manual and in the guides of the website.
+
+\subsection{Spectral function of the Hubbard model}
+The half-filled Hubbard model on the square lattice, with $U=8t$, the hopping $t$ between nearest neighbours and $t'=-0.3t$ along the diagonals, by exact diagonalisation of a cluster of $4\times4$ sites. \texttt{H} is the
+Hamiltonian with a phase $\theta$ on every step, that is with twisted boundary conditions: with them the electrons of the cluster have the momenta $\mathbf k=\mathbf q+\theta$, $\mathbf q$ a multiple of $\pi/2$, and one
+reaches all the zone~\cite{Poilblanc91}. The state is kept in the sector with zero total momentum, \texttt{half}:
+\excode{spectral}
+\exfigure{spectral}
+Below the gap the highest states are near $(\pi/2,\pi/2)$, halfway between $M$ and $\Gamma$, as photoemission finds in an insulating cuprate~\cite{Wells95}, and above it the lowest are near $X=(\pi,0)$. They form narrow bands, of a hole or of
+an electron dressed by the spins, beside the broad part of the Hubbard bands~\cite{Dagotto94}. A momentum takes some minutes: the 69 of the figure were computed with the same method by a compiled program, published with the website.
+
+\subsection{Spins from the Hubbard model}
+At half filling and for $U\gg t$ only the spins are left. \fn{SchriefferWolff} finds their Hamiltonian to the order in $t$ that one asks for, by a canonical transformation. On four sites around a square, to fourth order:
+\example{plaquette}
+The fourth order corrects the exchange along the sides, couples the spins along the diagonals, and adds the ring exchange, which couples all four~\cite{MacDonald88}; in La$_2$CuO$_4$ one sees it in the dispersion of the spin waves
+along the zone boundary~\cite{Coldea01}. Couplings that join at most four neighbouring sites of a chain, as those of sixth order, are all in the difference between a chain of four sites and one of three. The couplings of first, second and third
+neighbours, and that of $(\mathbf S_1\cdot\mathbf S_4)(\mathbf S_2\cdot\mathbf S_3)$:
+\example{chain}
+They are those of Klein and Seitz~\cite{Klein73}, with the correction of Ref.~\cite{Rej06}.
+
+\subsection{Kitaev exchange from spin--orbit coupling}
+In a honeycomb iridate, or in $\alpha$-RuCl$_3$, every ion has a hole in the $t_{2g}$ shell, and the spin--orbit coupling $\lambda$ leaves it in a doublet with $j=\frac12$. Two neighbouring ions, on a bond of kind $z$, with a repulsion $U$, Hund's coupling
+$J_{\rm H}$, and the hoppings $t_1$, $t_2$, $t_3$ between the orbitals; the large part \texttt{H0} and the perturbation \texttt{V} are written out in the appendix. The projector is the sector with one hole in the doublet of each ion, and the
+third order has the first power of $J_{\rm H}$. The exchange has the form $J\,\mathbf S_1\cdot\mathbf S_2+K\,S^z_1S^z_2+\Gamma(S^x_1S^y_2+S^y_1S^x_2)$, with $J$, $K$ and $\Gamma$:
+\example{kitaev}
+They are the couplings of Rau, Lee and Kee~\cite{Rau14}, for $\lambda\ll U$. With the hopping through the ligands alone, $t_1=t_3=0$, only the Kitaev term is left, and it is ferromagnetic~\cite{Jackeli09}.
+
+\subsection{Stripes in the doped Hubbard model}
+Sixteen by four sites with $U=4t$ and a hole every eight sites, in the unrestricted Hartree--Fock approximation. \fn{SelfConsistentState} iterates from the ground state of a quadratic Hamiltonian, here a staggered field that changes sign every eight
+sites, until the state is that of its own mean field; the averages in it are given by Wick's theorem. Along a row, the holes and the staggered magnetisation:
+\excode{stripes}
+\exfigure{stripes}
+The holes gather on lines, and the antiferromagnetic order changes sign across them~\cite{Poilblanc89,Zaanen89}, with a period of the spins that is twice that of the charge, as neutrons find in the cuprates, where the lines hold half as many
+holes~\cite{Tranquada95}.
+
+\subsection{Specific heat: two scales of energy}
+All the levels of a ring of six sites give its thermodynamics at any temperature. The specific heat and the entropy per site, at half filling and for three values of $U$:
+\excode{heat}
+\exfigure{heat}
+At strong coupling the specific heat has two maxima~\cite{Shiba72}: the charges freeze at a temperature proportional to $U$, where the entropy falls from $\log4$ towards $\log2$ per site, that of free
+spins, and the spins at one proportional to the exchange $4t^2/U$. For $U=4t$ the two scales are not separated.
+
+\subsection{Conductivity of a Mott insulator}
+\fn{Conductivity} derives the current from the Hamiltonian, and gives the Drude weight and the absorption at finite frequency. A ring of ten sites with $U=8t$, half filled and with two holes; \texttt{ring} is that of the previous problem:
+\excode{light}
+\exfigure{light}
+Half filled the ring is an insulator: its Drude weight almost vanishes~\cite{Kohn64}, and the light is absorbed above the gap. With two holes most of the weight moves to zero frequency, and what is left of the absorption is at higher energies~\cite{Dagotto94}.
+
+\subsection{Zeros of the Green's function}
+With symbols in place of the numbers the results are formulas. The self-energy of the Hubbard dimer at half filling and zero temperature, measured from the hopping, in the bonding and in the antibonding orbital:
+\example{zeros}
+The Green's function vanishes at $z=\pm3t$, for any $U$. If $U>4\sqrt3\,t$ the zeros are inside the gap, and Luttinger's count of the electrons, the number of positive eigenvalues of $G(0)$ with the chemical potential $\mu$, changes at $|\mu|=3t$, where the number of
+electrons does not~\cite{Rosch07}. For $U=10t$ there are two electrons as long as $|\mu|<4.38t$; the count, for five values of $\mu$:
+\example{count}
+
+\subsection{Ferromagnetism of three electrons}
+Three electrons on a square of four sites are a hole in a half-filled band. The levels in closed form: the ground state of spin $\frac12$, that of spin $\frac32$, and the repulsion $U_c$ above which the second is lower:
+\example{nagaoka}
+It is the ferromagnetism of Nagaoka~\cite{Nagaoka66}, due to the motion of the hole alone, which has been observed in an array of four quantum dots~\cite{Dehollain20}.
+
+\subsection{Current through a double quantum dot}
+Open systems are described by a Lindblad equation. Two quantum dots in series, with a detuning $\delta$ and a hopping $t$ between them, and so strong a repulsion that at most one electron is on them: an electron enters the first at the rate $\Gamma_{\rm L}$, when the second is
+empty, and leaves the second at the rate $\Gamma_{\rm R}$. The current in the steady state:
+\example{doubledot}
+It is a Lorentzian in the detuning~\cite{Stoof96}, from which the hopping between two dots is measured.
 
 % =====================================================================================================================
 \section{The algebra of the operators}
@@ -313,7 +381,7 @@ any value is given to $\mu$. The particle number $N=-\partial\Omega/\partial\mu$
 $\frac U2(n_i-1)^2$, $\mu=0$ is half filling, by particle--hole symmetry. Its derivative $\partial N/\partial\mu$ is the
 compressibility:
 \example{dimerfilling}
-The entropy $S=-\partial\Omega/\partial T$ at half filling goes from zero, the ground state being a singlet, to $\log 16$, the
+\fn{Thermodynamics} gives these quantities all together, also with numbers and without the derivatives. The entropy $S=-\partial\Omega/\partial T$ at half filling goes from zero, the ground state being a singlet, to $\log 16$, the
 sixteen states equally likely (at $U=4t$ for the first limit):
 \example{dimerentropy}
 The single-particle Green's function is a sum over the same levels, the Lehmann representation,
@@ -340,10 +408,6 @@ At large $U$ only the spins are left. \fn{SchriefferWolff} eliminates the doubly
 transformation, order by order in $t/U$, and writes what remains with spin operators. For the dimer the terms are those of the series
 of $J=\frac12\big(\sqrt{U^2+16t^2}-U\big)$, the distance between the singlet and the triplet in the spectrum above:
 \example{effectivedimer}
-On four sites around a square, the fourth order corrects the exchange along the sides, couples the spins along the diagonals and all four of
-them together, the ring exchange. The four couplings are those of $\mathbf S_1\cdot\mathbf S_2$, $\mathbf S_1\cdot\mathbf S_3$,
-$(\mathbf S_1\cdot\mathbf S_2)(\mathbf S_3\cdot\mathbf S_4)$ and $(\mathbf S_1\cdot\mathbf S_3)(\mathbf S_2\cdot\mathbf S_4)$; the others follow by symmetry:
-\example{effectivesquare}
 With a flux $\Phi$ through a triangle, the third order is the scalar chirality:
 \example{effectiveflux}
 The states at low energy can also be chosen, with a projector. For a magnetic impurity $d$ with a level $\epsilon$ and a repulsion $U$, hybridised with
@@ -366,12 +430,36 @@ electrons (a closed shell, so that it is a single Slater determinant), computed 
 \fn{WickVEV} gives the average of any operator, here the spin correlation of two neighbours and the double occupancy:
 \example{wickexact}
 
-Three subjects are not shown here, but in the guides of the website:
-\href{https://n4sd4q.github.io/FermiWick/guides/open-systems.html}{open systems}, with averages in the steady state (\fn{LindbladVEV});
+More is in the guides of the website: \href{https://n4sd4q.github.io/FermiWick/guides/open-systems.html}{open systems}, with their equations of motion;
+\href{https://n4sd4q.github.io/FermiWick/guides/thermodynamics-and-response.html}{thermodynamics and response}, with susceptibilities and the Hall conductance;
 \href{https://n4sd4q.github.io/FermiWick/guides/exact-diagonalisation.html#pauli-strings}{qubits}, with the operators written as Pauli strings (\fn{ToPauliStrings});
 and \href{https://n4sd4q.github.io/FermiWick/guides/exact-diagonalisation.html#entanglement}{entanglement}, with the entropy of some of the sites (\fn{EntanglementEntropy}).
 
-\begin{thebibliography}{9}\small
+\appendix
+\section{Two ions with spin--orbit coupling}
+The Hamiltonian of the Kitaev exchange. The modes are the doublet with $j=\frac12$, on the site $i$, and the quartet with $j=\frac32$, on the auxiliary sites \texttt{q[i, 1]} and \texttt{q[i, 2]}, so that the spin--orbit coupling is diagonal; \texttt{d[i, a, s]} is the
+hole in the orbital $a=yz,\,xz,\,xy$ in terms of them.
+\excode{kitaevmodel}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}
+\bibitem{Poilblanc91} D.~Poilblanc, Phys.\ Rev.\ B {\bf 44}, 9562 (1991).
+\bibitem{Wells95} B.~O.~Wells \emph{et al.}, Phys.\ Rev.\ Lett.\ {\bf 74}, 964 (1995).
+\bibitem{Dagotto94} E.~Dagotto, Rev.\ Mod.\ Phys.\ {\bf 66}, 763 (1994).
+\bibitem{MacDonald88} A.~H.~MacDonald, S.~M.~Girvin, and D.~Yoshioka, Phys.\ Rev.\ B {\bf 37}, 9753 (1988).
+\bibitem{Coldea01} R.~Coldea \emph{et al.}, Phys.\ Rev.\ Lett.\ {\bf 86}, 5377 (2001).
+\bibitem{Klein73} D.~J.~Klein and W.~A.~Seitz, Phys.\ Rev.\ B {\bf 8}, 2236 (1973).
+\bibitem{Rej06} A.~Rej, D.~Serban, and M.~Staudacher, J.\ High Energy Phys.\ {\bf 03}, 018 (2006).
+\bibitem{Rau14} J.~G.~Rau, E.~K.-H.~Lee, and H.-Y.~Kee, Phys.\ Rev.\ Lett.\ {\bf 112}, 077204 (2014).
+\bibitem{Jackeli09} G.~Jackeli and G.~Khaliullin, Phys.\ Rev.\ Lett.\ {\bf 102}, 017205 (2009).
+\bibitem{Poilblanc89} D.~Poilblanc and T.~M.~Rice, Phys.\ Rev.\ B {\bf 39}, 9749 (1989).
+\bibitem{Zaanen89} J.~Zaanen and O.~Gunnarsson, Phys.\ Rev.\ B {\bf 40}, 7391 (1989).
+\bibitem{Tranquada95} J.~M.~Tranquada \emph{et al.}, Nature {\bf 375}, 561 (1995).
+\bibitem{Shiba72} H.~Shiba and P.~A.~Pincus, Phys.\ Rev.\ B {\bf 5}, 1966 (1972).
+\bibitem{Kohn64} W.~Kohn, Phys.\ Rev.\ {\bf 133}, A171 (1964).
+\bibitem{Rosch07} A.~Rosch, Eur.\ Phys.\ J.\ B {\bf 59}, 495 (2007).
+\bibitem{Nagaoka66} Y.~Nagaoka, Phys.\ Rev.\ {\bf 147}, 392 (1966).
+\bibitem{Dehollain20} J.~P.~Dehollain \emph{et al.}, Nature {\bf 579}, 528 (2020).
+\bibitem{Stoof96} T.~H.~Stoof and Yu.~V.~Nazarov, Phys.\ Rev.\ B {\bf 53}, 1050 (1996).
 \bibitem{AZHA88} I.~Affleck, Z.~Zou, T.~Hsu, and P.~W.~Anderson, Phys.\ Rev.\ B {\bf 38}, 745 (1988).
 \bibitem{BR70} W.~F.~Brinkman and T.~M.~Rice, Phys.\ Rev.\ B {\bf 2}, 4302 (1970).
 \bibitem{ZGRS88} F.~C.~Zhang, C.~Gros, T.~M.~Rice, and H.~Shiba, Supercond.\ Sci.\ Technol.\ {\bf 1}, 36 (1988).

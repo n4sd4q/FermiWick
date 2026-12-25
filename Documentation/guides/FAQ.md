@@ -20,6 +20,7 @@ Needs["FermiWick`"]
 | find the entanglement of some sites | `EntanglementEntropy`, `ReducedDensityMatrix` |
 | write an operator with Pauli matrices | `ToPauliStrings` (and back: `FromPauliStrings`) |
 | find a Green's function or a spectral function | `LehmannGreen`, `GreenMatrix`, `SpectralFunction` |
+| find the static structure factor of the spin, the charge or the pairs | `StructureFactor` |
 | find the dynamical structure factor at zero temperature | `LehmannCorrelation`, `SpectralFunction` |
 | find the specific heat, the entropy, the compressibility, the spin susceptibility | `Thermodynamics`; `PartitionFunction`, `GrandPotential` |
 | find an average at a temperature | `ThermalExpectation` |

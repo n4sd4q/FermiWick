@@ -78,8 +78,31 @@ Table[{T, Round[-Re[Diagonal[LehmannResponse[hubbard[6, 8], six, {spin[Pi], spin
 {{2, {0.11, 0.098}}, {0.5, {0.661, 0.281}}, {0.1, {3.424, 0.099}}, {0.05, {3.774, 0.006}}}
 ```
 
-At zero temperature a sector can take the place of the space, and the recursion reaches larger clusters, as for the Green's function: `LehmannResponse[H, sector, {A}]`. The structure factors are correlations and not responses: the
-dynamical one is given by [`LehmannCorrelation`](Exact-Diagonalisation.md#dynamical-structure-factor), the static one is an average, `ThermalExpectation[Dagger[A] ** A, H, space, T]` or `FockExpectation[Dagger[A] ** A, state, sector]`.
+At zero temperature a sector can take the place of the space, and the recursion reaches larger clusters, as for the Green's function: `LehmannResponse[H, sector, {A}]`.
+
+## Structure factors
+
+`StructureFactor[O, state, sector, q]` is the static structure factor
+
+$$S(q)=\frac1L\sum_{rr'}e^{iq\cdot(r-r')}\thinspace\langle O_r^\dagger\thinspace O_{r'}\rangle\thinspace,$$
+
+and the operator of a site, $O$, chooses the channel: `SzOp` the spin, `nTotOp` the charge, `B` the pairs $c_{r\downarrow}c_{r\uparrow}$, or any function of the site. The antiferromagnetic correlations are those of the spin at $q=\pi$, or $(\pi,\pi)$ in the
+plane, where the sites are pairs $(x,y)$ and $q$ is a vector. In the ground state of the ring of ten sites at half filling, with $U=8t$, for the spin, the charge and the pairs (`"Connected"` takes away the product of the averages,
+which for the charge is a peak at $q=0$):
+
+```mathematica
+half = FockSector[FockSpace[Range[10]], "N" -> 10, "Sz" -> 0]; ground = First[Last[LowestStates[hubbard[10, 8], half, 1]]];
+momenta = 2 Pi Range[0, 5]/10;
+Round[Table[StructureFactor[O, ground, half, momenta, "Connected" -> True], {O, {SzOp, nTotOp, B}}], 0.001]
+```
+
+```text
+{{0., 0.058, 0.125, 0.21, 0.351, 0.828}, {0., 0.016, 0.055, 0.098, 0.13, 0.142}, {0.071, 0.065, 0.049, 0.028, 0.008, 0.}}
+```
+
+The spins are correlated at $q=\pi$. The charge hardly fluctuates, and its structure factor vanishes for $q\to0$ as $q^2$, as in an insulator; in a metal it is linear in $q$, for free electrons $2|q|/2\pi$. At a temperature `StructureFactor[O, H, space, T, q]` is
+an average over the ensemble, and `StructureFactor[O, state, sites, q]` is that of a Gaussian state, for instance of a mean field. The static response is another quantity: only at high temperature is it $S(q)/T$. The dynamical structure factor, which
+has the energies of the excitations too, is given by [`LehmannCorrelation`](Exact-Diagonalisation.md#the-dynamical-structure-factor).
 
 ## Current and conductivity
 

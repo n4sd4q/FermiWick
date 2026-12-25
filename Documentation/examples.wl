@@ -251,6 +251,10 @@ Thermodynamics[dimer, space, {0.1, 1, 10}]["Entropy"]
 (* ::Example:: thermalexpectation text *)
 ThermalExpectation[{DOp[1], SdotS[1, 2]}, dimer, space, {0, 1}]
 
+(* ::Example:: structurefactor text *)
+ground = First[Last[LowestStates[chain, zero, 1]]];
+{StructureFactor[SzOp, ground, zero, {0, Pi}], StructureFactor[nTotOp, ground, zero, {0, Pi}, "Connected" -> True]}
+
 (* ::Example:: lehmannresponse text *)
 staggeredSpin = LehmannResponse[dimer, space, {SzOp[1] - SzOp[2]}, "Temperature" -> 1];
 {staggeredSpin["Poles"], staggeredSpin["Static"]}

@@ -16,7 +16,7 @@
     SingleOccupationProjector,cDag,nOp,nTotOp,SzOp,SpOp,SmOp,DOp,Bdag,
     FockSpace,FockSpaceQ,FockSector,FockSectorQ,ModeIndex,OccupationBasis,BasisState,StateToKet,FockMatrix,FockExpectation,
     SpinSquared,ParticleHoleOperator,TimeReversal,SectorBlock,LowestStates,LehmannGreen,GreenMatrix,PartitionFunction,GrandPotential,ClearFockCache}
-\lstset{literate={·}{{$\cdot$}}1 {φ}{{$\varphi$}}1 {ϵ}{{$\epsilon$}}1 {Φ}{{$\Phi$}}1 {σ}{{$\sigma$}}1 {ρ}{{$\rho$}}1 {κ}{{$\kappa$}}1 {↑}{{$\uparrow$}}1 {↓}{{$\downarrow$}}1 {χ}{{$\chi$}}1 {Δ}{{$\Delta$}}1 {θ}{{$\theta$}}1 {ν}{{$\nu$}}1 {η}{{$\eta$}}1 {μ}{{$\mu$}}1 {Ω}{{$\Omega$}}1}
+\lstset{literate={·}{{$\cdot$}}1 {φ}{{$\varphi$}}1 {ϵ}{{$\epsilon$}}1 {Φ}{{$\Phi$}}1 {σ}{{$\sigma$}}1 {ρ}{{$\rho$}}1 {κ}{{$\kappa$}}1 {↑}{{$\uparrow$}}1 {↓}{{$\downarrow$}}1 {χ}{{$\chi$}}1 {Δ}{{$\Delta$}}1 {θ}{{$\theta$}}1 {ν}{{$\nu$}}1 {η}{{$\eta$}}1 {μ}{{$\mu$}}1 {Ω}{{$\Omega$}}1 {ω}{{$\omega$}}1 {λ}{{$\lambda$}}1 {δ}{{$\delta$}}1 {Γ}{{$\Gamma$}}1}
 
 \newcommand{\exmissing}[1]{\textcolor{red}{[missing example: \detokenize{#1}]}}
 \makeatletter
@@ -30,4 +30,6 @@
   listing file={examples/#1.txt}, listing options={style=plainoutput}}}{\exmissing{#1}}}
 \newcommand{\example}[1]{\excode{#1}\IfFileExists{examples/#1.tex}{\exformula{#1}}{\IfFileExists{examples/#1.txt}{\extext{#1}}{}}}
 
+% the figure of an example, drawn from its numbers (Showcase/make_figures.py)
+\newcommand{\exfigure}[1]{\begin{exoutput}\centering\IfFileExists{figures/#1.tex}{\input{figures/#1.tex}}{\exmissing{#1}}\end{exoutput}}
 \newcommand{\extypeset}[1]{\begin{exoutput}\centering\small\IfFileExists{examples/#1_typeset.tex}{$\displaystyle\input{examples/#1_typeset.tex}$}{\exmissing{#1}}\end{exoutput}}

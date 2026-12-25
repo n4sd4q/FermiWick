@@ -291,10 +291,6 @@ MatrixForm[FullSimplify[bonding, T > 0 && t > 0 && U > 0]]
 (* ::Example:: effectivedimer *)
 SchriefferWolff[H, U, 4]
 
-(* ::Example:: effectivesquare *)
-square = -t Sum[PlusHC[cDag[i, s] ** c[Mod[i, 4] + 1, s]], {i, 4}, {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 4}];
-Coefficient[Expand[SchriefferWolff[square, U, 4]], {SdotS[1, 2], SdotS[1, 3], SdotS[1, 2] ** SdotS[3, 4], SdotS[1, 3] ** SdotS[2, 4]}]
-
 (* ::Example:: effectiveflux *)
 triangle = -t Sum[PlusHC[E^(I \[CapitalPhi]/3) cDag[i, s] ** c[Mod[i, 3] + 1, s]], {i, 3}, {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 3}];
 SchriefferWolff[triangle, U, {3}]

@@ -4,6 +4,7 @@
 
 - New: `Thermodynamics[H, space, T, μ]`, from the levels of a cluster and their fluctuations: grand potential, number of particles, energy, entropy, heat capacity, compressibility and spin susceptibility, with numbers, lists of
   temperatures or symbols. `ThermalExpectation[operators, H, space, T, μ]`, the average of any operators.
+- New: `StructureFactor[O, state, sector, q]`, the static structure factor in any channel (spin, charge, pairs, any operator of a site), in a vector, at a temperature or in a Gaussian state.
 - New: `LehmannResponse[H, space, {A, ...}]`, the linear response of any operators at any temperature, or in the ground state of a sector: density, spin, current. The static response contains the Curie term.
 - New: `CurrentOperator[H, x]`, the derivative of a Hamiltonian with respect to a vector potential, and `Conductivity[H, space, x]`: the Drude weight, the optical conductivity, the Hall conductivity in units of $e^2/h$.
 - New: `LehmannSelfEnergy[g, H0, z]`, the self-energy of a cluster, whose poles are the zeros of the Green's function.

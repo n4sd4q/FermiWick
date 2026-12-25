@@ -50,6 +50,21 @@ VerificationTest[Module[{r = LehmannResponse[dimer, two, {(SzOp[1] - SzOp[2])/Sq
   {0, True}, TestID -> "LehmannResponse: symbols"]
 VerificationTest[LehmannResponse[dimer /. values, two, {c[1, SpinUp] + SzOp[1]}], $Failed, {LehmannResponse::mixed}, TestID -> "LehmannResponse of an operator that leads to two sectors"]
 
+(* ---------- static structure factor ---------- *)
+VerificationTest[Module[{h0 = N[-Sum[bond[i, Mod[i, 6] + 1], {i, 6}] + (onsite[6] /. U -> 8)], six = FockSpace[Range[6]], half, v, free, w, q = 2 Pi Range[0, 3]/6, a}, half = FockSector[six, "N" -> 6, "Sz" -> 0];
+   v = LowestStates[h0, half, 1][[2, 1]]; free = N[-Sum[bond[i, Mod[i, 6] + 1], {i, 6}]]; w = LowestStates[free, half, 1][[2, 1]]; a[o_, k_] := N[Sum[E^(-I k r) o[r], {r, 6}]/Sqrt[6]];
+   {Max[Abs[StructureFactor[SzOp, v, half, q] - Table[FockExpectation[Dagger[a[SzOp, k]] ** a[SzOp, k], v, half], {k, q}]]] < 10^-10, Abs[StructureFactor[B, v, half, Pi/3] - FockExpectation[Dagger[a[B, Pi/3]] ** a[B, Pi/3], v, half]] < 10^-10,
+    (* free electrons at half filling, in a vector and in a Gaussian state: 2 |q|/2 Pi *)
+    Max[Abs[StructureFactor[nTotOp, w, half, q, "Connected" -> True] - q/Pi]] < 10^-10, Max[Abs[StructureFactor[nTotOp, GaussianState[free], Range[6], q, "Connected" -> True] - q/Pi]] < 10^-10}],
+  {True, True, True, True}, TestID -> "StructureFactor: spin, pairs, charge; free electrons"]
+VerificationTest[Module[{h0 = N[-Sum[bond[i, Mod[i, 4] + 1], {i, 4}] + (onsite[4] /. U -> 8)], four = FockSpace[Range[4]], s, plane = Tuples[{0, 1}, 2], hop, square, half, odd},
+   s = StructureFactor[SzOp, h0, four, {0.3, 1}, {0, Pi}]; hop[d_] := Sum[PlusHC[cDag[Mod[r + d, 2], x] ** c[r, x]], {r, plane}, {x, $Spins}]/2; square = N[-hop[{1, 0}] - hop[{0, 1}] + 4 Sum[(nTotOp[r] - 1)^2, {r, plane}]];
+   half = FockSector[FockSpace[plane], "N" -> 4, "Sz" -> 0]; odd = FockSector[FockSpace[plane], "N" -> 4, "Sz" -> 0, "Symmetries" -> {Reverse -> -1}];
+   (* T chi = S(0); the plaquette as a ring and in the plane, also with a symmetry *)
+   {Max[Abs[s[[All, 1]] - {0.3, 1} (Thermodynamics[h0, four, #]["SpinSusceptibility"] & /@ {0.3, 1})/4]] < 10^-10,
+    Max[Abs[Differences[{StructureFactor[SzOp, h0, four, 0, Pi], StructureFactor[SzOp, LowestStates[square, half, 1][[2, 1]], half, {Pi, Pi}], StructureFactor[SzOp, LowestStates[square, odd, 1][[2, 1]], odd, {{Pi, Pi}}][[1]]}]]] < 10^-9}],
+  {True, True}, TestID -> "StructureFactor: temperature, sites in the plane, a symmetry"]
+
 (* ---------- current and conductivity ---------- *)
 VerificationTest[Module[{h0 = -t bond[1, 2] - w PlusHC[E^(I f) cDag[3, SpinUp] ** c[2, SpinUp]] + U Sum[DOp[i], {i, 3}] + V nTotOp[1] ** nTotOp[2] + k PlusHC[cDag[1, SpinUp] ** cDag[1, SpinDown] ** c[3, SpinDown] ** c[3, SpinUp]], x = Sum[i nTotOp[i], {i, 3}], j},
    j = CurrentOperator[h0, Identity]; {NormalOrder[I OperatorCommutator[h0, x] - j], NormalOrder[CurrentOperator[h0, {Identity, Identity}] - I OperatorCommutator[j, x]], HermitianOperatorQ[j]}],
