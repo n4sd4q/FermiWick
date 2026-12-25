@@ -169,11 +169,15 @@ its pairings drawn as contractions = their values = the result. The contractions
 WickTeX::mono = "`1` is not a single product of ladder operators c, cDag (write composite operators with ToLadderBasis first).";
 WickTeX::levels = "More than 9 nested contractions: simpler-wick cannot draw them.";
 
-(* ---------------------------------------------- hoppings in a magnetic field *)
+(* ------------------------------------------- hoppings in a field, the current *)
 DefinePeierlsHopping::usage ="DefinePeierlsHopping[t, \[CurlyPhi]] makes Subscript[t, a, b] = t E^(I Subscript[\[CurlyPhi], a, b]), with antisymmetric phases \
 Subscript[\[CurlyPhi], b, a] = -Subscript[\[CurlyPhi], a, b].";
 DefineFlux::usage = "DefineFlux[\[CurlyPhi], {i, j, k, ...}, \[CapitalPhi]] makes the sum of the phases around the oriented loop i\[Rule]j\[Rule]k\[Rule]...\[Rule]i equal to \[CapitalPhi], \
 eliminating one free phase (gauge fixing). It can be called for several loops, with common sides.";
+CurrentOperator::usage = "CurrentOperator[H, x] is the current of the electrons along a direction, for the Hamiltonian H of a finite cluster: the derivative of H with respect to a uniform vector potential along the \
+direction, which on an open cluster is i[H, X], X = \[CapitalSigma]_i x(i) n_i. x is a function of the site, its coordinate: Identity for the sites of a chain, First for sites {x, y}. CurrentOperator[H, {x, y}] is the derivative of \
+the current along x with respect to a vector potential along y; its average is the density divided by the mass. On a periodic cluster \"Period\" -> L gives the length along the direction (a list, for more than \
+one), and every electron goes the shortest way. The charge is not included: the electric current is -e times this one.";
 
 DefineOperator::nokey = "No characteristic term of `1` involves all its sites: the operator is expanded but not recognized.";
 DefineFlux::dep = "The loop `1` has no free phase: its flux is fixed by the previous loops (sum of the phases = `2`).";
@@ -1210,6 +1214,25 @@ DefinePeierlsHopping[amp_Symbol, phase_Symbol] := (
    phase /: Subscript[phase, a_, b_] /; ! OrderedQ[{a, b}] := -Subscript[phase, b, a];
    {amp, phase});
 
+(*The current: with a vector potential A a product of operators that moves the electrons by a total distance d gets the phase E^(-I A d) (k -> k + A), and every derivative with respect to A a factor -I d*)
+Options[CurrentOperator] = {"Period" -> None};
+CurrentOperator[H_, x : Except[_Rule | _RuleDelayed], opts : OptionsPattern[]] :=
+  Module[{directions = Flatten[{x}], periods = OptionValue["Period"]},
+   If[! ListQ[periods], periods = ConstantArray[periods, Length[directions]]];
+   If[Length[periods] =!= Length[directions], Message[CurrentOperator::period, Length[directions]]; Return[$Failed]];
+   Catch[NormalOrder[Total[#[[1]] Product[-I iDistance[#[[2]], directions[[k]], periods[[k]]], {k, Length[directions]}] iNCM[#[[2]]] & /@
+       DeleteCases[iTermList[ToLadderBasis[H]], {_, {}}]]], iDistance]];
+(*how far the electrons go: the sites where they are created and those where they are destroyed, without the ones in common; on a periodic cluster they are taken in pairs, each by the shortest way*)
+iDistance[ops_, x_, period_] := Module[{to = iSiteOf /@ Cases[ops, _cDag], from = iSiteOf /@ Cases[ops, _c], common},
+   If[Length[to] =!= Length[from], Message[CurrentOperator::charge, iNCM[ops]]; Throw[$Failed, iDistance]];
+   Do[If[MemberQ[from, s], from = Delete[from, First[Position[from, s, {1}]]]; to = Delete[to, First[Position[to, s, {1}]]]], {s, to}];
+   If[period === None, Total[x /@ to] - Total[x /@ from],
+    Total[MapThread[With[{d = Mod[x[#1] - x[#2], period, -period/2]},
+        If[TrueQ[d == -period/2], Message[CurrentOperator::half, iNCM[ops], period]; Throw[$Failed, iDistance]]; d] &, {to, from}]]]];
+CurrentOperator::period = "\"Period\" is None, a length, or a list of `1`, one for each coordinate.";
+CurrentOperator::charge = "`1` does not conserve the number of electrons.";
+CurrentOperator::half = "In `1` an electron moves by half of the period `2`: both ways are as long, and the current is not defined.";
+
 DefineFlux[phase_Symbol, loop_List, flux_] /; Length[loop] >= 3 :=
   Module[{links, sum, cand, coef, val},
    links = Partition[loop, 2, 1, 1];
@@ -1552,5 +1575,6 @@ EndPackage[];
 If[Names[#1 <> "*"] === {}, DeclarePackage[#1, #2]] & @@@ {
    {"FermiWick`Fock`", {"FockSpace", "FockSpaceQ", "FockSector", "FockSectorQ", "ModeIndex", "OccupationBasis", "BasisState", "StateToKet",
      "FockMatrix", "FockExpectation", "ReducedDensityMatrix", "EntanglementEntropy", "ToPauliStrings", "FromPauliStrings", "SpinSquared", "ParticleHoleOperator", "TimeReversal", "SectorBlock", "LowestStates", "LehmannGreen", "LehmannCorrelation",
-     "SpectralFunction", "PartitionFunction", "GrandPotential", "GreenMatrix", "SchriefferWolff", "FockState", "ClearFockCache", "$FockFullLimit", "$FockDenseLimit", "$FockMatrixLimit"}},
+     "SpectralFunction", "PartitionFunction", "GrandPotential", "GreenMatrix", "SchriefferWolff", "FockState", "ClearFockCache", "$FockFullLimit", "$FockDenseLimit", "$FockMatrixLimit",
+     "LehmannSelfEnergy", "Thermodynamics", "ThermalExpectation", "LehmannResponse", "Conductivity"}},
    {"FermiWick`Gutzwiller`", {"GutzwillerProjector", "LocalSandwich", "GutzwillerVEV", "GutzwillerSimplify"}}};

@@ -1,7 +1,7 @@
 #!/usr/bin/env wolframscript
-(* Runs the test suite (math -script Tests/RunTests.wls): Tests/FermiWick.wlt and Tests/Fock.wlt; writes the result in
+(* Runs the test suite (math -script Tests/RunTests.wls): Tests/FermiWick.wlt, Fock.wlt and Response.wlt; writes the result in
    Tests/RunTests.txt; exits with status 0 if every test passes. *)
-reports = TestReport[FileNameJoin[{DirectoryName[$InputFileName], #}]] & /@ {"FermiWick.wlt", "Fock.wlt"};
+reports = TestReport[FileNameJoin[{DirectoryName[$InputFileName], #}]] & /@ {"FermiWick.wlt", "Fock.wlt", "Response.wlt"};
 result = StringTemplate["`` passed, `` failed"][Total[#["TestsSucceededCount"] & /@ reports], Total[#["TestsFailedCount"] & /@ reports]];
 Print[result];
 (* the last result, with the version of Mathematica and the date: the badge of the README leads to it *)
