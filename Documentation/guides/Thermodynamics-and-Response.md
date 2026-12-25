@@ -48,7 +48,7 @@ Transpose[{Range[0, 4], Round[plateau["ParticleNumber"], 0.001], Round[plateau["
 {{0, 6., 0.}, {1, 6., 0.}, {2, 6., 0.}, {3, 7.029, 0.573}, {4, 8.083, 1.517}}
 ```
 
-`ThermalExpectation[operators, H, space, T, μ]` is the average of any operator. The double occupancy of a site and the correlation of two neighbouring spins, at low and at high temperature:
+`ThermalExpectation[operators, H, space, T, μ]` is the average of any operator (one more use is to compare an approximation with the exact answer: [a conserving approximation on a ring](https://n4sd4q.github.io/FunctionalDiagrams/guides/from-diagrams-to-numbers.html), with the diagrams of FunctionalDiagrams and the contractions of Summa). The double occupancy of a site and the correlation of two neighbouring spins, at low and at high temperature:
 
 ```mathematica
 Round[ThermalExpectation[{DOp[1], SdotS[1, 2]}, hubbard[6, 8], six, {0.05, 1}], 0.0001]
