@@ -25,7 +25,7 @@ With[{folder = Quiet[If[$InputFileName =!= "", DirectoryName[$InputFileName], No
 Needs["FermiWick`"]; Needs["FermiWick`Fock`"]; Needs["FermiWick`Gutzwiller`"];
 
 $FermiWickVersion
-(* the version of the package, e.g. "0.7.1" *)
+(* the version of the package, e.g. "0.8.0" *)
 
 (* ::Section:: *)
 (*1. Ladder operators*)
@@ -121,7 +121,7 @@ Simplify[P . GreenMatrix[g, z] . P, t > 0 && U > 0]
 (*A ring of ten sites at half filling, with U = 4t: a sector of 63 504 states.*)
 
 ringSector = FockSector[FockSpace[Range[10]], "N" -> 10, "Sz" -> 0];
-{energies, vectors} = LowestStates[FockMatrix[hubbard[10] /. {t -> 1, U -> 4}, ringSector], 1];
+{energies, vectors} = LowestStates[hubbard[10] /. {t -> 1, U -> 4}, ringSector, 1];
 energies
 (* {-5.834...}: the ground-state energy, in units of t *)
 

@@ -58,7 +58,7 @@ Round[{WickVEV[cDag[1] ** c[1], state], WickVEV[c[1] ** c[2], state], WickVEV[cD
 
 ## A wire with Majorana modes
 
-The Hamiltonian of the front page of the [website](https://n4sd4q.github.io/FermiWick/): a superconducting wire with spin–orbit coupling, in a field $B$ along the wire. The matrix is built once, with
+A superconducting wire with spin–orbit coupling, in a field $B$ along the wire. The matrix is built once, with
 the field as a symbol.
 
 ```mathematica

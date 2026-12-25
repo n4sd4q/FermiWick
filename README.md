@@ -44,7 +44,7 @@ $$\frac{4 t^2 \mathbf S_{1}\cdot\mathbf S_{2}}{U}-\frac{t^2}{U}$$
 Mathematica 13.0 or later is needed, and nothing else. Install the paclet of the latest [release](https://github.com/n4sd4q/FermiWick/releases) once:
 
 ```mathematica
-PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.7.1/FermiWick-0.7.1.paclet"]
+PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.8.0/FermiWick-0.8.0.paclet"]
 ```
 
 and load it in every session:
@@ -86,9 +86,9 @@ In a notebook the package looks for a newer release on GitHub once a day; `$Ferm
   of a quadratic Hamiltonian; Gutzwiller projectors in the Gutzwiller approximation.
 - **Strong coupling.** Effective Hamiltonians at any order by the Schrieffer–Wolff transformation: exchange and ring exchange, Kondo coupling, *t*–*J* model,
   orbitals, SU(*N*) flavours.
-- **Exact diagonalisation.** The same expressions as sparse matrices on a Fock space or at fixed $N$ and $S^z$, of up to about a million states: spectra,
-  static correlations, one-particle Green's functions, entanglement; on smaller clusters, diagonalised in full, thermodynamics and Green's functions at any
-  temperature.
+- **Exact diagonalisation.** The same expressions as sparse matrices on a Fock space, or on its states with given $N$, $S^z$, momentum or parity: spectra, correlations,
+  Green's functions, dynamical structure factors and entanglement, up to the 4×4 Hubbard model at half filling; on smaller clusters, diagonalised in full, thermodynamics and
+  Green's functions at any temperature.
 - **Open systems and qubits.** The steady state of the Lindblad equation, with symbols; the Jordan–Wigner transformation into Pauli strings.
 - **LaTeX.** Any result, and Wick's theorem written out with its contractions drawn.
 
@@ -127,18 +127,18 @@ In a notebook the package looks for a newer release on GitHub once a day; `$Ferm
 
 **Matrices** (``FermiWick`Fock` ``)
 - `FockSpace`, `FockSector`, `ModeIndex`, `FockMatrix`, `FockExpectation`, `OccupationBasis`, `BasisState`, `StateToKet`
-- `LowestStates`, `LehmannGreen`, `GreenMatrix`, `SpectralFunction` (zero or finite temperature, numbers or symbols),
+- `LowestStates`, `LehmannGreen`, `GreenMatrix`, `SpectralFunction` (zero or finite temperature, numbers or symbols), `LehmannCorrelation`,
   `PartitionFunction`, `GrandPotential`, `SpinSquared`, `ParticleHoleOperator`, `TimeReversal`, `SectorBlock`
 - `ReducedDensityMatrix`, `EntanglementEntropy`; `ToPauliStrings`, `FromPauliStrings` (the Jordan–Wigner transformation)
 - `SchriefferWolff`
-- `ClearFockCache`, `$FockFullLimit`, `$FockDenseLimit`
+- `FockState`, `ClearFockCache`, `$FockFullLimit`, `$FockMatrixLimit`, `$FockDenseLimit`
 
 </details>
 
-FermiWick treats spin-½ fermions, and modes with any labels. There are no bosons, hence no slave bosons or phonons, and no symmetries of a
-lattice (momentum, point group): for larger clusters or time evolution there are [QuSpin](https://quspin.github.io/QuSpin/) (Python) and
+FermiWick treats spin-½ fermions, and modes with any labels. There are no bosons, hence no slave bosons or phonons. The clusters are small, up to sixteen sites for
+the Hubbard model at half filling: for larger ones or time evolution there are [QuSpin](https://quspin.github.io/QuSpin/) (Python) and
 [XDiag](https://awietek.github.io/xdiag/) (C++ and Julia). The Green's functions are those of one particle, for a Hamiltonian that conserves the
-number of electrons: dynamical spin and density correlations are not included.
+number of electrons; the dynamical correlations of spin and density are those of the ground state.
 
 ## A first example
 
@@ -198,7 +198,7 @@ WickTeX[cDag[1, SpinUp] ** cDag[2, SpinDown] ** c[3, SpinDown] ** c[4, SpinUp],
 <img src="Documentation/readme_wick.svg" width="760" alt="Wick's theorem for c-dagger 1 up, c-dagger 2 down, c 3 down, c 4 up
 in a pairing state: two pairings drawn as contractions, equal to Delta 34 Delta 12 star plus chi 14 chi 23">
 
-**More examples**, with their complete inputs, are on the website: [ring exchange on a plaquette](https://n4sd4q.github.io/FermiWick/#ring-exchange-on-a-plaquette), [scalar chirality in a flux](https://n4sd4q.github.io/FermiWick/#scalar-chirality-in-a-flux), [Kitaev exchange](https://n4sd4q.github.io/FermiWick/#kitaev-exchange-from-spin-orbit-coupling), [the sign of a Josephson coupling](https://n4sd4q.github.io/FermiWick/#sign-of-a-josephson-coupling), [parton mean field](https://n4sd4q.github.io/FermiWick/#parton-mean-field), [Majorana modes of a wire](https://n4sd4q.github.io/FermiWick/#majorana-modes-of-a-wire), [Gutzwiller factors of the *t*–*J* model](https://n4sd4q.github.io/FermiWick/#gutzwiller-factors-of-the-t-j-model), [the resistance of a chain](https://n4sd4q.github.io/FermiWick/#resistance-of-a-chain-from-the-lindblad-equation), [the energy of the dimer, from mean field to exact](https://n4sd4q.github.io/FermiWick/#energy-of-the-dimer-from-mean-field-to-exact).
+**More examples**, with their complete inputs, are on the website: [ring exchange on a plaquette](https://n4sd4q.github.io/FermiWick/#ring-exchange-on-a-plaquette), [stripes in the doped Hubbard model](https://n4sd4q.github.io/FermiWick/#stripes-in-the-doped-hubbard-model), [the *t*–*J* model, with its three-site term](https://n4sd4q.github.io/FermiWick/#the-t-j-model-with-its-three-site-term), [parton mean field](https://n4sd4q.github.io/FermiWick/#parton-mean-field), [ferromagnetism on a plaquette](https://n4sd4q.github.io/FermiWick/#ferromagnetism-on-a-plaquette), [Kitaev exchange from spin–orbit coupling](https://n4sd4q.github.io/FermiWick/#kitaev-exchange-from-spin-orbit-coupling) and [current through a double quantum dot](https://n4sd4q.github.io/FermiWick/#current-through-a-double-quantum-dot).
 
 <details>
 <summary>Conventions in brief</summary>

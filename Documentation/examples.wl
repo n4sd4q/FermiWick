@@ -211,6 +211,10 @@ half = FockSector[FockSpace[Range[6]], "N" -> 6, "Sz" -> 0];
 gk = LehmannGreen[free, half, {Sum[E^(-I Pi/3 j) c[j, "\[UpArrow]"], {j, 6}]/Sqrt[6]}];
 {gk["Poles"], gk["Residues"]}
 
+(* ::Example:: lehmanncorrelation text *)
+staggered = LehmannCorrelation[chain, zero, {Sum[(-1)^j SzOp[j], {j, 6}]/Sqrt[6]}];
+{Min[staggered["Poles"]], Total[Flatten[staggered["Residues"]]]}
+
 (* ::Example:: spectralfunction text *)
 SpectralFunction[g, {0, 1, 2}, 0.5]
 

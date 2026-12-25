@@ -270,6 +270,24 @@ g = LehmannGreen[N[twisted[Pi/3]], eight, {mode[0]}];
 {-1.27879, 2.24635}
 ```
 
+### The dynamical structure factor
+
+`LehmannCorrelation[H, sector, {A}]` is the same for any operator $A$: its poles are the energies $E_n-E_0$ of the states that $A$ excites, and `SpectralFunction` gives
+$\sum_n|\langle n|A|0\rangle|^2\thinspace\delta(\omega-E_n+E_0)$. For $A=S^z_q=\sum_je^{-iqj}S^z_j/\sqrt L$ it is the dynamical structure factor, which neutrons measure; `nTotOp` in place of `SzOp` gives the
+response of the charge. On the ring of ten sites, at $q=2\pi n/10$, the lowest excitation of the spins and its share of the weight:
+
+```mathematica
+spin[n_] := Sum[E^(-2 Pi I n j/10) SzOp[j], {j, 10}]/Sqrt[10];
+neutrons = Table[LehmannCorrelation[ring[10], momentum[0], {spin[n]}], {n, 5}];
+Table[With[{i = First[Ordering[s["Poles"], 1]]}, {s["Poles"][[i]], s["Residues"][[i, 1, 1]]/Total[s["Residues"]][[1, 1]]}], {s, neutrons}]
+```
+
+```text
+{{0.766258, 0.981108}, {1.3001, 0.956469}, {1.41236, 0.844232}, {1.05873, 0.752786}, {0.399468, 0.801575}}
+```
+
+The energies are those of the arch found above, and these states carry most of the weight at every momentum.
+
 ### In two dimensions: which clusters?
 
 A periodic cluster of the square lattice is a square whose sides are two vectors of the lattice, $(a,b)$ and $(-b,a)$: it has $a^2+b^2$
@@ -317,8 +335,7 @@ sixteen = FockSector[FockSpace[sites], "N" -> 16, "Sz" -> 0, "Symmetries" -> eve
 ```
 
 The spins are ordered as on a chessboard, up to the farthest site. A sector with more than `$FockMatrixLimit` states, before its symmetries, is not listed, and its ground state is a `FockState`: a matrix,
-as above, with one column for each set of equivalent configurations. `LehmannGreen[H, sector, modes]` works in the same way, for modes with one spin; the figure of the
-[front page](https://n4sd4q.github.io/FermiWick/) is made with it.
+as above, with one column for each set of equivalent configurations. `LehmannGreen[H, sector, modes]` works in the same way, for modes with one spin.
 
 With coordinates as sites, `DOp[{1, 2}]` and the projectors of [Gutzwiller projectors](Gutzwiller-Projectors) read the list as the two sites 1 and 2; `nTotOp`, `SzOp`, `SdotS` and `c` read it as one site.
 

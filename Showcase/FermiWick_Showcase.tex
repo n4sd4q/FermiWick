@@ -5,7 +5,7 @@
 
 \begin{document}
 \familytitle{Operators, contractions, mean field, Gutzwiller projectors and matrices}{Worked examples: Wick's theorem, mean field, Gutzwiller
-projectors, strong-coupling expansions, small clusters}{version 0.7.1 \textperiodcentered{} December 2026}
+projectors, strong-coupling expansions, small clusters}{version 0.8.0 \textperiodcentered{} December 2026}
 
 \begin{familyabstract}
 FermiWick is a Wolfram Language package for the algebra of fermion ladder operators. This document goes through
@@ -355,6 +355,8 @@ Ground states come from \fn{LowestStates} (dense, or the Lanczos recursion on la
 \fn{FockExpectation}. On a ring of eight sites at half filling with $U=4t$ (a sector of dimension 4900), the energy per
 site, the double occupancy and the correlation of neighbouring spins are
 \example{ring8}
+A sector can also be given a momentum or a parity, with \texttt{"Symmetries"}, and \fn{LowestStates[H, sector, 1]} finds a ground state without the matrix of $H$: on $4\times4$ sites the Hubbard model at
+half filling has $1.7\times10^8$ states with $S^z=0$, or $1.3\times10^6$ with the symmetries of the square. The guide \emph{Exact diagonalisation} has this example.
 With numbers, \fn{LehmannGreen} and \fn{GrandPotential} work on larger clusters: a ring of four sites at $U=4t$ and
 $T=t/2$ and $\mu=0$, half filling, a Fock space of 256 states: its grand potential, the number of poles of its local Green's function, and the
 imaginary part of the latter at the first Matsubara frequency, $z=i\pi T$:

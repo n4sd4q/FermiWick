@@ -181,7 +181,7 @@ WickVEV::nostate = "`1` is not a GaussianState.";
 
 Begin["`Private`"];
 
-$FermiWickVersion = "0.7.1";
+$FermiWickVersion = "0.8.0";
 SpinString = {"\[UpArrow]", "\[DownArrow]"};
 SpinUp = "\[UpArrow]"; SpinDown = "\[DownArrow]"; $Spins = SpinString;
 $ModeLabels = <|1 -> {"Site"}, 2 -> {"Site", "Spin"}|>;
@@ -1537,6 +1537,6 @@ EndPackage[];
    again the names are known already. *)
 If[Names[#1 <> "*"] === {}, DeclarePackage[#1, #2]] & @@@ {
    {"FermiWick`Fock`", {"FockSpace", "FockSpaceQ", "FockSector", "FockSectorQ", "ModeIndex", "OccupationBasis", "BasisState", "StateToKet",
-     "FockMatrix", "FockExpectation", "ReducedDensityMatrix", "EntanglementEntropy", "ToPauliStrings", "FromPauliStrings", "SpinSquared", "ParticleHoleOperator", "TimeReversal", "SectorBlock", "LowestStates", "LehmannGreen",
+     "FockMatrix", "FockExpectation", "ReducedDensityMatrix", "EntanglementEntropy", "ToPauliStrings", "FromPauliStrings", "SpinSquared", "ParticleHoleOperator", "TimeReversal", "SectorBlock", "LowestStates", "LehmannGreen", "LehmannCorrelation",
      "SpectralFunction", "PartitionFunction", "GrandPotential", "GreenMatrix", "SchriefferWolff", "FockState", "ClearFockCache", "$FockFullLimit", "$FockDenseLimit", "$FockMatrixLimit"}},
    {"FermiWick`Gutzwiller`", {"GutzwillerProjector", "LocalSandwich", "GutzwillerVEV", "GutzwillerSimplify"}}};

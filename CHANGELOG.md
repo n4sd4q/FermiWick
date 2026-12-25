@@ -1,11 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (2026-12-25)
 
 - New: `"Symmetries" -> {T -> λ, ...}` in `FockSector`, the states with a given momentum or parity: `T` is a permutation of the sites (a function, a list or rules) and `λ` its eigenvalue. The matrices, the
   Green's functions, the expectation values and the entanglement work in the smaller sector, also with symbols.
 - New: `LowestStates[H, sector, k]`. When `H` conserves the number of electrons of each spin the ground state is found without the matrix of `H`, and so is the Green's function of
   `LehmannGreen[H, sector, modes]`: with the symmetries of the lattice they reach the 4×4 Hubbard model at half filling. A state too large to be listed is a `FockState`.
+- New: `LehmannCorrelation[H, sector, {A, ...}]`, the dynamical correlation functions of any operators in the ground state: the dynamical structure factor, the response of the charge, of the pairs, of a current.
 - `LehmannGreen` on a sector keeps the last ground state, so that a loop over the momenta finds it once.
 
 ## 0.7.1 (2026-12-24)

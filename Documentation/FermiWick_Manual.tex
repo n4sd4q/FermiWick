@@ -6,7 +6,7 @@
 \newcommand{\fncont}[1]{\par\noindent\begin{minipage}[t]{\linewidth}\leftskip=1.2em #1\end{minipage}\par}
 
 \begin{document}
-\familytitle{Reference manual}{Every function, option and convention, with an example computed by the package}{version 0.7.1 \textperiodcentered{} December 2026}
+\familytitle{Reference manual}{Every function, option and convention, with an example computed by the package}{version 0.8.0 \textperiodcentered{} December 2026}
 
 {\small\tableofcontents}
 
@@ -16,7 +16,7 @@ then load it in every session; the modules of the Gutzwiller projectors and of t
 used. The guided tour comes with the paclet:
 \begin{tcblisting}{listing only, family input,
   listing options={language=WL, basicstyle=\ttfamily\fontsize{7.5pt}{9.6pt}\selectfont}}
-PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.7.1/FermiWick-0.7.1.paclet"]
+PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.8.0/FermiWick-0.8.0.paclet"]
 Needs["FermiWick`"]
 NotebookOpen[PacletObject["FermiWick"]["AssetLocation", "Examples"]]
 \end{tcblisting}
@@ -358,6 +358,11 @@ has one pole, at $-2\cos(\pi/3)$:}
 \fncont{Other options: \texttt{"N"} (the particle numbers that carry weight, \texttt{All}), \texttt{"UseSz"} (sectors of $S^z$
 when $H$ conserves it, \texttt{Automatic}), \texttt{"Tolerance"} ($10^{-9}$: energies closer than this are one level),
 \texttt{"ResidueCutoff"} ($10^{-12}$).}
+\fnentry{LehmannCorrelation}{\fn{LehmannCorrelation[H, sector, \{A1, \dots\}]} is the dynamical correlation function of any operators in the ground state of a sector at zero temperature,
+$C_{ab}(z)=\langle A_a^\dagger\,(z-H+E_0)^{-1}A_b\rangle$, in the form of \fn{LehmannGreen}: the poles are the energies $E_n-E_0$ of the states that the operators excite. With \fn{SpectralFunction} it is
+$\sum_n|\langle n|A|0\rangle|^2\,\delta(\omega-E_n+E_0)$, the dynamical structure factor for $A=S^z_q$. Each operator must lead to one sector. The staggered magnetisation of the ring of six sites: the energy
+of its lowest excitation, and the sum of the residues, which is $\langle A^\dagger A\rangle$:}
+\example{lehmanncorrelation}
 \fnentry{SpectralFunction}{\fn{SpectralFunction[g, \textbackslash[Omega], \textbackslash[Eta]]} is $-\mathrm{Im}\,\mathrm{Tr}\,G(\omega+i\eta)/\pi$ for the result \fn{g} of
 \fn{LehmannGreen}, summed over its modes; $\omega$ is a number or a list of numbers.}
 \example{spectralfunction}

@@ -90,6 +90,9 @@ LehmannGreen[H, sector, modes] is the Green's function at zero temperature in th
 Lanczos recursion, with matrices on the sector and on its neighbours only, or without matrices when H conserves the number of electrons of each spin, so that it reaches much larger clusters; \
 \"Steps\" (200) is the number of steps, more of them for a smaller broadening. In a sector with \"Symmetries\" a mode leads to the states with the symmetries that it has: c_k has the translations, c_i \
 has not.";
+LehmannCorrelation::usage = "LehmannCorrelation[H, sector, {A1, ...}] is the dynamical correlation function of some operators at zero temperature, C_ab(z) = <A_a^\[Dagger] (z - H + E0)^-1 A_b> in the ground state of a sector, in \
+the form of LehmannGreen: the poles are the energies E_n - E0 of the states that the operators excite. With SpectralFunction it is \[CapitalSigma]_n |<n|A|0>|^2 \[Delta](\[Omega] - E_n + E0): the dynamical structure factor for \
+A = \[CapitalSigma]_i e^(-I q.r_i) SzOp[i], the charge response for nTotOp in its place, the optical conductivity for the current. Each A must lead to one sector; it need not conserve the number of electrons. Option \"Steps\" (200), as in LehmannGreen.";
 SpectralFunction::usage = "SpectralFunction[g, \[Omega], \[Eta]] = -Im Tr G(\[Omega] + I \[Eta])/Pi, the spectral function of the Green's function g given by LehmannGreen, summed over its \
 modes, with the broadening \[Eta]; \[Omega] is a number or a list of numbers.";
 PartitionFunction::usage = "PartitionFunction[H, space, T, \[Mu]] is the grand-canonical partition function Z = Tr e^(-(H - \[Mu] N)/T) of the \
@@ -421,16 +424,16 @@ unfolded[v_, s_] := If[symmetricQ[s], With[{l = toSector[s]}, l["Orbits"] . (v/S
 between[{from_, to_}, m_] := Module[{r = m, numbers = ArrayQ[m, 2, MachineNumberQ], orbits, scale},
    orbits[s_] := If[numbers, N, Identity][s["Orbits"]]; scale[s_] := DiagonalMatrix[SparseArray[1/Sqrt[If[numbers, N, Identity][s["Lengths"]]]]];
    If[symmetricQ[from], With[{s = toSector[from]}, r = r . orbits[s] . scale[s]]]; If[symmetricQ[to], With[{s = toSector[to]}, r = scale[s] . (ConjugateTranspose[orbits[s]] . r)]]; r];
-(* the eigenvalue x of an operator, T A T^-1 = x A, for a sum of single ladder operators {coefficient, {mode}}; None if it has none *)
-ladderEigenvalue[terms_, p_] := Module[{a = GroupBy[terms, #[[2, 1]] &, Total[#[[All, 1]]] &], moved, ratios},
-   moved = KeyMap[Sign[#] p[[Abs[#]]] &, a];
+(* the eigenvalue x of an operator, T A T^-1 = x A, for a permutation p of the modes; None if it has none *)
+operatorEigenvalue[terms_, p_] := Module[{a = nonzero[normalStrings[terms]], moved = nonzero[normalStrings[{#1, Sign[#2] p[[Abs[#2]]]} & @@@ terms]], ratios},
    If[Sort[Keys[moved]] =!= Sort[Keys[a]], None, ratios = Table[moved[x]/a[x], {x, Keys[a]}]; If[AllTrue[ratios, Abs[N[# - First[ratios]]] < 10^-9 &], First[ratios], None]]];
-(* the sector reached from s by a sum of single ladder operators; None if there is more than one. It has the symmetries that the sum has: c_k those of c_k, c_i none of the translations *)
-ladderTarget[s_FockSector, terms_] := Module[{sp = s["Space"], cs = s["Constraints"], shifts, x, block},
+nonzero[a_] := Select[a, If[NumericQ[#], Abs[N[#]] > 10^-12, ! PossibleZeroQ[#]] &];
+(* the sector reached from s by an operator, a sum of strings; None if there is more than one. It has the symmetries that the operator has: c_k those of c_k, c_i none of the translations *)
+operatorTarget[s_FockSector, terms_] := Module[{sp = s["Space"], cs = s["Constraints"], shifts, x, block},
    shifts = Union[{opDeltaN[#], If[cs["Sz"] === All, 0, opDeltaSz[sp, #]], Table[Total[Sign[Select[#, Function[o, MemberQ[c[[1]], Abs[o]]]]]], {c, cs["Counts"]}]} & /@ terms[[All, 2]]];
    If[Length[shifts] =!= 1, Return[None]];
    block = sp["Count"]/Length[sp["Sites"]];
-   x = Table[ladderEigenvalue[terms, Flatten[Table[block (i - 1) + j, {i, g[[1]]}, {j, block}]]], {g, symmetryKey[s]}];
+   x = Table[operatorEigenvalue[terms, Flatten[Table[block (i - 1) + j, {i, g[[1]]}, {j, block}]]], {g, symmetryKey[s]}];
    FockSector[sp, "N" -> If[cs["N"] === All, All, cs["N"] + shifts[[1, 1]]], "Sz" -> If[cs["Sz"] === All, All, cs["Sz"] + shifts[[1, 2]]], "Counts" -> MapThread[{#1[[1]], #1[[2]] + #2} &, {cs["Counts"], shifts[[1, 3]]}],
     "Symmetries" -> MapThread[If[#2 === None, Nothing, sp["Sites"][[#1[[1]]]] -> #1[[2]] #2] &, {symmetryKey[s], x}]]];
 
@@ -619,34 +622,50 @@ LehmannGreen::combination = "`1` is not a linear combination of the operators c[
 
 (* The ground state of a sector, and G_ab(z) = <m_a (z - H + E0)^-1 m_b^+> + <m_b^+ (z + H - E0)^-1 m_a> from the Krylov spaces of the vectors m_b^+|0> and m_a|0>.
    When the sector is small its lowest level is complete, and the result is the mean over it; in a large one the ground state is taken as not degenerate. *)
-LehmannGreen[H_, sector_FockSector, modes0_List, opts : OptionsPattern[]] := Module[{sp = sector["Space"], block, modes, mu = OptionValue["ChemicalPotential"], energies, states, e0,
-    keep, poles = {}, residues = {}},
+LehmannGreen[H_, sector_FockSector, modes0_List, opts : OptionsPattern[]] := Module[{modes, mu = OptionValue["ChemicalPotential"], strings, r},
    If[! PossibleZeroQ[OptionValue["Temperature"]], Message[LehmannGreen::sector]; Return[$Failed]];
-   If[sector["Dimension"] == 0, Message[LehmannGreen::empty]; Return[$Failed]];
+   modes = modeTerms[LehmannGreen, sector["Space"], #] & /@ modes0;
+   strings = Table[Map[{If[sign == 1, lehmannConj[#[[1]]], #[[1]]], {sign #[[2]]}} &, modes, {2}], {sign, {1, -1}}];
+   r = excitations[LehmannGreen, H, sector, strings, modes0, OptionValue["Steps"], OptionValue["Tolerance"], OptionValue["ResidueCutoff"]]; If[r === $Failed, Return[$Failed]];
+   lehmannResult[sector, modes0, r, r["Energy"] - mu Replace[sector["Constraints"]["N"], All -> 0], Join[r["Levels"][[1]] - mu, -r["Levels"][[2]] - mu],
+    Join[Outer[Times, Conjugate[#], #] & /@ r["Amplitudes"][[1]], Outer[Times, #, Conjugate[#]] & /@ r["Amplitudes"][[2]]], OptionValue["Tolerance"], OptionValue["ResidueCutoff"]]];
+LehmannGreen::sector = "The Green's function on a sector is that of its ground state: for a temperature give the whole space.";
+LehmannGreen::empty = "The sector has no states.";
+LehmannGreen::mixed = "The operator `1` leads to several sectors: take a sector without the constraint (\"Sz\" for a mode that mixes the spins).";
+
+(* The same for any operators: C_ab(z) = <A_a^+ (z - H + E0)^-1 A_b> *)
+Options[LehmannCorrelation] = {"Steps" -> 200, "Tolerance" -> 10^-9, "ResidueCutoff" -> 10^-12};
+LehmannCorrelation[H_, sector_FockSector, operators_List, opts : OptionsPattern[]] := Module[{r},
+   r = excitations[LehmannCorrelation, H, sector, {fockTerms[sector["Space"], #] & /@ operators}, operators, OptionValue["Steps"], OptionValue["Tolerance"], OptionValue["ResidueCutoff"]];
+   If[r === $Failed, $Failed, lehmannResult[sector, operators, r, r["Energy"], r["Levels"][[1]], Outer[Times, Conjugate[#], #] & /@ r["Amplitudes"][[1]], OptionValue["Tolerance"], OptionValue["ResidueCutoff"]]]];
+LehmannCorrelation::empty = LehmannGreen::empty; LehmannCorrelation::mixed = LehmannGreen::mixed;
+
+(* Poles closer than the tolerance are one level: with rounding the recursion finds a level that has converged more than once, and shares its residue among the copies *)
+lehmannResult[sector_, operators_, r_, energy_, poles_, residues_, tolerance_, cutoff_] := Module[{order = Ordering[poles], groups, sums, keep},
+   groups = Split[order, poles[[#2]] - poles[[#1]] < tolerance &]; sums = Total[residues[[#]]] & /@ groups; keep = Flatten[Position[Max[Abs[#]] & /@ sums, x_ /; x > cutoff, {1}, Heads -> False]];
+   <|"Temperature" -> 0, "GroundEnergy" -> energy, "GroundSectors" -> {sector["Constraints"]}, "Degeneracy" -> r["Degeneracy"], "Modes" -> operators,
+    "Poles" -> (Mean[poles[[#]]] & /@ groups[[keep]]), "Residues" -> sums[[keep]]|>];
+
+(* The states that some operators make from the ground state of a sector. strings: one or more lists, with the strings of every operator. For each list the energies E - E0 of the levels, and for every
+   level the amplitudes <level|operator|0>, divided by the square root of the number of ground states. *)
+excitations[head_, H_, sector_, strings_, names_, steps_, tolerance_, cutoff_] := Module[{targets, block, energies, states, e0, result, levels, amplitudes},
+   If[sector["Dimension"] == 0, Message[MessageName[head, "empty"]]; Return[$Failed]];
    checkInvariant[H, sector];
-   modes = modeTerms[LehmannGreen, sp, #] & /@ modes0;
-   If[sector["Dimension"] > $FockDenseLimit || largeQ[sector],
-    With[{g = greenWithoutMatrix[H, sector, modes, modes0, mu, OptionValue["Steps"], OptionValue["ResidueCutoff"]]}, If[g =!= None, Return[g]]]];
+   targets = Table[Table[With[{to = If[list[[i]] === {}, sector, operatorTarget[sector, list[[i]]]]}, If[to === None, Message[MessageName[head, "mixed"], names[[i]]]; Throw[$Failed, fwFail], to]], {i, Length[list]}], {list, strings}];
+   If[sector["Dimension"] > $FockDenseLimit || largeQ[sector], result = excitationsWithoutMatrix[head, H, sector, strings, targets, names, steps, cutoff]; If[result =!= None, Return[result]]];
    block[s_] := block[s] = With[{b = Which[MatrixQ[H], N[SectorBlock[H, s]], MatchQ[H, _Function | _Symbol], N[H[s]], True, numericMatrix[H, s]]},
       If[MatrixQ[b, NumericQ] && Dimensions[b] == {s["Dimension"], s["Dimension"]}, b, Message[LehmannGreen::block, s["Constraints"]]; Throw[$Failed, fwFail]]];
    {energies, states} = LowestStates[block[sector], If[sector["Dimension"] <= $FockDenseLimit, sector["Dimension"], 1]];
-   e0 = First[energies]; states = Pick[states, UnitStep[energies - e0 - OptionValue["Tolerance"]], 0];
-   Do[Module[{strings = Map[{If[sign == 1, lehmannConj[#[[1]]], #[[1]]], {sign #[[2]]}} &, modes, {2}], targets},
-     targets = ladderTargets[sector, strings, modes0];                 (* the modes that lead to the same sector have elements of G between them *)
-     Do[If[to["Dimension"] > 0,
-       Module[{members = Flatten[Position[targets, to, {1}, Heads -> False]], operators},
-        operators = N[between[{sector, to}, fockOperator[parentOf /@ {sector, to}, strings[[#]]]]] & /@ members;
-        Do[Module[{values, amplitudes, full},
-          {values, amplitudes} = krylovLevels[block[to], # . v & /@ operators, OptionValue["Steps"]];
-          If[values =!= {},
-           (* amplitudes[[level, a]] = <level| m_a^+ |0> or <level| m_a |0> *)
-           full = ConstantArray[0., {Length[values], Length[modes]}]; full[[All, members]] = amplitudes;
-           poles = Join[poles, sign (values - e0) - mu];
-           residues = Join[residues, If[sign == 1, KroneckerProduct[Conjugate[#], #], KroneckerProduct[#, Conjugate[#]]]/Length[states] & /@ full]]], {v, states}]]],
-      {to, DeleteDuplicates[targets]}]], {sign, {1, -1}}];
-   keep = Flatten[Position[Max[Abs[#]] & /@ residues, x_ /; x > OptionValue["ResidueCutoff"], {1}, Heads -> False]];
-   <|"Temperature" -> 0, "GroundEnergy" -> e0 - mu Replace[sector["Constraints"]["N"], All -> 0], "GroundSectors" -> {sector["Constraints"]}, "Degeneracy" -> Length[states],
-    "Modes" -> modes0, "Poles" -> poles[[keep]], "Residues" -> residues[[keep]]|>];
+   e0 = First[energies]; states = Pick[states, UnitStep[energies - e0 - tolerance], 0];
+   result = Table[levels = {}; amplitudes = {};
+     Do[If[to["Dimension"] > 0,                                          (* the operators that lead to the same sector have elements between them *)
+       Module[{members = Flatten[Position[targets[[j]], to, {1}, Heads -> False]], operators},
+        operators = N[between[{sector, to}, fockOperator[parentOf /@ {sector, to}, strings[[j, #]]]]] & /@ members;
+        Do[Module[{values, found, full}, {values, found} = krylovLevels[block[to], # . v & /@ operators, steps];
+          If[values =!= {}, full = ConstantArray[0., {Length[values], Length[names]}]; full[[All, members]] = found/Sqrt[N[Length[states]]];
+           levels = Join[levels, values - e0]; amplitudes = Join[amplitudes, full]]], {v, states}]]], {to, DeleteDuplicates[targets[[j]]]}];
+     {levels, amplitudes}, {j, Length[strings]}];
+   <|"Energy" -> e0, "Degeneracy" -> Length[states], "Levels" -> result[[All, 1]], "Amplitudes" -> result[[All, 2]]|>];
 
 (* The levels of the Hermitian matrix h in the Krylov space of some vectors, and the components <level|vector>, by a block Lanczos recursion:
    h q_n = q_(n-1) B_(n-1)^+ + q_n A_n + q_(n+1) B_n, with a block of orthonormal vectors q_n (here the rows) at every step; only two blocks are kept. *)
@@ -682,9 +701,6 @@ orthonormalRows[vectors_, tolerance_] := Module[{q = {}, r, v, norm, columns = {
    Do[v = x; Do[Do[v = v - (Conjugate[y] . v) y, {y, q}], {2}];           (* twice, for the rounding *)
     norm = Norm[v]; If[norm > tolerance, AppendTo[q, v/norm]], {x, vectors}];
    {q, If[q === {}, {}, vectors . ConjugateTranspose[q]]}];
-LehmannGreen::sector = "The Green's function on a sector is that of its ground state: for a temperature give the whole space.";
-LehmannGreen::empty = "The sector has no states.";
-LehmannGreen::mixed = "The mode `1` leads to several sectors: take a sector without the constraint (\"Sz\" for a mode that mixes the spins).";
 SpectralFunction[g_Association, omega_, eta_] := With[{weights = Tr /@ g["Residues"], poles = g["Poles"]},
    If[VectorQ[omega, NumericQ] && VectorQ[poles, NumericQ] && NumericQ[eta],
     (* many frequencies at once: one Lorentzian for each pole *)
@@ -1067,7 +1083,7 @@ SchriefferWolff::form = "The effective Hamiltonian could not be written with pro
 LowestStates::large = "In a sector with `1` states only the ground state is computed: LowestStates[H, sector, 1].";
 LowestStates::spins = "The Hamiltonian does not conserve the number of electrons of each spin: in a sector with `1` states this is needed.";
 LowestStates::steps = "The ground state has not converged in `1` steps: the residual is `2`.";
-LehmannGreen::spins = "In a sector with `1` states the modes must have one spin, and each must lead to a sector of its own, as c_k does; got `2`.";
+LehmannGreen::spins = LehmannCorrelation::spins = "In a sector with `1` states the modes must have one spin, and each operator must lead to a sector of its own, as c_k does; got `2`.";
 
 SetAttributes[cached, HoldRest];
 cached[key_, value_] := If[KeyExistsQ[$sectorCache, key], $sectorCache[key], $sectorCache[key] = value];
@@ -1100,10 +1116,11 @@ splitStrings[terms_, first_] := Module[{of = Table[2 - Mod[Abs[o], 2], {o, #}] &
     crossings = Total[Table[Count[spins[[;; i - 1]], 3 - first], {i, Flatten[Position[spins, first]]}]];
     {(-1)^crossings x[[1]], Sign[one] Quotient[Abs[one] + 1, 2], Sign[two] Quotient[Abs[two] + 1, 2]}, {x, terms}]];
 conservingQ[split_] := AllTrue[split, Total[Sign[#[[2]]]] == 0 && Total[Sign[#[[3]]]] == 0 &];
-(* a sum of strings of one spin on its configurations k, as a sparse matrix; a string that is diagonal, as a vector *)
-spinMatrix[l_, k_, strings_] := Module[{e, d = Length[k]},
+(* a sum of strings of one spin on its configurations k, as a sparse matrix (with n rows, if the strings change the number of electrons); a string that is diagonal, as a vector *)
+spinMatrix[l_, k_, strings_] := spinMatrix[l, k, strings, Length[k]];
+spinMatrix[l_, k_, strings_, n_] := Module[{e, d = Length[k]},
    e = Table[With[{r = applyString[l, x[[2]], k, Range[d]]}, {combRank[l, r[[2]]] + 1, r[[1]], N[x[[1]]] r[[3]]}], {x, strings}];
-   summedSparse[Transpose[{Join @@ e[[All, 1]], Join @@ e[[All, 2]]}], machine[Join @@ e[[All, 3]]], {d, d}]];
+   summedSparse[Transpose[{Join @@ e[[All, 1]], Join @@ e[[All, 2]]}], machine[Join @@ e[[All, 3]]], {n, d}]];
 diagonalVector[l_, k_, string_] := Module[{v = ConstantArray[0., Length[k]], r = applyString[l, string, k, Range[Length[k]]]}, v[[r[[1]]]] = N[r[[3]]]; v];
 (* A sum of strings of the first spin from the states of "from" to those of "to": for every h a sparse matrix {column of to, column of from}. The matrix elements <r|A|u> are those of A^+ on r *)
 firstPieces[from_, to_, strings_] := Module[{l = from["Orbitals"], r = to["First"]["Representatives"], f = from["First"], e, rows, u, v, column, h},
@@ -1190,23 +1207,30 @@ FockExpectation[expr_, FockState[a_Association]] := Module[{s = a["Sector"], ter
    split = KeyValueMap[Prepend, GroupBy[split, Rest -> First, Total]];
    If[split === {}, 0., scalarProduct[psi, matrixOperator[matrixSector[s, 1], split][psi]]]];
 
-(* The ground state of a sector and its Green's function without the matrix of H, with a recursion for each mode; the modes have the spin of the columns. None where this does not apply *)
-greenWithoutMatrix[H_, s_, modes_, modes0_, mu_, steps_, cutoff_] := Module[{spin = Union[2 - Mod[Flatten[modes[[All, All, 2]]], 2]], split, strings, targets, m, e0, psi, to, phi, norm, a, b, values, vectors, poles = {}, residues = {}},
-   strings = Table[Map[{If[sign == 1, lehmannConj[#[[1]]], #[[1]]], {sign #[[2]]}} &, modes, {2}], {sign, {1, -1}}]; targets = ladderTargets[s, #, modes0] & /@ strings;
-   split = separated[H, s, First[spin]];
-   If[Length[spin] > 1 || ! AllTrue[targets, DuplicateFreeQ] || split === None, If[! largeQ[s], Return[None]];
-    If[split === None, Message[LowestStates::spins, s["Dimension"]], Message[LehmannGreen::spins, s["Dimension"], modes0]]; Throw[$Failed, fwFail]];
-   m = matrixSector[s, First[spin]]; {e0, psi} = groundState[s, First[spin], split];
-   Do[If[targets[[j, i]]["Dimension"] > 0, to = matrixSector[targets[[j, i]], First[spin]];
-     phi = actFirst[m, firstPieces[m, to, {#1, Sign[#2] Quotient[Abs[#2] + 1, 2]} & @@@ strings[[j, i]]], psi]; norm = If[MatrixQ[phi], size[phi]^2, 0.];
-     If[norm > cutoff, {a, b} = lanczosRecursion[matrixOperator[to, split], to, phi, steps, 0][[;; 2]];
-      {values, vectors} = Eigensystem[If[b === {}, {a}, DiagonalMatrix[a] + DiagonalMatrix[b, 1] + DiagonalMatrix[b, -1]]];
-      poles = Join[poles, {1, -1}[[j]] (values - e0) - mu]; residues = Join[residues, SparseArray[{i, i} -> #, Length[modes] {1, 1}] & /@ (norm vectors[[All, 1]]^2)]]], {j, 2}, {i, Length[modes]}];
-   With[{keep = Flatten[Position[Max /@ residues, x_ /; x > cutoff, {1}, Heads -> False]]},
-    <|"Temperature" -> 0, "GroundEnergy" -> e0 - mu s["Constraints"]["N"], "GroundSectors" -> {s["Constraints"]}, "Degeneracy" -> 1, "Modes" -> modes0, "Poles" -> poles[[keep]], "Residues" -> Normal /@ residues[[keep]]|>]];
-(* the sector to which each mode leads *)
-ladderTargets[s_, strings_, modes0_] := With[{targets = ladderTarget[s, #] & /@ strings},
-   If[MemberQ[targets, None], Message[LehmannGreen::mixed, modes0[[First[FirstPosition[targets, None]]]]]; Throw[$Failed, fwFail], targets]];
+(* A sum of strings, separated by spin, on a state: from one sector to another. For every string of the first spin, the sum of those of the second that stand with it *)
+applySeparated[from_, to_, split_, psi_] := Module[{l = from["Orbitals"], k = from["Second"]["States"], n = Length[to["Second"]["States"]], sum = 0., pieces, right},
+   KeyValueMap[Function[{one, others},
+     pieces = firstPieces[from, to, {{1, one}}];
+     If[pieces =!= {}, right = actFirst[from, pieces, psi];
+      sum = sum + If[others[[All, 2]] === {{}}, N[others[[1, 1]]] right, spinMatrix[l, k, others, n] . right]]],
+    GroupBy[split, #[[2]] &, Function[g, g[[All, {1, 3}]]]]]; sum];
+
+(* The same as excitations, without the matrix of H and with a recursion for each operator; the columns are those of the spin that the operators change. None where this does not apply *)
+excitationsWithoutMatrix[head_, H_, s_, strings_, targets_, names_, steps_, cutoff_] := Module[{spins, spin, split, parts, m, e0, psi, to, phi, norm, a, b, values, vectors, result, levels, amplitudes},
+   spins = Union[2 - Mod[Abs[Flatten[Select[Flatten[strings, 2][[All, 2]], OddQ[Length[#]] &]]], 2]]; spin = If[spins === {}, 1, First[spins]];
+   split = separated[H, s, spin]; parts = Map[splitStrings[#, spin] &, strings, {2}];
+   (* every string of an operator must change the numbers of electrons of the two spins in the same way, and nothing may be left to do for the second spin alone where it is odd *)
+   If[Length[spins] > 1 || ! AllTrue[targets, DuplicateFreeQ] || split === None || AnyTrue[Flatten[parts, 1], Length[Union[Total[Sign[#[[2]]]] & /@ #]] > 1 &],
+    If[! largeQ[s], Return[None]]; If[split === None, Message[LowestStates::spins, s["Dimension"]], Message[MessageName[head, "spins"], s["Dimension"], names]]; Throw[$Failed, fwFail]];
+   m = matrixSector[s, spin]; {e0, psi} = groundState[s, spin, split];
+   result = Table[levels = {}; amplitudes = {};
+     Do[If[targets[[j, i]]["Dimension"] > 0 && parts[[j, i]] =!= {}, to = matrixSector[targets[[j, i]], spin];
+       phi = applySeparated[m, to, parts[[j, i]], psi]; norm = If[MatrixQ[phi], size[phi]^2, 0.];
+       If[norm > cutoff, phi = symmetrise[to, phi]; {a, b} = lanczosRecursion[matrixOperator[to, split], to, phi, steps, 0][[;; 2]];
+        {values, vectors} = Eigensystem[If[b === {}, {a}, DiagonalMatrix[a] + DiagonalMatrix[b, 1] + DiagonalMatrix[b, -1]]];
+        levels = Join[levels, values - e0]; amplitudes = Join[amplitudes, Sqrt[norm] Abs[vectors[[All, {1}]]] . {UnitVector[Length[names], i]}]]], {i, Length[names]}];
+     {levels, amplitudes}, {j, Length[strings]}];
+   <|"Energy" -> e0, "Degeneracy" -> 1, "Levels" -> result[[All, 1]], "Amplitudes" -> result[[All, 2]]|>];
 
 (* An operator has a symmetry if its strings, in normal order, are those of the operator with the modes exchanged. In normal order the creators come first, both in the order of the modes. *)
 normalStrings[terms_] := Module[{done = {}, left = terms, x, ops, i}, While[left =!= {}, {x, ops} = First[left]; left = Rest[left];
@@ -1226,7 +1250,7 @@ checkInvariant[H_, s_] := If[symmetricQ[s] && ! MatrixQ[H] && ! MatchQ[H, _Funct
    unevaluated. *)
 General::args = "Invalid arguments in `1`. The forms accepted are given by ?`2`.";
 FockSpace[args___] /; ! MatchQ[{args}, {_Association} | {_List, OptionsPattern[]}] := (Message[FockSpace::args, {args}]; $Failed);
-$fockPublic = {ModeIndex, OccupationBasis, BasisState, StateToKet, FockMatrix, FockExpectation, ReducedDensityMatrix, EntanglementEntropy, ToPauliStrings, FromPauliStrings, SpinSquared, ParticleHoleOperator, TimeReversal, SectorBlock, LowestStates, LehmannGreen, GreenMatrix, PartitionFunction, GrandPotential, SchriefferWolff, SpectralFunction};
+$fockPublic = {ModeIndex, OccupationBasis, BasisState, StateToKet, FockMatrix, FockExpectation, ReducedDensityMatrix, EntanglementEntropy, ToPauliStrings, FromPauliStrings, SpinSquared, ParticleHoleOperator, TimeReversal, SectorBlock, LowestStates, LehmannGreen, LehmannCorrelation, GreenMatrix, PartitionFunction, GrandPotential, SchriefferWolff, SpectralFunction};
 Scan[Function[f,
    f[args___] := (Message[f::args, HoldForm[f[args]], f]; $Failed);
    DownValues[f] = Prepend[DownValues[f], HoldPattern[f[args___]] :> Block[{$fwInside = True}, Catch[f[args], fwFail]] /; ! TrueQ[$fwInside]]],

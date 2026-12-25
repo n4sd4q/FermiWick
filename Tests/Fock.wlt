@@ -279,6 +279,21 @@ VerificationTest[{compared[cluster[-0.3, {0.2, 0.5}, 0 &], 6, 0, {}, {c[{0, 0}, 
 VerificationTest[inWay[{1, 3000}, Module[{s = momentum[10, 10, 0, 0], free = twisted[10, 0, 0], g}, g = LehmannGreen[free, s, {Sum[E^(-2 Pi I i 2/10) c[i, up], {i, 10}]/Sqrt[10.]}];
      {s["Dimension"], Abs[g["GroundEnergy"] + 4 (1 + 2 Cos[Pi/5] + 2 Cos[2 Pi/5])] < 10^-8, Abs[SpectralFunction[g, -2 Cos[2 Pi/5], 0.1] - 1/(0.1 Pi)] < 10^-7}]],
   {6352, True, True}, TestID -> "a large sector: free electrons on ten sites"]
+(* the dynamical correlations: the three ways, the sum rule, the rotations of the spin (S^+ has twice the weight of S^z), a matrix of two operators *)
+VerificationTest[Module[{h = twisted[6, 4, 0], a, r, w = {0.5, 2., 6.}, whole = FockSector[FockSpace[Range[6]], "N" -> 6, "Sz" -> 0], v, two},
+   a[f_, n_] := Sum[E^(-2 Pi I n i/6) f[i], {i, 6}]/Sqrt[6.];
+   r = Table[inWay[way, Table[LehmannCorrelation[h, momentum[6, 6, 0, 0], {x}], {x, {a[SzOp, 3], a[SzOp, 1], a[SpOp, 3], a[nTotOp, 2], a[B, 0], SzOp[2]}}]], {way, ways}];
+   v = LowestStates[h, whole, 1][[2, 1]]; two = LehmannCorrelation[h, whole, {SzOp[1], SzOp[2]}];
+   {Max[Abs[Table[SpectralFunction[r[[1, j]], w, 0.3] - SpectralFunction[r[[i, j]], w, 0.3], {i, {2, 3}}, {j, 6}]]] < 10^-8,
+    Abs[Total[r[[1, 1]]["Residues"]][[1, 1]] - FockExpectation[Dagger[a[SzOp, 3]] ** a[SzOp, 3], v, whole]] < 10^-8,
+    Max[Abs[SpectralFunction[r[[1, 3]], w, 0.3] - 2 SpectralFunction[r[[1, 1]], w, 0.3]]] < 10^-8,
+    Abs[Total[two["Residues"]][[1, 2]] - FockExpectation[SzOp[1] ** SzOp[2], v, whole]] < 10^-8, Quiet[LehmannCorrelation[h, whole, {c[1, up] + SzOp[1]}]]}],
+  {True, True, True, True, $Failed}, TestID -> "LehmannCorrelation: spin, density, pairs"]
+(* every level once, with its whole residue, also after many more steps than there are levels: the lowest excitation at q = Pi, from the matrix *)
+VerificationTest[Module[{h = twisted[6, 4, 0], pi = momentum[6, 6, 0, 3], a = Sum[(-1)^i SzOp[i], {i, 6}]/Sqrt[6.], e0, v0, e, v, g},
+   {{e0}, {v0}} = LowestStates[h, momentum[6, 6, 0, 0], 1]; {{e}, {v}} = LowestStates[h, pi, 1]; g = LehmannCorrelation[h, momentum[6, 6, 0, 0], {a}, "Steps" -> 400];
+   {Abs[First[g["Poles"]] - (e - e0)] < 10^-8, Abs[g["Residues"][[1, 1, 1]] - Abs[Conjugate[v] . FockMatrix[a, {momentum[6, 6, 0, 0], pi}] . v0]^2] < 10^-8, Min[Differences[g["Poles"]]] > 10^-6}],
+  {True, True, True}, TestID -> "every level of the recursion once"]
 VerificationTest[inWay[{1, 3000}, With[{s = FockSector[FockSpace[Range[4]], "N" -> 4, "Sz" -> 0], h = twisted[4, 5, 0]},
     Quiet[{LowestStates[h, s, 2], LowestStates[h + SpOp[1] + SmOp[1], s, 1], LehmannGreen[h, s, {c[1, up], c[2, up]}], LehmannGreen[h, s, {c[1, up], c[1, dn]}]}]]],
   ConstantArray[$Failed, 4], TestID -> "a large sector says what it cannot do"]

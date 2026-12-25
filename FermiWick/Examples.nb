@@ -17,7 +17,7 @@ Scan[If[FileExistsQ[FileNameJoin[{#, \"PacletInfo.wl\"}]], \
 PacletDirectoryLoad[#]] &, {FileNameJoin[{folder, \"FermiWick\"}], \
 folder}]]];\nNeeds[\"FermiWick`\"]; Needs[\"FermiWick`Fock`\"]; \
 Needs[\"FermiWick`Gutzwiller`\"];", "Input"], 
-  Cell["$FermiWickVersion\n(* the version of the package, e.g. \"0.7.1\" *)", 
+  Cell["$FermiWickVersion\n(* the version of the package, e.g. \"0.8.0\" *)", 
    "Input"], Cell["1. Ladder operators", "Section"], 
   Cell["c[i, s] annihilates a fermion on site i with spin s, and cDag[i, s] \
 creates it; the spin is SpinUp, SpinDown or a symbol. ** multiplies in the \
@@ -85,13 +85,13 @@ t - 4 (z + \\[Mu]))/(12 t^2 + 8 t (z + \\[Mu]) + U^2 - 4 (z + \\[Mu])^2), 0}, \
 {0, ...}}: z enters as z + \\[Mu] *)", "Input"], 
   Cell["A ring of ten sites at half filling, with U = 4t: a sector of 63 504 \
 states.", "Text"], Cell["ringSector = FockSector[FockSpace[Range[10]], \"N\" \
--> 10, \"Sz\" -> 0];\n{energies, vectors} = \
-LowestStates[FockMatrix[hubbard[10] /. {t -> 1, U -> 4}, ringSector], \
-1];\nenergies\n(* {-5.834...}: the ground-state energy, in units of t *)", 
-   "Input"], Cell["ground = First[vectors];\n{FockExpectation[SdotS[1, 2], \
-ground, ringSector], FockExpectation[DOp[1], ground, ringSector]}\n(* about \
-{-0.32, 0.10}: antiferromagnetic neighbours, and few doubly occupied sites \
-*)", "Input"], Cell["6. Expectation values by Wick's theorem", "Section"], 
+-> 10, \"Sz\" -> 0];\n{energies, vectors} = LowestStates[hubbard[10] /. {t -> \
+1, U -> 4}, ringSector, 1];\nenergies\n(* {-5.834...}: the ground-state \
+energy, in units of t *)", "Input"], Cell["ground = \
+First[vectors];\n{FockExpectation[SdotS[1, 2], ground, ringSector], \
+FockExpectation[DOp[1], ground, ringSector]}\n(* about {-0.32, 0.10}: \
+antiferromagnetic neighbours, and few doubly occupied sites *)", "Input"], 
+  Cell["6. Expectation values by Wick's theorem", "Section"], 
   Cell["Approximate states are Gaussian: fixed by their contractions, one \
 amplitude each. GaussianState[] has them all, and ContractionTable shows them \
 between the modes of some sites: on one site, the densities of each spin and \

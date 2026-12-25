@@ -16,8 +16,8 @@ shows the package on one page, and the [manual](https://n4sd4q.github.io/FermiWi
   - [Mean field](Mean-Field): the Hartree–Fock–Bogoliubov Hamiltonian of an operator, its fields, a self-consistent loop
   - [Superconductors](Superconductors): Bogoliubov–de Gennes matrices, Majorana modes, the self-consistent state, a junction through a dot
   - [Open systems](Open-Systems): equations of motion with the Lindblad equation, steady states, currents
-  - [Exact diagonalisation](Exact-Diagonalisation): matrices on Fock spaces and sectors, spectra, correlations, Green's
-    functions, spectral functions in one and two dimensions, spin models
+  - [Exact diagonalisation](Exact-Diagonalisation): matrices on Fock spaces and sectors, momentum, spectra, correlations, Green's
+    functions, the spectral function and the dynamical structure factor, clusters of up to sixteen sites, spin models
   - [Effective Hamiltonians](Effective-Hamiltonians): from Hubbard to Heisenberg at any order in the hopping, ring exchange, fluxes
   - [Gutzwiller projectors](Gutzwiller-Projectors): projected operators and the Gutzwiller approximation
   - [LaTeX output](LaTeX-Output): formulas for a paper, and Wick's theorem written out
