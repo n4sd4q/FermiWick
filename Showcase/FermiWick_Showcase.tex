@@ -28,7 +28,7 @@ Hamiltonian with a phase $\theta\cdot\mathbf d$ on every step $\mathbf d$, that 
 reaches all the zone~\cite{Poilblanc91}. The state is kept in the sector with zero total momentum, \texttt{half}:
 \excode{spectral}
 \exdrawing{spectral}
-The colours go as $A^{0.55}$, so that the faint parts are seen too. Below the gap the highest states are near $(\pi/2,\pi/2)$, halfway between $M$ and $\Gamma$, as photoemission finds in an insulating cuprate~\cite{Wells95}, and above it the lowest are near $X=(\pi,0)$. They form narrow bands, of a hole or of
+The map is $A(\mathbf k,\omega)$, with colours that go as $A^{0.55}$, so that the faint parts are seen too; beside it, the density of states $\rho(\omega)$. Below the gap the highest states are near $(\pi/2,\pi/2)$, halfway between $M$ and $\Gamma$, as photoemission finds in an insulating cuprate~\cite{Wells95}, and above it the lowest are near $X=(\pi,0)$. They form narrow bands, of a hole or of
 an electron dressed by the spins, beside the broad part of the Hubbard bands~\cite{Dagotto94}. A momentum takes some minutes: the 69 of the figure were computed with the same method by a compiled program, published with the website.
 
 \subsection{Spins from the Hubbard model}
@@ -45,7 +45,7 @@ In a honeycomb iridate, or in $\alpha$-RuCl$_3$, every ion has a hole in the $t_
 $J_{\rm H}$, and the hoppings $t_1$ between equal orbitals ($yz$, or $xz$), $t_2$ between $yz$ and $xz$, $t_3$ between the $xy$; the large part \texttt{H0} and the perturbation \texttt{V} are written out in the appendix. The projector is the sector with one hole in the doublet of each ion, and the
 third order has the first power of $J_{\rm H}$. The exchange has the form $J\,\mathbf S_1\cdot\mathbf S_2+K\,S^z_1S^z_2+\Gamma(S^x_1S^y_2+S^y_1S^x_2)$, with $J$, $K$ and $\Gamma$:
 \example{kitaev}
-They are the couplings of Rau, Lee and Kee~\cite{Rau14} to first order in $J_{\rm H}/U$, for $t^2/U\ll\lambda\ll U$; in the materials $J_{\rm H}/U$ is not so small, and the denominators $U-3J_{\rm H}$ and $U-J_{\rm H}$ of the complete formulas make them larger. With the hopping through the ligands alone, $t_1=t_3=0$, only the Kitaev term is left, and it is ferromagnetic~\cite{Jackeli09}.
+They are the couplings of Rau, Lee and Kee~\cite{Rau14} to first order in $J_{\rm H}/U$, for $t^2/U\ll\lambda\ll U$; in the materials $J_{\rm H}/U$ is not so small, and the denominators $U-3J_{\rm H}$ and $U-J_{\rm H}$ of the complete formulas make $K$ and $\Gamma$ larger. With the hopping through the ligands alone, $t_1=t_3=0$, only the Kitaev term is left, and it is ferromagnetic~\cite{Jackeli09}.
 
 \subsection{Stripes in the doped Hubbard model}
 Sixteen by four sites with $U=4t$ and a hole every eight sites, in the unrestricted Hartree--Fock approximation. \fn{SelfConsistentState} iterates from the ground state of a quadratic Hamiltonian, here a staggered field that changes sign every eight
@@ -60,10 +60,10 @@ All the levels of a ring of six sites give its thermodynamics at any temperature
 \excode{heat}
 \exfigure{heat}
 At strong coupling the specific heat has two maxima, as Shiba and Pincus found on rings of up to six atoms~\cite{Shiba72}: the charges freeze at a temperature proportional to $U$, where the entropy falls from $\log4$ towards $\log2$ per site, that of free
-spins, and the spins at one proportional to the exchange $4t^2/U$. When $U$ grows the first maximum moves up and the second down; at small $U$ they merge.
+spins, and the spins at one proportional to the exchange $4t^2/U$. When $U$ grows the maximum of the charges moves up and that of the spins down; at small $U$ they merge.
 
 \subsection{Conductivity of a Mott insulator}
-\fn{Conductivity} takes the derivative of the Hamiltonian with respect to a vector potential, which is the current, and gives its response: the Drude weight and the absorption at finite frequency ($a$ is the distance between the sites). A ring of ten sites with $U=8t$, half filled and with two holes, for which the boundary conditions are antiperiodic, a phase $\pi/10$ on every hop, so that eight electrons are a closed shell:
+\fn{Conductivity} takes the derivative of the Hamiltonian with respect to a vector potential, which is the current, and gives its response: the Drude weight and the absorption at finite frequency ($a$ is the distance between the sites). A ring of ten sites with $U=8t$, half filled, and with two holes; in the second case the boundary conditions are antiperiodic, a phase $\pi/10$ on every hop, so that eight electrons are a closed shell:
 \excode{light}
 \exfigure{light}
 Half filled the ring is an insulator: its Drude weight almost vanishes~\cite{Kohn64}, and the light is absorbed above the gap, in lines that in an infinite chain merge into a band. With two holes four fifths of the weight are at zero frequency~\cite{Fye91}.
@@ -436,7 +436,7 @@ and \href{https://n4sd4q.github.io/FermiWick/guides/exact-diagonalisation.html#e
 \appendix
 \section{Two ions with spin--orbit coupling}
 The Hamiltonian of the Kitaev exchange. The modes are the doublet with $j=\frac12$, on the site $i$, and the quartet with $j=\frac32$, on the auxiliary sites \texttt{q[i, 1]} and \texttt{q[i, 2]}, so that the spin--orbit coupling is diagonal: $\lambda$ is the energy of the quartet above the doublet. \texttt{d[i, a, s]} is the
-hole in the orbital $a=yz,\,xz,\,xy$ in terms of them.
+hole in the orbital $a=1,2,3$, that is $yz$, $xz$, $xy$, in terms of them.
 \excode{kitaevmodel}
 
 \begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}

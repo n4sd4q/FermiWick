@@ -69,6 +69,12 @@ VerificationTest[Module[{r = LehmannResponse[dimer /. values, two, {nTotOp[1], S
     Abs[StructureFactor[nTotOp, h4, four, 0.3, 1., Pi] - StructureFactor[nTotOp, h4, four, 0.3, Pi, "ChemicalPotential" -> 1.]] < 10^-10, Abs[StructureFactor[nTotOp, h4, three, 0.3, Pi] - StructureFactor[nTotOp, h4, four, 0.3, Pi, "N" -> 3]] < 10^-10}],
   {True, True, {2, 3}, True, True}, TestID -> "lists of frequencies and of chemical potentials, a sector at a temperature"]
 
+(* two states of opposite chirality, degenerate in a sector, joined by a density of momentum 2 Pi/3 *)
+VerificationTest[Module[{h3 = N[-Sum[bond[i, Mod[i, 3] + 1], {i, 3}] + 2 Sum[(nTotOp[i] - 1)^2, {i, 3}]], a = Sum[E^(-2. Pi I r/3) nTotOp[r], {r, 3}]/Sqrt[3], r, z = {1. I, 2. I, 3. I, 4. I}, g}, r = LehmannResponse[h3, FockSector[FockSpace[Range[3]], "N" -> 3, "Sz" -> 1/2], {a}];
+   g = LehmannGreen[h3, FockSpace[Range[3]], {c[1, SpinUp], c[2, SpinUp], c[3, SpinUp]}, "Temperature" -> 0.4];
+   {r["Degeneracy"], r["Static"], Dimensions[LehmannSelfEnergy[g, -Sum[bond[i, Mod[i, 3] + 1], {i, 3}], z]], Dimensions[ThermalExpectation[{DOp[1], nTotOp[1]}, h3, FockSpace[Range[3]], {0.5, 1}, {0, 1, 2}]]}],
+  {2, {{-Infinity}}, {4, 3, 3}, {2, 3, 2}}, {LehmannResponse::curie}, TestID -> "a degenerate sector, a list of frequencies, a list of chemical potentials"]
+
 (* ---------- static structure factor ---------- *)
 VerificationTest[Module[{h0 = N[-Sum[bond[i, Mod[i, 6] + 1], {i, 6}] + (onsite[6] /. U -> 8)], six = FockSpace[Range[6]], half, v, free, w, q = 2 Pi Range[0, 3]/6, a}, half = FockSector[six, "N" -> 6, "Sz" -> 0];
    v = LowestStates[h0, half, 1][[2, 1]]; free = N[-Sum[bond[i, Mod[i, 6] + 1], {i, 6}]]; w = LowestStates[free, half, 1][[2, 1]]; a[o_, k_] := N[Sum[E^(-I k r) o[r], {r, 6}]/Sqrt[6]];
@@ -93,6 +99,13 @@ VerificationTest[Module[{h3 = N[-Sum[bond[i, Mod[i, 3] + 1], {i, 3}] + 4 Sum[(nT
 VerificationTest[Module[{h4 = N[-Sum[bond[i, Mod[i, 4] + 1], {i, 4}] + 8 Sum[DOp[i], {i, 4}]], four = FockSpace[Range[4]], half}, half = FockSector[four, "N" -> 4, "Sz" -> 0];
    {LowestStates[h4 + 1.5 Sum[(-1)^i (SpOp[i] + SmOp[i])/2, {i, 4}], half, 1], LehmannResponse[h4 + 0.3 Sum[PlusHC[B[i]], {i, 4}], half, {nTotOp[1]}]}], {$Failed, $Failed}, {FockSector::leaves, FockSector::leaves}, TestID -> "a Hamiltonian that leads out of the sector"]
 VerificationTest[{LowestStates[-cDag[1] ** c[2], FockSector[FockSpace[{1, 2}, "Spins" -> None], "N" -> 1], 1], Thermodynamics[PlusHC[c[1] ** c[2]], FockSpace[{1, 2}, "Spins" -> None], 1]}, {$Failed, $Failed}, {FockSector::hermitian, FockSpace::number}, TestID -> "a Hamiltonian that is not Hermitian, or does not conserve the number"]
+(* eta pairs, B[1] - B[2], commute with a dimer whose sites are alike: their response is (N - 2)/z, a pole at zero *)
+VerificationTest[Module[{h0 = N[-2 bond[1, 2] + 2 Sum[(nTotOp[i] - 1)^2, {i, 2}]], z = 0.4 + 0.3 I, r}, r[on_, opts___] := Quiet[z GreenMatrix[LehmannResponse[h0, on, {B[1] - B[2]}, opts], z][[1, 1]], LehmannResponse::curie];
+   Max[Abs[{r[two, "N" -> 1, "Temperature" -> 0.5], r[two, "N" -> 1], r[FockSector[two, "N" -> 1, "Sz" -> 1/2]], r[two, "N" -> 3, "Temperature" -> 0.5]} - {-1, -1, -1, 1}]] < 10^-10], True, TestID -> "LehmannResponse: a pole at zero in the canonical ensemble"]
+VerificationTest[Module[{h3 = N[-Sum[bond[i, Mod[i, 3] + 1], {i, 3}] + 2 Sum[(nTotOp[i] - 1)^2, {i, 3}] + 0.3 nTotOp[1]], three = FockSpace[Range[3]], d}, d[s_] := {Conductivity[s h3, FockSector[three, "N" -> 3, "Sz" -> 1/2], Identity, "Period" -> 3]["DrudeWeight"], Conductivity[s h3, three, Identity, "Period" -> 3, "Temperature" -> 0.3 s]["DrudeWeight"]}/s;
+   Max[Abs[Table[d[s] - d[1], {s, {10.^-9, 10.^6}}]]] < 10^-7], True, TestID -> "Conductivity: the unit of the energies does not matter"]
+VerificationTest[Table[Round[ThermalExpectation[SdotS[1, 2], -2 bond[1, 2] + u/2 Sum[(nTotOp[i] - 1)^2, {i, 2}] // N, two, 0, "N" -> 2], 10.^-6], {u, 10^{4, 5, 6}}], {-0.75, -0.75, -0.75}, SameTest -> (Max[Abs[#1 - #2]] < 10^-5 &), TestID -> "a small exchange beside a large repulsion"]
+VerificationTest[{Chop[N[(PartitionFunction[-t cDag[1] ** c[2] - Conjugate[t] cDag[2] ** c[1], FockSpace[{1, 2}, "Spins" -> None], T] - 2 - 2 Cosh[Sqrt[t Conjugate[t]]/T]) /. {t -> 0.3 + 0.4 I, T -> 0.7}]], SelfConsistentState[cDag[1] ** c[2] + 0.3 PlusHC[cDag[1] ** c[2]], cDag[1] ** c[1]]}, {0, $Failed}, {GaussianState::hermitian}, TestID -> "complex amplitudes, and a mean field that is not Hermitian"]
 VerificationTest[Module[{h4 = -Sum[bond[i, Mod[i, 4] + 1], {i, 4}] + 8. Sum[DOp[i], {i, 4}], four = FockSpace[Range[4]], g}, g[t_, on_] := t GreenMatrix[LehmannGreen[t h4, on, {c[1, SpinUp]}, "ChemicalPotential" -> 4. t], 0.7 I t][[1, 1]];
    Max[Abs[Table[g[t, on] - g[1, on], {t, {10.^6, 10.^-6}}, {on, {four, FockSector[four, "N" -> 4, "Sz" -> 0]}}]]] < 10^-10], True, TestID -> "the unit of the energies does not matter"]
 

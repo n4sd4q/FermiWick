@@ -85,7 +85,7 @@ symbol; at T = 0 (the default) G_ab(z) = <c_a (z - H + E0)^-1 c_b^dagger> + <c_b
 multiplet (with symbols, the lowest level for every value allowed by \"Assumptions\"). \"ChemicalPotential\" -> \[Mu] uses H - \[Mu] N. The result is an \
 association with \"Temperature\", \"Poles\", \"Residues\", \"Modes\" and, when they are defined, \"GroundEnergy\", \"GroundSectors\", \"Degeneracy\" and \
 \"GrandPotential\" (-T Log[Z]). Other options: \"N\" (the particle numbers that carry weight, default All), \"UseSz\" (work in (N, Sz) sectors; Automatic \
-checks that H conserves Sz), \"Tolerance\" (energies closer than this, times the largest coefficient of H, are one level, 10^-9), \"ResidueCutoff\" (smaller residues are dropped, 10^-12). \
+checks that H conserves Sz), \"Tolerance\" (energies closer than this, in units of the smallest coefficient of H, are one level, 10^-9), \"ResidueCutoff\" (smaller residues are dropped, 10^-12). \
 LehmannGreen[H, sector, modes] is the Green's function at zero temperature in the ground state of a sector: by the \
 Lanczos recursion, with matrices on the sector and on its neighbours only, or without matrices when H conserves the number of electrons of each spin, so that it reaches much larger clusters; \
 \"Steps\" (200) is the number of steps, more of them for a smaller broadening. In a sector with \"Symmetries\" a mode leads to the states with the symmetries that it has: c_k has the translations, c_i \
@@ -101,7 +101,7 @@ Thermodynamics::usage = "Thermodynamics[H, space, T, \[Mu]] gives the thermodyna
 field that couples to it). They are those of the whole cluster, from the levels and their fluctuations, without numerical derivatives. T and \[Mu] are numbers, lists of numbers (every quantity is then a list) or symbols, H can have symbols; \[Mu] is 0 if it is not given. \
 Options as PartitionFunction: \"N\" -> n is the canonical ensemble. With a FockSector in place of the space the ensemble has the states of the sector.";
 ThermalExpectation::usage = "ThermalExpectation[expr, H, space, T, \[Mu]] is the average Tr e^(-(H - \[Mu] N)/T) expr/Z of an operator, or of a list of operators, at the temperature T (a number, a list of numbers or a symbol); at T = 0 it is the mean over \
-the ground states. \[Mu] is a number or a symbol. Options as PartitionFunction, and a FockSector can take the place of the space.";
+the ground states. \[Mu] is a number, a list of numbers or a symbol. Options as PartitionFunction, and a FockSector can take the place of the space.";
 StructureFactor::usage = "StructureFactor[O, v, sector, q] is the static structure factor of the operators O[r] of the sites, S(q) = \[CapitalSigma]_rr' e^(I q.(r - r')) <O[r]^\[Dagger] O[r']>/L, in the state v of a sector (or of a space). O chooses the channel: \
 SzOp for the spin (antiferromagnetic at q = \[Pi], or {\[Pi], \[Pi]}), nTotOp for the charge, B for the pairs of a site, or any function of a site. StructureFactor[O, state, q] takes a FockState, StructureFactor[O, H, space, T, \[Mu], q] is at the temperature T (\[Mu] = 0 if it is left out), and \
 StructureFactor[O, state, sites, q] is in a GaussianState. q is a number for sites on a line, a vector for sites {x, y}, or a list of them. Options: \"Positions\" (the position of a site, by default its label), \"Connected\" -> True (without the product of the averages, that is \
@@ -629,14 +629,14 @@ Options[LehmannGreen] = {"Temperature" -> 0, "ChemicalPotential" -> 0, "Assumpti
    "UseSz" -> Automatic, "Steps" -> 200};
 (* H: a matrix on the whole space, a function sector -> matrix, or an expression of FermiWick (its matrix is built sector by sector) *)
 LehmannGreen[H_, sp_FockSpace, modes0_List, opts : OptionsPattern[]] := With[{h = (checkHamiltonian[H, sp]; matrixFunction[H, sp])},
-   withPotential[OptionValue["ChemicalPotential"]] @ Block[{$energyScale = relative[1, H, sp]}, If[AllTrue[modes0, MatchQ[#, _Integer | _c | _cDag] &], lehmannGreen[h, sp, modes0, opts],
+   withPotential[OptionValue["ChemicalPotential"]] @ Block[{$levelTolerance = relative[OptionValue["Tolerance"], H, sp]}, If[AllTrue[modes0, MatchQ[#, _Integer | _c | _cDag] &], lehmannGreen[h, sp, modes0, opts],
     (* linear combinations m_a = Sum_x U_ax c_x: G_ab = Sum_xy U_ax G_xy U_by^* *)
     Module[{combinations = modeTerms[LehmannGreen, sp, #] & /@ modes0, modes, U, g},
      modes = Union[Flatten[combinations[[All, All, 2]]]];
      U = Table[Total[Cases[m, {x_, mode} :> x]], {m, combinations}, {mode, modes}];
      g = lehmannGreen[h, sp, modes, opts];
      If[g === $Failed, $Failed, <|g, "Modes" -> modes0, "Residues" -> (U . # . Transpose[lehmannConj[U]] & /@ g["Residues"])|>]]]]];
-$energyScale = 1;
+$levelTolerance = None;
 matrixFunction[H_, sp_] := If[MatrixQ[H] || MatchQ[H, _Function | _Symbol], H,                       (* the expression is read once, and not for every sector *)
    With[{terms = fockTerms[sp, H]}, If[terms === {}, SparseArray[{}, {1, 1} #["Dimension"]], fockOperator[#, terms]] &]];
 (* the matrix on a sector with machine numbers from the start: with the symmetries the exact ones are sums of square roots *)
@@ -736,7 +736,7 @@ SpectralFunction[g_Association, omega_, eta_] := With[{weights = Tr /@ g["Residu
     With[{w = N[Re[weights]] N[eta]/Pi, p = N[Re[poles]], e2 = N[eta]^2}, (Total[w/((# - p)^2 + e2)] &) /@ N[omega]],
     Total[Re[weights] (eta/Pi)/((omega - poles)^2 + eta^2)]]];
 zeroMatrixQ[x_] := With[{f = Flatten[Normal[x]]}, If[VectorQ[f, NumericQ], Max[Abs[f], 0] < 10^-12, AllTrue[f, PossibleZeroQ]]];
-lehmannGreen[H_, sp_FockSpace, modes0_List, opts : OptionsPattern[LehmannGreen]] := Module[{m = sp["Count"], tol = OptionValue[LehmannGreen, {opts}, "Tolerance"] $energyScale, useSz, keys,
+lehmannGreen[H_, sp_FockSpace, modes0_List, opts : OptionsPattern[LehmannGreen]] := Module[{m = sp["Count"], tol = Replace[$levelTolerance, None :> OptionValue[LehmannGreen, {opts}, "Tolerance"]], useSz, keys,
     sec, block, eig, E0, gs, deg, spinOf, poles = {}, res = {}, modes = modeIndices[sp, modes0], isMatrix = MatrixQ[H], temp, mu, symbolic},
    If[! posModesOK[LehmannGreen, m, modes], Return[$Failed]];
    (* Sz sectors are used only if H conserves Sz (checked when H is a full-space matrix; a function H must conserve it,
@@ -945,7 +945,7 @@ GreenMatrix[g_Association, z_List] := GreenMatrix[g, #] & /@ z;
 GreenMatrix[g_Association, z_] := Total[MapThread[#2/(z - #1) &, {g["Poles"], g["Residues"]}]];
 
 (* the matrix of a quadratic Hamiltonian between the modes of a Green's function: h_ab = {[m_a, H0], m_b^+} *)
-LehmannSelfEnergy[g_Association, H0_, z_List] := With[{s = LehmannSelfEnergy[g, H0, frequency]}, If[s === $Failed, $Failed, (s /. frequency -> #) & /@ z]];
+LehmannSelfEnergy[g_Association, H0_, z_List] := With[{first = LehmannSelfEnergy[g, H0, First[z]]}, If[first === $Failed, $Failed, Prepend[Quiet[LehmannSelfEnergy[g, H0, #], LehmannSelfEnergy::coupled] & /@ Rest[z], first]]];
 LehmannSelfEnergy[g_Association, g0_Association, z_] := With[{s = Inverse[GreenMatrix[g0, z]] - Inverse[GreenMatrix[g, z]]}, If[MatrixQ[s, NumericQ], s, Simplify[s]]];     (* Dyson's equation *)
 LehmannSelfEnergy[g_Association, H0_, z_] := Module[{modes = g["Modes"], h, s},
    If[! FreeQ[modes, _Integer?(MemberQ[modes, #] &)], Message[LehmannSelfEnergy::modes]; Return[$Failed]];
@@ -1002,6 +1002,7 @@ levelTraces[d_, a_] := If[d["Numeric"], With[{v = Total[Conjugate[d["Vectors"]] 
    Simplify[Tr[lehmannProjector[d, #] . a]] & /@ Range[Length[d["Energies"]]]];
 
 ThermalExpectation[expr_, H_, sp_FockSpace, temp_, opts : OptionsPattern[]] := ThermalExpectation[expr, H, sp, temp, 0, opts];
+ThermalExpectation[expr_, H_, sp_FockSpace, temp_, mu_List, opts : OptionsPattern[]] := With[{r = ThermalExpectation[expr, H, sp, temp, #, opts] & /@ mu}, If[ListQ[temp], Transpose[r], r]];
 ThermalExpectation[expr_, H_, sp_FockSpace, temp_, mu : Except[_Rule | _RuleDelayed], opts : OptionsPattern[]] :=
   Module[{s = thermalStates[ThermalExpectation, H, sp, mu, {opts}], traces, at},
    traces = Table[Join @@ Table[With[{sector = s["Sector"][k]}, levelTraces[s["States"][k], FockMatrix[e, {sector, sector}]]], {k, s["Keys"]}], {e, Flatten[{expr}]}];
@@ -1021,6 +1022,7 @@ StructureFactor[O_, v_?VectorQ, target : (_FockSpace | _FockSector), q_, opts : 
 (* elsewhere: the averages of the products of two sites, and those of the operators if the connected part is wanted *)
 StructureFactor[O_, f_FockState, q_, opts : OptionsPattern[]] := pairAverages[O, First[f]["Sector"]["Space"]["Sites"], FockExpectation[#, f] & /@ # &, q, opts];
 StructureFactor[O_, g_GaussianState, sites_List, q_, opts : OptionsPattern[]] := pairAverages[O, sites, WickVEV[#, g] & /@ # &, q, opts];
+StructureFactor[O_, H_, sp_FockSpace, temp_, mu_List, q : Except[_Rule | _RuleDelayed], opts : OptionsPattern[]] := With[{r = StructureFactor[O, H, sp, temp, q, "ChemicalPotential" -> #, opts] & /@ mu}, If[ListQ[temp], Transpose[r], r]];
 StructureFactor[O_, H_, sp_FockSpace, temp_, mu : Except[_Rule | _RuleDelayed], q : Except[_Rule | _RuleDelayed], opts : OptionsPattern[]] := StructureFactor[O, H, sp, temp, q, "ChemicalPotential" -> mu, opts];
 StructureFactor[O_, H_, sp_FockSpace, temp_, q_, opts : OptionsPattern[]] := pairAverages[O, sp["Sites"], ThermalExpectation[#, H, sp, temp, OptionValue["ChemicalPotential"], Sequence @@ FilterRules[{opts}, Options[ThermalExpectation]]] &, q, opts];
 StructureFactor[O_, H_, s_FockSector, temp_, q_, opts : OptionsPattern[]] := pairAverages[O, s["Space"]["Sites"], ThermalExpectation[#, H, s, temp, Sequence @@ FilterRules[{opts}, Options[ThermalExpectation]]] &, q, opts];
@@ -1042,14 +1044,18 @@ lehmannConjugateOne[x_] := If[NumericQ[x] || ArrayQ[x, _, NumericQ], Conjugate[x
 (* chi_ab(z) = Sum_nm (w_n - w_m) <m|A_a|n>^* <m|A_b|n> / (z - (E_m - E_n)), and for a constant field also -(1/T) Sum over E_n = E_m of w_n <m|A_a|n>^* <m|A_b|n>, minus the product of the averages *)
 Options[LehmannResponse] = Options[LehmannGreen];
 LehmannResponse[H_, target_, operators_List, a___, "Temperature" -> temps_List, b___] := LehmannResponse[H, target, operators, a, "Temperature" -> #, b] & /@ temps;
-LehmannResponse[H_, sector_FockSector, operators_List, opts : OptionsPattern[]] := Module[{r, sp = sector["Space"], tol = relative[OptionValue["Tolerance"], H, sector], mu = OptionValue["ChemicalPotential"], change, shift},
+LehmannResponse[H_, sector_FockSector, operators_List, opts : OptionsPattern[]] := Module[{r, sp = sector["Space"], tol = relative[OptionValue["Tolerance"], H, sector], mu = OptionValue["ChemicalPotential"], change, shift, inside},
    If[! PossibleZeroQ[OptionValue["Temperature"]], Message[LehmannGreen::sector]; Return[$Failed]];
    r = excitations[LehmannResponse, H, sector, {fockTerms[sp, #] & /@ operators, fockTerms[sp, Dagger[#]] & /@ operators}, operators, OptionValue["Steps"], tol, OptionValue["ResidueCutoff"]];
    If[r === $Failed, Return[$Failed]];
    (* every level is reached by operators that change N by the same number *)
    change = If[# === {}, 0, opDeltaN[#[[1, 2]]]] & /@ (fockTerms[sp, #] & /@ operators); shift[a_] := mu change[[First[Ordering[Abs[a], -1]]]];
+   (* a degenerate ground level: the connected elements of the operators inside it *)
+   inside = If[r["Degeneracy"] == 1, 0, Module[{here = AllTrue[fockTerms[sp, #], Function[x, targetSector[parentOf[sector], x[[2]]] === parentOf[sector]]] & /@ operators, states = groundStates[H, sector], means},
+      means = MapThread[If[#2, Mean[Table[FockExpectation[#1, v, sector], {v, states}]], 0] &, {operators, here}];
+      (Total[Outer[Times, Conjugate[#], #] & /@ Pick[r["Amplitudes"][[1]], UnitStep[tol - Abs[r["Levels"][[1]]]], 1]] - Outer[Times, Conjugate[means], means]) Outer[Times, Boole[here], Boole[here]]]];
    withStatic[lehmannResult[sector, operators, r, r["Energy"] - mu Replace[sector["Constraints"]["N"], All -> 0], Join[r["Levels"][[1]] - shift /@ r["Amplitudes"][[1]], -r["Levels"][[2]] - shift /@ r["Amplitudes"][[2]]],
-     Join[Outer[Times, Conjugate[#], #] & /@ r["Amplitudes"][[1]], -Outer[Times, #, Conjugate[#]] & /@ r["Amplitudes"][[2]]], tol, OptionValue["ResidueCutoff"]], tol, 0, 0]];
+     Join[Outer[Times, Conjugate[#], #] & /@ r["Amplitudes"][[1]], -Outer[Times, #, Conjugate[#]] & /@ r["Amplitudes"][[2]]], tol, OptionValue["ResidueCutoff"]], tol, 0, inside]];
 LehmannResponse::empty = LehmannGreen::empty;
 LehmannResponse::mixed = "The operator `1` leads to several sectors. On a space give \"UseSz\" -> False, if it mixes the spins as Sx; in place of a sector with fixed \"Sz\" take the one without.";
 (* The poles at zero cancel when an operator acts inside a level, and are dropped; one is left when it leads to another state of the same energy, as S^- in a doublet. At T = 0 the response to a constant
@@ -1084,15 +1090,15 @@ LehmannResponse[H_, sp_FockSpace, operators_List, opts : OptionsPattern[]] :=
          x0 = Join @@ MapThread[ConstantArray, {w0, d0["Mult"]}]; x1 = Join @@ MapThread[ConstantArray, {w1, d1["Mult"]}];
          amplitudes = Flatten[Conjugate[d1["Vectors"]] . (# . Transpose[d0["Vectors"]])] & /@ m;
          difference = Flatten[Outer[Subtract, e1, e0]]; w = Flatten[Outer[Subtract, -x1, -x0]]; same = UnitStep[tol - Abs[difference]];
-         With[{x = same Flatten[ConstantArray[x0, Length[e1]]]}, With[{inside = Outer[Total[x Conjugate[#1] #2] &, amplitudes, amplitudes, 1]}, If[zeroT, curie[[members, members]] += inside, elastic[[members, members]] -= inside/temp]];
+         With[{x = If[KeyExistsQ[weight, k] && KeyExistsQ[weight, to], same, 0] Flatten[ConstantArray[x0, Length[e1]]]}, With[{inside = Outer[Total[x Conjugate[#1] #2] &, amplitudes, amplitudes, 1]}, If[zeroT, curie[[members, members]] += inside, elastic[[members, members]] -= inside/temp]];
           If[to === k, means[[members]] += Total[(x0 # &) /@ (Diagonal[ArrayReshape[#, {Length[e1], Length[e0]}]] & /@ amplitudes), {2}]]];
-         keep = Pick[Range[Length[w]], UnitStep[10^-5 cutoff - (1 - same) Abs[w] Total[Abs[amplitudes]^2]], 0];
+         keep = Pick[Range[Length[w]], UnitStep[10^-5 cutoff - Abs[w] Total[Abs[amplitudes]^2]], 0];
          If[keep =!= {}, r = ConstantArray[0. I, {Length[keep], n, n}];
           Do[r[[All, members[[i]], members[[j]]]] = w[[keep]] Conjugate[amplitudes[[i, keep]]] amplitudes[[j, keep]], {i, Length[members]}, {j, Length[members]}];
           poles = Join[poles, difference[[keep]]]; residues = Join[residues, r]]],
         m = Normal /@ m;
         Do[r = Table[Tr[lehmannProjector[d0, i] . lehmannConj[Transpose[x]] . lehmannProjector[d1, j] . y], {x, m}, {y, m}];
-         If[lehmannZeroQ[Simplify[d1["Energies"][[j]] - d0["Energies"][[i]], assum]], If[zeroT, curie[[members, members]] += w0[[i]] r, elastic[[members, members]] -= w0[[i]] r/temp],
+         If[KeyExistsQ[weight, k] && KeyExistsQ[weight, to] && lehmannZeroQ[Simplify[d1["Energies"][[j]] - d0["Energies"][[i]], assum]], If[zeroT, curie[[members, members]] += w0[[i]] r, elastic[[members, members]] -= w0[[i]] r/temp],
           If[! AllTrue[Flatten[r], PossibleZeroQ], AppendTo[poles, d1["Energies"][[j]] - d0["Energies"][[i]]]; AppendTo[residues, ReplacePart[ConstantArray[0, {n, n}], Flatten[Table[{members[[a]], members[[b]]} -> (w0[[i]] - w1[[j]]) r[[a, b]], {a, Length[members]}, {b, Length[members]}]]]]]],
          {i, Length[d0["Energies"]]}, {j, Length[d1["Energies"]]}];
         If[to === k, means[[members]] += (w0 . levelTraces[d0, #] &) /@ m]]]], {shift, Union[shifts]}, {k, Union[s["Keys"], Select[If[s["UseSz"], # - shift, {#[[1]] - shift[[1]], All}] & /@ s["Keys"], valid]]}];
@@ -1115,19 +1121,20 @@ gatheredPoles[poles_, residues_, assum_, tol_, cutoff_] := Module[{o, p, r, ends
 Options[Conductivity] = Join[Options[LehmannResponse], {"Period" -> Automatic, "Volume" -> Automatic}];
 Conductivity[H_, target_, x_, a___, "Temperature" -> temps_List, b___] := Conductivity[H, target, x, a, "Temperature" -> #, b] & /@ temps;
 Conductivity[H_, target : (_FockSpace | _FockSector), x : Except[_Rule | _RuleDelayed], opts : OptionsPattern[]] :=
-  Module[{directions = Flatten[{x}], periods = OptionValue["Period"], sp = spaceOf[target], volume = OptionValue["Volume"], currents, mass, response, p, r, d, states, n},
+  Module[{directions = Flatten[{x}], periods = OptionValue["Period"], sp = spaceOf[target], volume = OptionValue["Volume"], currents, mass, response, p, r, d, states, n, scale},
    n = Length[directions]; If[! ListQ[periods], periods = ConstantArray[periods, n]]; If[volume === Automatic, volume = Length[sp["Sites"]]];
    currents = Table[CurrentOperator[H, directions[[i]], "Period" -> periods[[i]]], {i, n}]; periods = periods /. Automatic -> None; mass = Table[CurrentOperator[H, directions[[{i, j}]], "Period" -> periods[[{i, j}]]], {i, n}, {j, n}];
    If[! FreeQ[{currents, mass}, $Failed], Return[$Failed]];
-   response = LehmannResponse[H, target, currents, Sequence @@ FilterRules[{opts}, Options[LehmannResponse]]]; If[response === $Failed, Return[$Failed]];
+   scale = scaleOf[H, target];                                      (* the residues go as its square: the cutoff is for operators of order one *)
+   response = LehmannResponse[H, target, currents/scale, Sequence @@ FilterRules[{opts}, Options[LehmannResponse]]]; If[response === $Failed, Return[$Failed]];
    mass = If[Head[target] === FockSpace, ArrayReshape[ThermalExpectation[Flatten[mass], H, sp, OptionValue["Temperature"], OptionValue["ChemicalPotential"], Sequence @@ FilterRules[{opts}, Options[ThermalExpectation]]], {n, n}],
      states = groundStates[H, target]; Map[Mean[Table[FockExpectation[#, v, target], {v, states}]] &, mass, {2}]];
-   p = response["Poles"]; r = response["Residues"]/volume; d = mass/volume - Total[r/p]; d = If[MatrixQ[d, NumericQ], Chop[d], Simplify[d, OptionValue["Assumptions"]]];
+   p = response["Poles"]; r = scale^2 response["Residues"]/volume; d = mass/volume - Total[r/p]; d = If[MatrixQ[d, NumericQ], scale Chop[d/scale], Simplify[d, OptionValue["Assumptions"]]];
    <|KeyTake[response, {"Temperature", "GroundEnergy", "GroundSectors", "Degeneracy"}], "Modes" -> directions, "DrudeWeight" -> If[ListQ[x], d, d[[1, 1]]],
     If[n == 2, "HallConductivity" -> With[{q = Total[(r[[All, 1, 2]] - r[[All, 2, 1]])/p^2]}, If[NumericQ[q], Chop[N[-I Pi q]], Simplify[-I Pi q]]], Nothing],
     "Poles" -> Prepend[p, 0], "Residues" -> Prepend[r/p, d]|>];
 groundStates[H_, sector_] := If[sector["Dimension"] > $FockDenseLimit || largeQ[sector], LowestStates[H, sector, 1][[2]],
-   With[{l = LowestStates[numericMatrix[H, sector], sector["Dimension"]]}, Pick[l[[2]], UnitStep[l[[1]] - First[l[[1]]] - 10^-9], 0]]];
+   With[{l = LowestStates[numericMatrix[H, sector], sector["Dimension"]]}, Pick[l[[2]], UnitStep[l[[1]] - First[l[[1]]] - relative[10^-9, H, sector]], 0]]];
 
 (* ================================================================= effective Hamiltonians ================================================ *)
 (* H = U h + V, with h diagonal in the occupations. P: the states of the lowest level e0 of h, among those with the given number of electrons; Q: the others.
@@ -1474,13 +1481,18 @@ normalStrings[terms_] := Module[{done = {}, left = terms, x, ops, i}, While[left
      ops[[i]] == ops[[i + 1]], Null,
      True, PrependTo[left, {-x, ReplacePart[ops, {i -> ops[[i + 1]], i + 1 -> ops[[i]]}]}]; If[ops[[i]] == -ops[[i + 1]], PrependTo[left, {x, Delete[ops, {{i}, {i + 1}}]}]]]]; Merge[done, Total]];
 inOrderQ[a_, b_] := If[a > 0, b < 0 || a < b, b < 0 && a > b];
-(* the tolerance on the energies is in units of the largest number in H, whatever its unit is *)
-relative[tolerance_, H_, target_] := tolerance With[{x = Which[MatrixQ[H], Flatten[N[Normal[H]]], MatchQ[H, _Function | _Symbol], {}, True, N[fockTerms[spaceOf[target], H][[All, 1]]]]}, With[{m = Max[Abs[Select[x, NumericQ]], 0]}, If[m > 0, m, 1]]];
+(* The tolerance on the energies follows the unit of H: it is in units of its smallest coefficient, below an exchange 4 t^2/U, but above the rounding, 10^-13 of the largest one. Coefficients that are only rounding are left out *)
+coefficients[H_, target_] := With[{x = Which[MatrixQ[H], Flatten[N[Normal[H]]], MatchQ[H, _Function | _Symbol], {}, True, N[Cases[fockTerms[spaceOf[target], H], {k_, {__}} :> k]]]}, With[{a = Abs[Select[x, NumericQ]]}, Select[a, # > 10^-12 Max[a] &]]];
+scaleOf[H_, target_] := Max[Replace[coefficients[H, target], {} -> {1}]];
+relative[tolerance_, H_, target_] := With[{a = Replace[coefficients[H, target], {} -> {1}]}, Max[tolerance Min[a], 10^-13 Max[a]]];
 (* A Hamiltonian given as an expression: is it Hermitian, and does it keep the constraints of the sector? A term that led out of it would be dropped without a word. The strings of its two halves are compared
    in normal order, with the symbols real. *)
-checkHamiltonian[H_, target_] := If[! MatrixQ[H] && ! MatchQ[H, _Function | _Symbol], Module[{sp = spaceOf[target], terms, strings, zeroQ, cs},
+checkHamiltonian[H_, target_] := If[! MatrixQ[H] && ! MatchQ[H, _Function | _Symbol], Module[{sp = spaceOf[target], terms, strings, zeroQ, cs, complex, conjugate, marked},
     terms = fockTerms[sp, H]; strings = nonzero[normalStrings[terms]]; zeroQ = If[NumericQ[#], Abs[N[#]] < 10.^-9, PossibleZeroQ[#]] &;
-    If[! AllTrue[Merge[{strings, -normalStrings[{lehmannConj[#1], -Reverse[#2]} & @@@ terms]}, Total], zeroQ], Message[FockSector::hermitian]; Throw[$Failed, fwFail]];
+    (* a symbol is real, unless H has its conjugate too *)
+    complex = Union[Cases[terms[[All, 1]], Conjugate[a_] :> a, {0, Infinity}]];
+    conjugate[x_] := lehmannConj[x] /. Join[Conjugate[#] -> marked[#] & /@ complex, # -> Conjugate[#] & /@ complex] /. marked[a_] :> a;
+    If[! AllTrue[Merge[{strings, -normalStrings[{conjugate[#1], -Reverse[#2]} & @@@ terms]}, Total], zeroQ], Message[FockSector::hermitian]; Throw[$Failed, fwFail]];
     If[! FockSectorQ[target] && ! AllTrue[Keys[strings], opDeltaN[#] == 0 &], Message[FockSpace::number]; Throw[$Failed, fwFail]];
     If[FockSectorQ[target], cs = target["Constraints"];
      If[! AllTrue[Keys[strings], (cs["N"] === All || opDeltaN[#] == 0) && (cs["Sz"] === All || opDeltaSz[sp, #] == 0) && AllTrue[cs["Counts"], Function[k, Total[Sign[Select[#, Function[o, MemberQ[k[[1]], Abs[o]]]]]] == 0]] &],

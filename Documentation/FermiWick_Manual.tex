@@ -360,7 +360,7 @@ is the number of steps; a smaller broadening asks for more. In a sector with sym
 has one pole, at $-2\cos(\pi/3)$:}
 \example{lehmannsector}
 \fncont{Other options: \texttt{"N"} (the particle numbers that carry weight, \texttt{All}), \texttt{"UseSz"} (sectors of $S^z$
-when $H$ conserves it, \texttt{Automatic}), \texttt{"Tolerance"} ($10^{-9}$: energies closer than this are one level),
+when $H$ conserves it, \texttt{Automatic}), \texttt{"Tolerance"} ($10^{-9}$: energies closer than this, in units of the smallest coefficient of $H$, are one level),
 \texttt{"ResidueCutoff"} ($10^{-12}$).}
 \fnentry{LehmannCorrelation}{\fn{LehmannCorrelation[H, sector, \{A1, \dots\}]} is the dynamical correlation function of any operators in the ground state of a sector at zero temperature,
 $C_{ab}(z)=\langle A_a^\dagger\,(z-H+E_0)^{-1}A_b\rangle$, in the form of \fn{LehmannGreen}: the poles are the energies $E_n-E_0$ of the states that the operators excite. With \fn{SpectralFunction} it is

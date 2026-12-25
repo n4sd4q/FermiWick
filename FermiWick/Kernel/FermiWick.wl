@@ -897,7 +897,10 @@ GaussianState[h_, opts : OptionsPattern[]] /; ! MatchQ[h, _List | _String | _Ass
    matrix = BdGMatrix[h, modes];
    Which[matrix === $Failed, $Failed,
     ! MatrixQ[matrix, NumericQ], Message[GaussianState::numeric]; $Failed,
+    ! iHermitianMatrixQ[matrix], Message[GaussianState::hermitian]; $Failed,
     True, With[{d = iDiagonalize[matrix]}, iStateOf[iFermiMatrix[d, OptionValue[GaussianState, {opts}, "Temperature"]], modes, d[[1]]]]]];
+iHermitianMatrixQ[matrix_] := With[{m = N[matrix]}, Max[Abs[m - ConjugateTranspose[m]]] <= 10^-9 Max[Abs[m]]];
+GaussianState::hermitian = "The Hamiltonian is not Hermitian: a hopping, for instance, needs its conjugate, as PlusHC gives.";
 iDiagonalize[matrix_] := Eigensystem[N[(matrix + ConjugateTranspose[matrix])/2]];
 (*the modes of zero energy are half filled at T = 0 too: the mixture of the two states of each pair*)
 iFermiMatrix[{energies_, vectors_}, temperature_] := With[{small = 10^-10 Max[Abs[energies], 1]},
@@ -930,6 +933,7 @@ SelfConsistentState[H_, start_, OptionsPattern[]] :=
      mean = None; matrix = fixed + ArrayReshape[map . Flatten[First[state]["Correlations"]], {2, 2} Length[modes]],
      mean = free + MeanField[interaction, state]; matrix = BdGMatrix[mean, modes]];
     If[! MatrixQ[matrix, NumericQ], Message[GaussianState::numeric]; Return[$Failed, Module]];
+    If[steps == 1 && ! iHermitianMatrixQ[matrix], Message[GaussianState::hermitian]; Return[$Failed, Module]];
     d = iDiagonalize[matrix];
     With[{new = iFermiMatrix[d, T]},
      change = If[steps == 1, Infinity, Max[Abs[new - g]]];

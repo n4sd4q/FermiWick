@@ -106,7 +106,7 @@ Round[Table[StructureFactor[O, ground, half, momenta, "Connected" -> True], {O, 
 The spins are correlated at $q=\pi$. The charge hardly fluctuates, and its structure factor vanishes for $q\to0$ as $q^2$, as in an insulator; in a metal it is linear in $q$, for free electrons $2|q|/2\pi$. At a temperature `StructureFactor[O, H, space, T, μ, q]` is
 an average over the ensemble, and `StructureFactor[O, state, sites, q]` is that of a Gaussian state, for instance of a mean field. The static response is another quantity: only at high temperature is it $S(q)/T$. The dynamical structure factor, which
 has the energies of the excitations too, is given by [`LehmannCorrelation`](Exact-Diagonalisation.md#the-dynamical-structure-factor) in the ground state; at a temperature it follows from the response, by the fluctuation–dissipation theorem:
-$S(q,\omega)=-\mathrm{Im}\thinspace\chi(q,\omega)/\pi(1-e^{-\omega/T})$.
+$S(q,\omega)=-\mathrm{Im}\thinspace\chi(q,\omega)/\pi(1-e^{-\omega/T})$ for $\omega\ne0$; at $\omega=0$ a cluster has also an elastic line, of weight $T$ times Curie's term.
 
 ## Current and conductivity
 
