@@ -100,7 +100,7 @@ def light():
     half, doped = data("light"); w = np.arange(241) * 0.05
     p = Panel((0, 0), (10.5, 5.6), (0, 12), (-0.08, 4.7))
     p.line(w, doped, "accent!60, line width=0.8pt"); p.line(w, half, "black, line width=0.8pt")
-    p.ticks([(v, "$%d$" % v) for v in (0, 4, 8, 12)], [(v, "$%s$" % v) for v in (0, 2, 4)]); p.labels(r"$\omega/t$", r"$\mathrm{Re}\,\sigma(\omega)\ \ [e^2/\hbar]$")
+    p.ticks([(v, "$%d$" % v) for v in (0, 4, 8, 12)], [(v, "$%s$" % v) for v in (0, 2, 4)]); p.labels(r"$\omega/t$", r"$\mathrm{Re}\,\sigma(\omega)\ \ [e^2a/\hbar]$")
     p.text(5.95, 1.25, "half filled", "black"); p.text(0.45, 4.1, "two holes", "accent!70, anchor=west")
     write("light", p)
 

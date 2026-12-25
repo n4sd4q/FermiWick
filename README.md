@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/n4sd4q/FermiWick/releases/latest"><img src="https://img.shields.io/github/v/release/n4sd4q/FermiWick?label=release&color=8A2880" alt="latest release"></a>
   <img src="https://img.shields.io/badge/Mathematica-13.0%2B-8A2880" alt="Mathematica 13.0 or later">
-  <a href="Tests/RunTests.txt"><img src="https://img.shields.io/badge/tests-187%20passed-2E7D32" alt="187 tests passed"></a>
+  <a href="Tests/RunTests.txt"><img src="https://img.shields.io/badge/tests-202%20passed-2E7D32" alt="202 tests passed"></a>
   <a href="https://github.com/n4sd4q/FermiWick/actions/workflows/consistency.yml"><img src="https://github.com/n4sd4q/FermiWick/actions/workflows/consistency.yml/badge.svg" alt="consistency check"></a>
   <img src="https://img.shields.io/badge/license-GPL--3.0--or--later-8A2880" alt="GNU GPL v3 or later">
 </p>

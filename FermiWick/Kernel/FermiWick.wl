@@ -175,8 +175,8 @@ Subscript[\[CurlyPhi], b, a] = -Subscript[\[CurlyPhi], a, b].";
 DefineFlux::usage = "DefineFlux[\[CurlyPhi], {i, j, k, ...}, \[CapitalPhi]] makes the sum of the phases around the oriented loop i\[Rule]j\[Rule]k\[Rule]...\[Rule]i equal to \[CapitalPhi], \
 eliminating one free phase (gauge fixing). It can be called for several loops, with common sides.";
 CurrentOperator::usage = "CurrentOperator[H, x] is the current of the electrons along a direction, for the Hamiltonian H of a finite cluster: the derivative of H with respect to a uniform vector potential along the \
-direction, which on an open cluster is i[H, X], X = \[CapitalSigma]_i x(i) n_i. x is a function of the site, its coordinate: Identity for the sites of a chain, First for sites {x, y}. CurrentOperator[H, {x, y}] is the derivative of \
-the current along x with respect to a vector potential along y; its average is the density divided by the mass. On a periodic cluster \"Period\" -> L gives the length along the direction (a list, for more than \
+direction, which on an open cluster is i[H, X], X = \[CapitalSigma]_i x(i) n_i. x is a function of the site, its coordinate: Identity for the sites of a chain, First for sites {x, y} (on a periodic cluster a coordinate along a side of the cluster). CurrentOperator[H, {x, y}] is the derivative of \
+the current along x with respect to a vector potential along y; its average is the density divided by the mass. A periodic cluster needs \"Period\" -> L, the length along the direction (a list, with None for an open direction, for more than \
 one), and every electron goes the shortest way. The charge is not included: the electric current is -e times this one.";
 
 DefineOperator::nokey = "No characteristic term of `1` involves all its sites: the operator is expanded but not recognized.";
@@ -529,7 +529,7 @@ iDefinedHermitianQ[h_] := iDefinedHermitianQ[h] =
     AllTrue[Values[OperatorCoefficients[iDag[NormalOrder[d], {}] - d]], Simplify[#] === 0 &]];
 Dagger[expr_, OptionsPattern[]] := iDag[expr, OptionValue["Complex"]];
 PlusHC[expr_, opts : OptionsPattern[Dagger]] := expr + Dagger[expr, opts];
-HermitianOperatorQ[expr_, opts : OptionsPattern[Dagger]] := AllTrue[Values[OperatorCoefficients[expr - Dagger[expr, opts]]], Simplify[#] === 0 &];
+HermitianOperatorQ[expr_, opts : OptionsPattern[Dagger]] := AllTrue[Values[OperatorCoefficients[expr - Dagger[expr, opts]]], TrueQ[Simplify[Chop[#]] == 0] &];
 
 (* ========================================================================================== *)
 (*  3. Deltas                                                                                 *)
@@ -915,15 +915,20 @@ iMatrixContraction[g_, index_, n_][x_, y_] := Which[
 Options[SelfConsistentState] = {"Temperature" -> 0, "Modes" -> Automatic, "Mixing" -> 1/2, "Tolerance" -> 10^-8, "MaxIterations" -> 1000};
 SelfConsistentState[H_, start_, OptionsPattern[]] :=
   Module[{modes = Replace[OptionValue["Modes"], Automatic :> iModesOfHamiltonian[H]], T = OptionValue["Temperature"], mix = OptionValue["Mixing"], terms, free, interaction,
-    state, g, change = Infinity, steps = 0, d, matrix, mean},
+    state, previous, g, change = Infinity, steps = 0, d, matrix, mean = None, map = None, fixed},
    terms = iTermList[NormalOrder[H]];
    {free, interaction} = Total[#1 iNCM[#2] & @@@ #] & /@ {Select[terms, Length[#[[2]]] <= 2 &], Select[terms, Length[#[[2]]] > 2 &]};
    state = If[Head[start] === GaussianState, start, GaussianState[start, "Modes" -> modes]];
    If[state === $Failed, Return[$Failed]];
+   (*with numbers and products of four operators the mean field is a linear function of the contractions, found once*)
+   If[AllTrue[terms, NumericQ[N[#[[1]]]] &] && AllTrue[terms, MemberQ[{0, 2, 4}, Length[#[[2]]]] &] && SubsetQ[modes, DeleteDuplicates[c @@@ Flatten[terms[[All, 2]]]]],
+    fixed = N[BdGMatrix[free, modes]]; map = iMeanFieldMap[Select[terms, Length[#[[2]]] == 4 &], modes]];
    While[change > OptionValue["Tolerance"] && steps < OptionValue["MaxIterations"],
     steps++;
-    mean = free + MeanField[interaction, state];
-    matrix = BdGMatrix[mean, modes];
+    previous = state;
+    If[map =!= None && ListQ[Lookup[First[state], "Correlations", None]] && First[state]["Modes"] === modes,
+     mean = None; matrix = fixed + ArrayReshape[map . Flatten[First[state]["Correlations"]], {2, 2} Length[modes]],
+     mean = free + MeanField[interaction, state]; matrix = BdGMatrix[mean, modes]];
     If[! MatrixQ[matrix, NumericQ], Message[GaussianState::numeric]; Return[$Failed, Module]];
     d = iDiagonalize[matrix];
     With[{new = iFermiMatrix[d, T]},
@@ -931,7 +936,15 @@ SelfConsistentState[H_, start_, OptionsPattern[]] :=
      g = If[steps == 1, new, mix new + (1 - mix) g]];
     state = iStateOf[g, modes, d[[1]]]];
    If[change > OptionValue["Tolerance"], Message[SelfConsistentState::steps, change, steps]];
+   If[mean === None, mean = free + MeanField[interaction, previous]];
    GaussianState[Append[First[state], {"MeanField" -> mean, "Description" -> "self-consistent, " <> ToString[Length[modes]] <> " modes"}]]];
+
+(*The matrix M of the mean field of k O1 ** O2 ** O3 ** O4 is linear in the matrix of the contractions, <x y> = g[[right[y], left[x]]]: two operators stay out in every way, and give an element of M and its opposite (BdGMatrix); both matrices are flattened*)
+iMeanFieldMap[terms_, modes_] := Module[{n = Length[modes], index = AssociationThread[modes, Range[Length[modes]]], left, right, entries, pairs = Subsets[Range[4], {2}]},
+   {left, right} = {iNambuLeft[index, n], iNambuRight[index, n]};
+   entries = Flatten[Table[With[{o = term[[2]], k = N[term[[1]]] (-1)^(p[[1]] + p[[2]] + 1)}, With[{x = o[[p[[1]]]], y = o[[p[[2]]]], rest = Delete[o, List /@ p]},
+        With[{column = (right[rest[[2]]] - 1) 2 n + left[rest[[1]]]}, {{(left[x] - 1) 2 n + right[y], column} -> k, {(left[y] - 1) 2 n + right[x], column} -> -k}]]], {term, terms}, {p, pairs}], 2];
+   SparseArray[Normal[GroupBy[entries, First -> Last, Total]], {4 n^2, 4 n^2}]];
 
 SetOptions[FullSimplify, ExcludedForms -> _NonCommutativeMultiply];
 
@@ -1215,23 +1228,34 @@ DefinePeierlsHopping[amp_Symbol, phase_Symbol] := (
    {amp, phase});
 
 (*The current: with a vector potential A a product of operators that moves the electrons by a total distance d gets the phase E^(-I A d) (k -> k + A), and every derivative with respect to A a factor -I d*)
-Options[CurrentOperator] = {"Period" -> None};
+Options[CurrentOperator] = {"Period" -> Automatic};
 CurrentOperator[H_, x : Except[_Rule | _RuleDelayed], opts : OptionsPattern[]] :=
   Module[{directions = Flatten[{x}], periods = OptionValue["Period"]},
    If[! ListQ[periods], periods = ConstantArray[periods, Length[directions]]];
    If[Length[periods] =!= Length[directions], Message[CurrentOperator::period, Length[directions]]; Return[$Failed]];
+   Do[If[periods[[k]] === Automatic, iWarnPeriod[H, directions[[k]]]; periods[[k]] = None], {k, Length[directions]}];
    Catch[NormalOrder[Total[#[[1]] Product[-I iDistance[#[[2]], directions[[k]], periods[[k]]], {k, Length[directions]}] iNCM[#[[2]]] & /@
        DeleteCases[iTermList[ToLadderBasis[H]], {_, {}}]]], iDistance]];
-(*how far the electrons go: the sites where they are created and those where they are destroyed, without the ones in common; on a periodic cluster they are taken in pairs, each by the shortest way*)
-iDistance[ops_, x_, period_] := Module[{to = iSiteOf /@ Cases[ops, _cDag], from = iSiteOf /@ Cases[ops, _c], common},
+(*how far the electrons go: on a periodic cluster they are taken in pairs, a mode where one is created and a mode where one is destroyed, each by the shortest way; the modes in common stay out, and among the pairs that keep the spin (and the other labels) those with the
+  shortest total way are taken, so that the order of the operators does not matter*)
+iDistance[ops_, x_, period_] := Module[{to = List @@@ Cases[ops, _cDag], from = List @@@ Cases[ops, _c], site, other, ways, best},
    If[Length[to] =!= Length[from], Message[CurrentOperator::charge, iNCM[ops]]; Throw[$Failed, iDistance]];
-   Do[If[MemberQ[from, s], from = Delete[from, First[Position[from, s, {1}]]]; to = Delete[to, First[Position[to, s, {1}]]]], {s, to}];
-   If[period === None, Total[x /@ to] - Total[x /@ from],
-    Total[MapThread[With[{d = Mod[x[#1] - x[#2], period, -period/2]},
-        If[TrueQ[d == -period/2], Message[CurrentOperator::half, iNCM[ops], period]; Throw[$Failed, iDistance]]; d] &, {to, from}]]]];
+   Do[If[MemberQ[from, m], from = Delete[from, First[Position[from, m, {1}]]]; to = Delete[to, First[Position[to, m, {1}]]]], {m, to}];
+   site[m_] := iSiteOf[c @@ m]; other[m_] := With[{q = iSitePos[Length[m]]}, If[q === None, m, Delete[m, q]]];
+   If[period === None, Return[Total[x /@ site /@ to] - Total[x /@ site /@ from]]]; If[to === {}, Return[0]];
+   ways = Table[With[{d = MapThread[Mod[x[site[#1]] - x[site[#2]], period, -period/2] &, {to, p}]}, {Count[MapThread[other[#1] === other[#2] &, {to, p}], False], Total[Abs[d]], d}], {p, Permutations[from]}];
+   best = Select[ways, #[[;; 2]] === First[Sort[ways[[All, ;; 2]]]] &];
+   If[AnyTrue[Flatten[best[[All, 3]]], TrueQ[# == -period/2] &] || Length[Union[Total /@ best[[All, 3]]]] > 1, Message[CurrentOperator::half, iNCM[ops], period]; Throw[$Failed, iDistance]];
+   Total[best[[1, 3]]]];
+(*without "Period": a hop from one end of the cluster to the other, among shorter ones, is almost certainly the bond that closes a periodic cluster*)
+iWarnPeriod[H_, x_] := Module[{hops = Cases[iTermList[ToLadderBasis[H]][[All, 2]], {_cDag, _c}], d, sites},
+   sites = x /@ DeleteMissing[DeleteDuplicates[iSiteOf /@ Flatten[hops]]]; If[! VectorQ[sites, NumericQ] || sites === {}, Return[]];
+   d = Union[Abs[x[iSiteOf[#[[1]]]] - x[iSiteOf[#[[2]]]]] & /@ hops]; d = DeleteCases[d, 0 | 0.];
+   If[Length[d] > 1 && Last[d] == Max[sites] - Min[sites] && Last[d] > 2 First[d] - 1/2, Message[CurrentOperator::ends, Last[d], Last[d] + First[d]]]];
+CurrentOperator::ends = "An electron hops from one end of the cluster to the other, by `1`. If the cluster is periodic give its length, \"Period\" -> `2`; if it is not, \"Period\" -> None takes this message away.";
 CurrentOperator::period = "\"Period\" is None, a length, or a list of `1`, one for each coordinate.";
 CurrentOperator::charge = "`1` does not conserve the number of electrons.";
-CurrentOperator::half = "In `1` an electron moves by half of the period `2`: both ways are as long, and the current is not defined.";
+CurrentOperator::half = "In `1` the electrons can go two ways as long on a cluster of period `2`, for instance by half of it: the current is not defined.";
 
 DefineFlux[phase_Symbol, loop_List, flux_] /; Length[loop] >= 3 :=
   Module[{links, sum, cand, coef, val},

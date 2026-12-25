@@ -292,3 +292,4 @@ VerificationTest[GaussianState[t PlusHC[cDag[1] ** c[2]]], $Failed, {GaussianSta
 VerificationTest[DefineOperator[majorana, 1, Function[j, c[j] + cDag[j]]]; NormalOrder[majorana[1] ** majorana[1]], 1, TestID -> "a defined operator without a display"]
 VerificationTest[FreeQ[ToSpinChargeBasis[ToLadderBasis[0.362574 SdotS[1, 2]]], SpOp | SzOp], True, TestID -> "recognition with approximate coefficients"]
 VerificationTest[StringLength[ToString[cDag[1, SpinUp] ** c[2, SpinUp]]] < 100 && FreeQ[ToBoxes[cDag[1, SpinUp] ** c[2, SpinUp]], "**"], True, TestID -> "a product in the text of a message, and typeset"]
+VerificationTest[{HermitianOperatorQ[0.8 PlusHC[cDag[1, up] ** c[2, up]]], HermitianOperatorQ[N[0.3 PlusHC[E^(0.7 I) cDag[1, up] ** c[2, up]]]], HermitianOperatorQ[0.8 cDag[1, up] ** c[2, up]]}, {True, True, False}, TestID -> "HermitianOperatorQ with decimal numbers"]
