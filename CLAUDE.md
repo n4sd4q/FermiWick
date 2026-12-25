@@ -16,8 +16,8 @@ which is not versioned.
   The exact checks of the symbolic engine use `FockMatrix`; the Jordan–Wigner construction is written out once, in the
   first test of `Fock.wlt`.
 - `Showcase/` and `Documentation/` — LaTeX sources; the examples (`examples.wl`, blocks `(* ::Example:: name *)`) are run
-  by `Development/run_examples.wl`, which writes `examples/NAME.wl` (code) and `NAME.tex`/`NAME.txt` (output). The showcase begins with nine problems, those of the
-  website: `Showcase/problems.wl` (each in a new session; the numbers of a figure in `examples/NAME.dat`), drawn by `Showcase/make_figures.py` in `Showcase/figures/`
+  by `Development/run_examples.wl`, which writes `examples/NAME.wl` (code) and `NAME.tex`/`NAME.txt` (output). The showcase begins with eight problems, most of them on the
+  website too: `Showcase/problems.wl` (each in a new session; the numbers of a figure in `examples/NAME.dat`), drawn by `Showcase/make_figures.py` in `Showcase/figures/`
   (the spectral function from the data of the website, in the repository of the common site).
   `Showcase/build_pdf.sh`, `Documentation/build_manual.sh` compute the examples and typeset. Common style:
   `Development/style.tex` (on `n4sd4q.sty`, the Orchid colours of the palette). Logo: `Logo/` (SVG, flat: the drawing on the

@@ -30,6 +30,7 @@
   listing file={examples/#1.txt}, listing options={style=plainoutput}}}{\exmissing{#1}}}
 \newcommand{\example}[1]{\excode{#1}\IfFileExists{examples/#1.tex}{\exformula{#1}}{\IfFileExists{examples/#1.txt}{\extext{#1}}{}}}
 
-% the figure of an example, drawn from its numbers (Showcase/make_figures.py)
+% the figure of an example, drawn from its numbers (Showcase/make_figures.py), as its output or, \exdrawing, apart from the input
+\newcommand{\exdrawing}[1]{\par\medskip\begin{center}\IfFileExists{figures/#1.tex}{\input{figures/#1.tex}}{\exmissing{#1}}\end{center}\medskip}
 \newcommand{\exfigure}[1]{\begin{exoutput}\centering\IfFileExists{figures/#1.tex}{\input{figures/#1.tex}}{\exmissing{#1}}\end{exoutput}}
 \newcommand{\extypeset}[1]{\begin{exoutput}\centering\small\IfFileExists{examples/#1_typeset.tex}{$\displaystyle\input{examples/#1_typeset.tex}$}{\exmissing{#1}}\end{exoutput}}

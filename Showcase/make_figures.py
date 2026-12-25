@@ -83,15 +83,15 @@ def stripes():
 
 def heat():
     values = data("heat"); T = 10 ** (np.arange(51) * 0.05 - 1.5); x = np.log10(T)
-    left = Panel((0, 0), (6.3, 4.6), (-1.5, 1), (-0.015, 0.72)); right = Panel((8.1, 0), (6.3, 4.6), (-1.5, 1), (-0.035, 1.55))
-    styles = {4: "accent!55", 8: "accent", 12: "black"}
-    for v, u in zip(values, (4, 8, 12)):
+    left = Panel((0, 0), (6.3, 4.6), (-1.5, 1), (-0.012, 0.5)); right = Panel((8.1, 0), (6.3, 4.6), (-1.5, 1), (-0.035, 1.55))
+    styles = {8: "accent!55", 12: "accent", 16: "black"}
+    for v, u in zip(values, (8, 12, 16)):
         left.line(x, v[0], styles[u] + ", line width=0.8pt"); right.line(x, v[1], styles[u] + ", line width=0.8pt")
     for y, name in ((log(2), r"$\log2$"), (log(4), r"$\log4$")):
         right.line((-1.5, 1), (y, y), "black!45, line width=0.4pt, dash pattern=on 2pt off 2pt"); right.text(-1.45, y, name, "anchor=south west, black!70")
-    key = "".join(r"\draw[%s, line width=0.8pt] (%.2f,5.05) -- +(0.55,0); \node[anchor=west, inner sep=3pt] at (%.2f,5.05) {$U=%dt$};" % (styles[u], x0, x0 + 0.55, u) for x0, u in ((4.3, 4), (6.5, 8), (8.7, 12)))
+    key = "".join(r"\draw[%s, line width=0.8pt] (%.2f,5.05) -- +(0.55,0); \node[anchor=west, inner sep=3pt] at (%.2f,5.05) {$U=%dt$};" % (styles[u], x0, x0 + 0.55, u) for x0, u in ((4.2, 8), (6.4, 12), (8.7, 16)))
     ticks = [(log10(v), "$%s$" % n) for v, n in ((0.1, "0.1"), (1, "1"), (10, "10"))]
-    left.ticks(ticks, [(v, "$%s$" % v) for v in (0, 0.2, 0.4, 0.6)]); right.ticks(ticks, [(v, "$%s$" % v) for v in (0, 0.5, 1)])
+    left.ticks(ticks, [(v, "$%s$" % v) for v in (0, 0.2, 0.4)]); right.ticks(ticks, [(v, "$%s$" % v) for v in (0, 0.5, 1)])
     left.labels("$T/t$", "$C/L$"); right.labels("$T/t$", "$S/L$")
     write("heat", left, right, extra=key + "\n")
 

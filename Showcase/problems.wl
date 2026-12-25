@@ -69,13 +69,15 @@ ring[L_, U_] := U/2 Sum[(nTotOp[i] - 1)^2, {i, L}] -
    Sum[PlusHC[cDag[Mod[i, L] + 1, s] ** c[i, s]], {i, L}, {s, $Spins}];
 temperatures = 10^Range[-1.5, 1., 0.05];
 Table[Lookup[Thermodynamics[ring[6, U], FockSpace[Range[6]], temperatures],
-    {"HeatCapacity", "Entropy"}]/6, {U, {4, 8, 12}}]
+    {"HeatCapacity", "Entropy"}]/6, {U, {8, 12, 16}}]
 
-(* ::Example:: light data *)
-translation = (Mod[#, 10] + 1 &) -> 1;
-sector[n_] := FockSector[FockSpace[Range[10]], "N" -> n, "Sz" -> 0, "Symmetries" -> {translation}];
-light[n_] := Conductivity[ring[10, 8], sector[n], Identity, "Period" -> 10];
-Table[Pi SpectralFunction[light[n], Range[0, 12, 0.05], 0.15], {n, {10, 8}}]
+(* ::Example:: light data new *)
+ring[\[CurlyPhi]_] := 4 Sum[(nTotOp[i] - 1)^2, {i, 10}] -
+   Sum[PlusHC[E^(-I \[CurlyPhi]) cDag[Mod[i, 10] + 1, s] ** c[i, s]], {i, 10}, {s, $Spins}];
+sector[n_] := FockSector[FockSpace[Range[10]], "N" -> n, "Sz" -> 0];
+insulator = Conductivity[ring[0], sector[10], Identity, "Period" -> 10];
+doped = Conductivity[ring[Pi/10], sector[8], Identity, "Period" -> 10];
+Pi SpectralFunction[#, Range[0, 12, 0.05], 0.15] & /@ {insulator, doped}
 
 (* ::Example:: zeros new *)
 hopping = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}];
@@ -98,8 +100,7 @@ lowest[u_] := First[MinimalBy[levels, N[# /. {t -> 1, U -> u}] &]];
 {lowest[8], lowest[40],
  U /. First[Simplify[Solve[lowest[8] == lowest[40] && t > 0 && U > 0, U], t > 0]]}
 
-(* ::Example:: doubledot new *)
-n[i_] := cDag[i] ** c[i];
-dots = \[Delta]/2 (n[1] - n[2]) + t PlusHC[cDag[1] ** c[2]];
-jumps = {{\[CapitalGamma]L, (1 - n[2]) ** cDag[1]}, {\[CapitalGamma]R, c[2]}};
-LindbladVEV[\[CapitalGamma]R n[2], dots, jumps]
+(* ::Example:: pairs text *)
+energy[n_, u_?NumericQ] := With[{sector = FockSector[FockSpace[Range[4]], "N" -> n, "Sz" -> Mod[n, 2]/2]},
+   LowestStates[plaquette /. {t -> 1., U -> u}, sector, 1][[1, 1]]];
+FindRoot[energy[4, u] + energy[2, u] == 2 energy[3, u], {u, 4, 5}]

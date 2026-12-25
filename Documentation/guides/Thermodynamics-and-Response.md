@@ -127,18 +127,20 @@ $$\sigma(\omega)=\frac{ie^2}{\hbar L}\frac{\chi_{JJ}(\omega)+\langle\partial J/\
 The distance between the sites is the unit of length. $D$ is the second derivative of the energy of the ground state with respect to $A$, divided by $L$, as the average of the current is the first: in a ring threaded by a flux $\Phi$, with a phase $e^{i\Phi/L}$ on every hop
 forward, $A=-\Phi/L$ and $\langle J\rangle=-L\thinspace\partial E/\partial\Phi$. An insulator has $D=0$, and its electrons absorb only above the gap ([Kohn, 1964](https://doi.org/10.1103/PhysRev.133.A171)); on a cluster $D$ is not exactly zero, but it decreases exponentially with the
 length. (On short rings with $4n$ sites at half filling, an open shell without interaction, it can be large and negative: there one takes other lengths, or the mean over the twists of the boundary conditions.) In the ring of ten sites with $U=8t$, half filled and
-with two holes, the Drude weight, and the weight of the rest:
+with two holes, the Drude weight, and the weight of the rest. With two holes the boundary conditions are antiperiodic, a phase $\pi/10$ on every hop, so that eight electrons are a closed shell; on the periodic ring their ground state is a triplet:
 
 ```mathematica
-translation = (Mod[#, 10] + 1 &) -> 1; ten[n_] := FockSector[FockSpace[Range[10]], "N" -> n, "Sz" -> 0, "Symmetries" -> {translation}];
-Table[σ[n] = Conductivity[hubbard[10, 8], ten[n], Identity, "Period" -> 10]; {n, Round[σ[n]["DrudeWeight"], 0.001], Round[Total[Rest[σ[n]["Residues"]]][[1, 1]], 0.001]}, {n, {10, 8}}]
+ten[φ_] := 4 Sum[(nTotOp[i] - 1)^2, {i, 10}] - Sum[PlusHC[E^(-I φ) cDag[Mod[i, 10] + 1, s] ** c[i, s]], {i, 10}, {s, $Spins}];
+electrons[n_] := FockSector[FockSpace[Range[10]], "N" -> n, "Sz" -> 0];
+σ[10] = Conductivity[ten[0], electrons[10], Identity, "Period" -> 10]; σ[8] = Conductivity[ten[Pi/10], electrons[8], Identity, "Period" -> 10];
+Table[{n, Round[σ[n]["DrudeWeight"], 0.001], Round[Total[Rest[σ[n]["Residues"]]][[1, 1]], 0.001]}, {n, {10, 8}}]
 ```
 
 ```text
-{{10, 0.007, 0.622}, {8, 0.655, 0.148}}
+{{10, 0.007, 0.622}, {8, 0.687, 0.155}}
 ```
 
-`SpectralFunction[σ[10], ω, η]` is the curve, $\mathrm{Re}\thinspace\sigma/\pi$ with every pole broadened by $\eta$. The electrons of the insulator begin to absorb at the frequency
+With two holes four fifths of the weight are at zero frequency ([Fye et al., 1991](https://doi.org/10.1103/PhysRevB.44.6909)). `SpectralFunction[σ[10], ω, η]` is the curve, $\mathrm{Re}\thinspace\sigma/\pi$ with every pole broadened by $\eta$. The electrons of the insulator begin to absorb at the frequency
 
 ```mathematica
 Min[Select[σ[10]["Poles"], # > 0.1 &]]
