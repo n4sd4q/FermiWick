@@ -1,6 +1,6 @@
-With one electron per site and a strong repulsion the charges are frozen and only the spins are left. `SchriefferWolff[H, U, n]`
-gives the Hamiltonian of the spins from that of the electrons, to any order in the hopping: type $H$, name the
-large parameter, choose the order. Every block on this page runs after
+The Schrieffer–Wolff transformation decouples a low-energy subspace, whose states have the same energy in the large part of the Hamiltonian, from the states at higher energy, order by order in the rest of it. In a Mott insulator the subspace
+has one electron per site, and the effective Hamiltonian acts on the spins: `SchriefferWolff[H, U, n]` gives it from that of the electrons, to order $n$ in the hopping. Other subspaces,
+for an impurity, a doped system or several orbitals, are given by a projector or by a sector of the Fock space. Every block on this page runs after
 
 ```mathematica
 Needs["FermiWick`"]

@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/n4sd4q/FermiWick/releases/latest"><img src="https://img.shields.io/github/v/release/n4sd4q/FermiWick?label=release&color=8A2880" alt="latest release"></a>
   <img src="https://img.shields.io/badge/Mathematica-13.0%2B-8A2880" alt="Mathematica 13.0 or later">
-  <a href="Tests/RunTests.txt"><img src="https://img.shields.io/badge/tests-166%20passed-2E7D32" alt="166 tests passed"></a>
+  <a href="Tests/RunTests.txt"><img src="https://img.shields.io/badge/tests-169%20passed-2E7D32" alt="169 tests passed"></a>
   <a href="https://github.com/n4sd4q/FermiWick/actions/workflows/consistency.yml"><img src="https://github.com/n4sd4q/FermiWick/actions/workflows/consistency.yml/badge.svg" alt="consistency check"></a>
   <img src="https://img.shields.io/badge/license-GPL--3.0--or--later-8A2880" alt="GNU GPL v3 or later">
 </p>
@@ -32,17 +32,18 @@ ladder, spin and density operators; sites, orbitals and spins can be symbols. Pr
 Hilbert space (empty, ↑, ↓, doubly occupied), and the result is written with spins and densities. Averages in a Gaussian state follow from Wick's theorem, with normal and anomalous
 contractions, for a state declared by its symmetries.
 
-From a Hamiltonian the package derives the Hartree–Fock–Bogoliubov mean field, with its self-consistent solution, and at large $U$ the effective Hamiltonian of the
-Schrieffer–Wolff transformation, order by order in $t/U$: superexchange, ring exchange, three-site hopping, Kondo coupling. The same expression is also a sparse matrix on the
-Fock space of a cluster, or on a sector of given particle number, $S^z$, momentum and parity, for its spectrum, its thermodynamics, its Green's functions and its dynamical
-correlation functions. The coefficients can be numbers or symbols.
+From a Hamiltonian the package derives the Hartree–Fock–Bogoliubov mean field, with its self-consistent solution, and the effective Hamiltonian on a low-energy subspace, such as that
+of singly occupied sites, by the Schrieffer–Wolff transformation. The order of the expansion is an argument: superexchange, three-site hopping and Kondo coupling come at second order,
+ring exchange at fourth. The same expression is also a sparse matrix on the Fock space of a cluster, or on a symmetry sector (particle number, $S^z$, eigenvalues of translations and
+reflections), for its spectrum, its thermodynamics, its Green's functions in the Lehmann representation and its dynamical correlation functions. The coefficients can be symbols;
+they must be numbers for a self-consistent mean field and for clusters diagonalised numerically.
 
 ## Installation
 
 Mathematica 13.0 or later is needed, and nothing else. Install the paclet of the latest [release](https://github.com/n4sd4q/FermiWick/releases) once:
 
 ```mathematica
-PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.8.0/FermiWick-0.8.0.paclet"]
+PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.8.1/FermiWick-0.8.1.paclet"]
 ```
 
 and load it in every session:
@@ -74,30 +75,34 @@ In a notebook the package looks for a newer release on GitHub once a day; `$Ferm
 
 ## What it does
 
-- **Ladder operators.** `c[i, s]` and `cDag[i, s]`, with sites and spins as symbols, or modes with any labels: orbitals, momenta, user-defined ones; products,
-  sums, "+ h.c.".
+- **Ladder operators.** `c[i, s]` and `cDag[i, s]`, with numbers or symbols for the site and the spin; products, sums, "+ h.c.". An orbital is part of the site, `c[d[i, m], s]` for
+  the orbital `m` of the atom `i`, and has then its own density and spin; or, like a momentum or a flavour, it is a label of its own, declared with `DeclareModeLabels`.
 - **Normal order.** The local operators (densities, spins, double occupancy) are kept compact, and those on several sites are recognised:
   $\mathbf S_i\cdot\mathbf S_j$, the chirality, user-defined operators.
 - **Wick's theorem.** Expectation values of products of any length in a Gaussian state, declared by its symmetries or by rules, with normal and anomalous
   contractions.
 - **Mean field.** The quadratic operator that has the same average and the same first variation as a given one in a Gaussian state (Hartree–Fock–Bogoliubov), for any
   number of fermions; its self-consistent state; the Bogoliubov–de Gennes matrix of a quadratic Hamiltonian; Gutzwiller projectors in the Gutzwiller approximation.
-- **Strong coupling.** Effective Hamiltonians at any order by the Schrieffer–Wolff transformation: exchange and ring exchange, Kondo coupling, *t*–*J* model,
-  orbitals, SU(*N*) flavours.
+- **Effective Hamiltonians.** The Schrieffer–Wolff transformation on a degenerate low-energy subspace of the large part of $H$, to the order one asks for: exchange and ring exchange,
+  Kondo coupling, *t*–*J* model, multi-orbital superexchange, SU(*N*) flavours. The large part must be diagonal in the occupations: Hund's exchange enters as a perturbation.
 - **Exact diagonalisation.** The same expressions as sparse matrices on a Fock space, or on its states with given $N$, $S^z$, momentum or parity: spectra, correlations,
   Green's functions, dynamical structure factors and entanglement, up to the 4×4 Hubbard model at half filling; on smaller clusters, diagonalised in full, thermodynamics and
   Green's functions at any temperature.
 - **Open systems and qubits.** The steady state of the Lindblad equation, with symbols; the Jordan–Wigner transformation into Pauli strings.
 - **LaTeX.** Any result, and Wick's theorem written out with its contractions drawn.
 
-**Scope.** Spin-½ fermions, with any number of orbitals, and modes with labels of any kind. There are no bosons, hence no slave bosons or phonons. The clusters are small, up to sixteen sites for
+**Scope.** Spin-½ fermions, with any number of orbitals, and modes with labels of any kind. There are no bosons. The clusters are small, up to sixteen sites for
 the Hubbard model at half filling: for larger ones or time evolution there are [QuSpin](https://quspin.github.io/QuSpin/) (Python) and
 [XDiag](https://awietek.github.io/xdiag/) (C++ and Julia). The Green's functions are those of one particle, for a Hamiltonian that conserves the
 number of electrons; the dynamical correlations of spin and density are those of the ground state.
 
 ## A first example
 
-One session, after ``Needs["FermiWick`"]``, from the ladder operators to the effective Hamiltonian and the spectrum of a model.
+One session, from the ladder operators to the effective Hamiltonian and the spectrum of a model:
+
+```mathematica
+Needs["FermiWick`"]
+```
 
 **Ladder operators.** `c[i, s]` annihilates and `cDag[i, s]` creates a fermion on site `i` with spin `s`; `**` multiplies in the order written, and
 `NormalOrder` brings the creators to the left:
@@ -116,8 +121,8 @@ ToSpinChargeBasis[1/2 Sum[cDag[i, s] ** c[i, r] ** cDag[j, r] ** c[j, s], {s, $S
 
 $$\mathbf S_{i}\cdot\mathbf S_{j}+\frac{1}{4} n_{i}n_{j}$$
 
-**Strong coupling.** The Hubbard dimer, with the interaction in the form symmetric about half filling, $\frac U2\sum_i(n_i-1)^2$. At second order in the hopping the
-Schrieffer–Wolff transformation leaves a Heisenberg exchange, with $J=4t^2/U$:
+**Schrieffer–Wolff transformation.** The Hubbard dimer, with the interaction in the form symmetric about half filling, $\frac U2\sum_i(n_i-1)^2$. On the subspace with one
+electron per site, at second order in the hopping, the effective Hamiltonian is a Heisenberg exchange with $J=4t^2/U$:
 
 ```mathematica
 H = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 2}];
@@ -125,6 +130,8 @@ SchriefferWolff[H, U, 2]
 ```
 
 $$\frac{4 t^2 \mathbf S_{1}\cdot\mathbf S_{2}}{U}-\frac{t^2}{U}$$
+
+The order is the last argument: on the website [the Hubbard chain](https://n4sd4q.github.io/FermiWick/#the-hubbard-chain-at-sixth-order) goes to the sixth.
 
 **Exact diagonalisation.** The same Hamiltonian is a matrix on the sector of two electrons with $S^z=0$. Its spectrum:
 
@@ -147,10 +154,10 @@ $$-\frac{3}{2} J \Delta_{ij} \Delta_{ij}^{\ast}-\frac{3}{2} J \chi_{ij} \chi_{ij
 
 ```mathematica
 magnetic = GaussianState[{"SpinRotationZ", "Charge"}, "Filling" -> 1/2, "Magnetization" -> m];
-ToSpinChargeBasis[MeanField[U nOp[1, SpinUp] ** nOp[1, SpinDown], magnetic]]
+ToSpinChargeBasis[MeanField[U/2 (nTotOp[1] - 1)^2, magnetic]]
 ```
 
-$$m^2 U-2 m S^z_{1} U+\frac{1}{2} n_{1} U-\frac{U}{4}$$
+$$m^2 U-2 m S^z_{1} U+\frac{U}{4}$$
 
 **LaTeX.** `ToTeX` writes any result in LaTeX: the formulas of this page are its output. `WickTeX` writes Wick's theorem out, with the contractions drawn:
 
@@ -162,10 +169,12 @@ WickTeX[cDag[1, SpinUp] ** cDag[2, SpinDown] ** c[3, SpinDown] ** c[4, SpinUp],
 <img src="Documentation/readme_wick.svg" width="760" alt="Wick's theorem for c-dagger 1 up, c-dagger 2 down, c 3 down, c 4 up
 in a pairing state: two pairings drawn as contractions, equal to Delta 34 Delta 12 star plus chi 14 chi 23">
 
-**More examples**, with their complete inputs, are on the website: [ring exchange on a plaquette](https://n4sd4q.github.io/FermiWick/#ring-exchange-on-a-plaquette), [stripes in the doped Hubbard model](https://n4sd4q.github.io/FermiWick/#stripes-in-the-doped-hubbard-model), [the *t*–*J* model, with its three-site term](https://n4sd4q.github.io/FermiWick/#the-t-j-model-with-its-three-site-term), [parton mean field](https://n4sd4q.github.io/FermiWick/#parton-mean-field), [ferromagnetism on a plaquette](https://n4sd4q.github.io/FermiWick/#ferromagnetism-on-a-plaquette), [Kitaev exchange from spin–orbit coupling](https://n4sd4q.github.io/FermiWick/#kitaev-exchange-from-spin-orbit-coupling) and [current through a double quantum dot](https://n4sd4q.github.io/FermiWick/#current-through-a-double-quantum-dot).
+**More examples**, with their complete inputs, are on the website: [ring exchange on a plaquette](https://n4sd4q.github.io/FermiWick/#ring-exchange-on-a-plaquette), [the Hubbard chain at sixth order](https://n4sd4q.github.io/FermiWick/#the-hubbard-chain-at-sixth-order), [stripes in the doped Hubbard model](https://n4sd4q.github.io/FermiWick/#stripes-in-the-doped-hubbard-model), [the *t*–*J* model, with its three-site term](https://n4sd4q.github.io/FermiWick/#the-t-j-model-with-its-three-site-term), [parton mean field](https://n4sd4q.github.io/FermiWick/#parton-mean-field), [ferromagnetism on a plaquette](https://n4sd4q.github.io/FermiWick/#ferromagnetism-on-a-plaquette), [Kitaev exchange from spin–orbit coupling](https://n4sd4q.github.io/FermiWick/#kitaev-exchange-from-spin-orbit-coupling) and [current through a double quantum dot](https://n4sd4q.github.io/FermiWick/#current-through-a-double-quantum-dot).
 
 <details>
 <summary>Conventions in brief</summary>
+
+All of them are in the guide [Conventions](https://n4sd4q.github.io/FermiWick/guides/conventions.html).
 
 * `c[i, s]` annihilates a fermion on site `i` with spin `s` (`SpinUp`, `SpinDown` or a symbol). Different symbolic sites
   are different sites.

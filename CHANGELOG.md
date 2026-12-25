@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1 (2026-12-25)
+
+- Fixed: `ToTeX` and `WickTeX` write the operators of a site that is an expression, such as the orbital `a` of the atom `i` in `c[d[i, a], s]`, or a list of coordinates: $c_{ia\uparrow}$,
+  $\mathbf S_{ia}\cdot\mathbf S_{ib}$, $\chi_{ia,jb}$. They left them as they are in the code.
+
 ## 0.8.0 (2026-12-25)
 
 - New: `"Symmetries" -> {T -> λ, ...}` in `FockSector`, the states with a given momentum or parity: `T` is a permutation of the sites (a function, a list or rules) and `λ` its eigenvalue. The matrices, the

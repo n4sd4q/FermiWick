@@ -181,7 +181,7 @@ WickVEV::nostate = "`1` is not a GaussianState.";
 
 Begin["`Private`"];
 
-$FermiWickVersion = "0.8.0";
+$FermiWickVersion = "0.8.1";
 SpinString = {"\[UpArrow]", "\[DownArrow]"};
 SpinUp = "\[UpArrow]"; SpinDown = "\[DownArrow]"; $Spins = SpinString;
 $ModeLabels = <|1 -> {"Site"}, 2 -> {"Site", "Spin"}|>;
@@ -1287,7 +1287,20 @@ iUserDisplayQ[h_Symbol] := ! MemberQ[Join[Keys[$texOps], {"SdotS", "SdotScrossS"
 iUserDisplayQ[_] := False;
 iTeXDisplay[expr_] := If[Length[$DefinedOperators] == 0, expr,
    expr /. op : iNonlocalPattern[] /; iUserDisplayQ[Head[op]] :> $DefinedOperators[Head[op]]["Display"] @@ op];
-ToTeX[expr_] :=
+(*A label can be an expression, as the orbital a of the atom i in c[d[i, a], s]. In a subscript it is written with its arguments, c_{ia\[UpArrow]}, and with
+  its head too when the expression has labels with different heads (d[i, a] and p[j, x]); a list, the coordinates of a site, in parentheses. The rules of
+  ToTeX read subscripts without brackets: such a label goes through them as a number, and is written at the end*)
+$iLabelled = {c, cDag, nOp, nTotOp, SzOp, SpOp, SmOp, DOp, B, Bdag, SdotS, SdotScrossS, EmptyProjector, SingleOccupationProjector, \[Chi], \[CapitalDelta]};
+iBracketedQ[x_] := ! AtomQ[x] && ! MemberQ[{Plus, Times, Power, Subscript, Superscript}, Head[x]];
+iTeXBracketed[l_List, _] := "(" <> StringRiffle[iTeXSpin /@ l, ","] <> ")";
+iTeXBracketed[h_[args___], withHead_] := With[{inside = iTeXSpin /@ {args}},
+   With[{t = StringRiffle[inside, If[Max[StringLength[inside]] > 1, ",", ""]]}, If[withHead, iTeXSpin[h] <> "_{" <> t <> "}", t]]];
+ToTeX[expr_] := With[{labels = Union[Select[Flatten[Cases[expr, h_Symbol[args__] /; MemberQ[$iLabelled, h] :> {args}, {0, Infinity}], 1], iBracketedQ]]},
+   If[labels === {}, iToTeX[expr],
+    With[{numbers = 77700000 + Range[Length[labels]], withHead = Length[Union[Head /@ DeleteCases[labels, _List]]] > 1},
+     StringReplace[iToTeX[expr /. h_Symbol[args__] /; MemberQ[$iLabelled, h] :> h @@ Replace[{args}, Thread[labels -> numbers], {1}]],
+      Thread[(ToString /@ numbers) -> (iTeXBracketed[#, withHead] & /@ labels)]]]]];
+iToTeX[expr_] :=
   Fold[StringReplace[#1, #2] &, ToString[TeXForm[iTeXDisplay[expr]]], {
     Map[With[{name = #[[1]], tex = #[[2]]},
        RegularExpression["\\\\text\\{" <> name <> "\\}\\(([^()]*)\\)"] :> tex <> "_{" <> iTeXArgs["$1"] <> "}"] &, $texOps],
@@ -1306,10 +1319,11 @@ iAmpTeX[name_, argString_] :=
    k = Min[2, LengthWhile[Reverse[args], MemberQ[{"\\uparrow", "\\downarrow"}, #] &]];
    r = Drop[args, -k]; sp = Take[args, -k];
    If[Length[r] >= 2 && EvenQ[Length[r]],
-    If[k == 0, "\\" <> name <> "_{" <> StringRiffle[StringJoin /@ Partition[r, 2], ","] <> "}",
-     "{\\" <> name <> "^{" <> StringJoin[sp] <> "}_{" <> StringRiffle[StringJoin /@ Partition[r, 2], ","] <> "}}"],
+    r = StringRiffle[#, If[AnyTrue[#, StringStartsQ["777000"]], ",", ""]] & /@ Partition[r, 2];     (*two labels with arguments are kept apart*)
+    If[k == 0, "\\" <> name <> "_{" <> StringRiffle[r, ","] <> "}",
+     "{\\" <> name <> "^{" <> StringJoin[sp] <> "}_{" <> StringRiffle[r, ","] <> "}}"],
     "\\" <> name <> "_{" <> StringJoin[args] <> "}"]];
-iTeXSpin["\[UpArrow]"] = "\\uparrow"; iTeXSpin["\[DownArrow]"] = "\\downarrow"; iTeXSpin[s_] := ToString[TeXForm[s]];
+iTeXSpin["\[UpArrow]"] = "\\uparrow"; iTeXSpin["\[DownArrow]"] = "\\downarrow"; iTeXSpin[s_?iBracketedQ] := iTeXBracketed[s, False]; iTeXSpin[s_] := ToString[TeXForm[s]];
 iTeXLabels[l_List] := StringRiffle[iTeXSpin /@ l, If[Length[l] > 2, ",", ""]];
 iOpTeX[cDag[a___]] := "c^\\dagger_{" <> iTeXLabels[{a}] <> "}";
 iOpTeX[c[a___]] := "c_{" <> iTeXLabels[{a}] <> "}";

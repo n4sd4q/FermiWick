@@ -89,6 +89,14 @@ VerificationTest[StringContainsQ[WickTeX[cDag[1, SpinUp] ** c[2, SpinUp] ** cDag
   TestID -> "WickTeX"]
 VerificationTest[ToTeX[SdotS[1, 2] + cDag[1, SpinUp] ** c[2, SpinDown] + SzOp[3]], "c^\\dagger_{1\\uparrow}c_{2\\downarrow}+\\mathbf S_{1}\\cdot\\mathbf S_{2}+S^z_{3}",
   TestID -> "ToTeX"]
+VerificationTest[ToTeX /@ {SdotS[atom[i, a], atom[i, b]] + nTotOp[atom[i, a]]/4, cDag[atom[1, a], SpinUp] ** c[atom[2, b], SpinUp], \[Chi][atom[i, a], atom[j, b]], nTotOp[{1, 2}], c[i + 1, s]},
+  {"\\mathbf S_{ia}\\cdot\\mathbf S_{ib}+\\frac{n_{ia}}{4}", "c^\\dagger_{1a\\uparrow}c_{2b\\uparrow}", "\\chi_{ia,jb}", "n_{(1,2)}", "c_{i+1s}"},
+  TestID -> "ToTeX of a site that holds an orbital, or its coordinates"]
+VerificationTest[ToTeX[cDag[cu[i, a], SpinUp] ** c[ox[j, x], SpinUp]], "c^\\dagger_{\\text{cu}_{ia}\\uparrow}c_{\\text{ox}_{jx}\\uparrow}",
+  TestID -> "ToTeX of orbitals of two kinds keeps their names"]
+VerificationTest[WickTeX[cDag[atom[1, a], SpinUp] ** c[atom[2, b], SpinUp]],
+  "\\langle c^\\dagger_{1a\\uparrow} c_{2b\\uparrow}\\rangle = \\wick{\\c1 c^\\dagger_{1a\\uparrow} \\c1 c_{2b\\uparrow}} = \\chi_{1a,2b}",
+  TestID -> "WickTeX of a site that holds an orbital"]
 
 (* ---------------------------------------------------------------- states from symmetries *)
 VerificationTest[Simplify[WickVEV[SdotScrossS[1, 2, 3], GaussianState[{"SpinRotation", "Charge"}, "Filling" -> 1/2]] -

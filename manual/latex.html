@@ -19,7 +19,7 @@
 <g fill="none" stroke-linecap="butt" stroke-linejoin="round"><path d="M24 88.0 V44 Q24 29 39 29 H89 Q104 29 104 44 V86.9" stroke="#ffffff" stroke-width="7.5"/><path d="M50 86.9 V65 Q50 54 61 54 H67 Q78 54 78 65 V88.0" stroke="#F7B5DA" stroke-width="7.5"/></g>
 <path d="M 57.5 29.0 L 69.5 21.5 L 69.5 36.5 Z" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/><path d="M 70.5 54.0 L 59.3 47.0 L 59.3 61.0 Z" fill="#F7B5DA" stroke="#F7B5DA" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="24" cy="95" r="8.5" fill="#ffffff"/><circle cx="50" cy="95" r="7" fill="none" stroke="#F7B5DA" stroke-width="4.2"/><circle cx="78" cy="95" r="8.5" fill="#F7B5DA"/><circle cx="104" cy="95" r="7" fill="none" stroke="#ffffff" stroke-width="4.2"/>
-</svg><span>FermiWick</span></a><a href="../guides/index.html">Guides</a><a href="../manual/index.html" aria-current="page">Manual</a><a href="../guides/functions.html">Functions</a><a href="https://github.com/n4sd4q/FermiWick">GitHub</a></nav></div>
+</svg><span>FermiWick</span></a><a href="../guides/index.html">Guides</a><a href="../manual/index.html" aria-current="page">Manual</a><a href="../guides/functions.html">Functions</a><a href="https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf">Showcase</a><a href="https://github.com/n4sd4q/FermiWick">GitHub</a></nav></div>
 <div class="frame">
 <aside><div class="search" hidden><input type="search" id="query" placeholder="Search" aria-label="Search the guides, the manual and the functions" autocomplete="off" spellcheck="false"><ul id="results" aria-live="polite"></ul></div>
 <nav aria-label="Manual"><ul><li><a href="index.html">Contents</a></li><li><a href="installation-and-loading.html">1. Installation and loading</a></li><li><a href="conventions.html">2. Conventions</a></li><li><a href="operators.html">3. Operators</a></li><li><a href="products-and-bases.html">4. Products and bases</a></li><li><a href="gaussian-states.html">5. Gaussian states</a></li><li><a href="wicks-theorem-and-mean-field.html">6. Wick’s theorem and mean field</a></li><li><a href="open-systems.html">7. Open systems</a></li><li><a href="latex.html" aria-current="page">8. LaTeX</a><ul><li><ul class="calls"><li><a href="#ToTeX">To<wbr>Te<wbr>X</a></li><li><a href="#WickPairings">Wick<wbr>Pairings</a></li><li><a href="#WickTeX">Wick<wbr>Te<wbr>X</a></li></ul></li></ul></li><li><a href="gutzwiller-projectors.html">9. Gutzwiller projectors</a></li><li><a href="lattices.html">10. Lattices</a></li><li><a href="matrices-and-exact-diagonalisation.html">11. Matrices and exact diagonalisation</a></li></ul></nav><nav class="pdfs" aria-label="PDF"><h2>PDF</h2><ul><li><a href="https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf">Showcase</a>, 18 pages</li><li><a href="https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf">Manual</a>, 18 pages</li></ul></nav></aside>
@@ -65,7 +65,8 @@ document.querySelectorAll('[data-copy]').forEach(function (button) {
     var whole = fold(field.value.trim()), words = whole.split(/\s+/).filter(Boolean);
     list.textContent = '';
     if (!words.length) return;
-    var found = PAGES.filter(function (e) { return words.every(function (w) { return e.words.indexOf(w) >= 0 || e.words.indexOf(w.replace(/-/g, '') || w) >= 0; }); });
+    var found = PAGES.filter(function (e) { return words.every(function (w) { return e.words.indexOf(w) >= 0 || e.words.indexOf(w.replace(/-/g, '') || w) >= 0
+      || (/^[a-z]{3,}(-[a-z]{3,})+$/.test(w) && w.split('-').every(function (p) { return e.words.indexOf(p) >= 0; })); }); });     // third-order: third, order
     // the title that is what was typed comes first, then those that have its first word
     var rank = function (e) { return e.title === whole ? 2 : +(e.title.indexOf(words[0]) >= 0); };
     found.sort(function (a, b) { return rank(b) - rank(a); });
@@ -77,6 +78,9 @@ document.querySelectorAll('[data-copy]').forEach(function (button) {
     if (!found.length) list.appendChild(document.createElement('li')).textContent = 'Nothing found';
     if (found.length > 12) list.appendChild(document.createElement('li')).textContent = 'and ' + (found.length - 12) + ' more';
   }
+  // the index on the side shows the page that is open
+  var here = document.querySelector('aside nav [aria-current]'), aside = document.querySelector('aside');
+  if (here && here.offsetTop > aside.clientHeight / 2) aside.scrollTop = here.offsetTop - 120;
   field.addEventListener('input', show);
   document.addEventListener('keydown', function (e) {
     if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); field.focus(); }
