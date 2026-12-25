@@ -34,7 +34,9 @@ fastest. space[\"Modes\"] is the list of the modes, space[\"Dimension\"] the dim
 FockSpaceQ::usage = "FockSpaceQ[expr] is True for a FockSpace object.";
 FockSector::usage = "FockSector[space, \"N\" -> n, \"Sz\" -> sz, \"Counts\" -> {{modes, n}, ...}] is the subspace of the basis states that \
 satisfy all the given constraints: the particle number, the z component of the spin, the number of particles in a set of modes \
-(given as ladder operators c[...] or as mode indices). FockSector[space] is the whole space. sector[\"Dimension\"] is its dimension.";
+(given as ladder operators c[...] or as mode indices). FockSector[space] is the whole space. sector[\"Dimension\"] is its dimension. \
+FockSector[space, ..., \"Symmetries\" -> {T1 -> \[Lambda]1, ...}] contains only the states that every permutation T of the sites multiplies by its eigenvalue \[Lambda]: T is a function \
+site -> site, a list with the images of the sites or a list of rules, and T c^dagger_i T^-1 = c^dagger_T(i). The translation by one site multiplies a state of momentum k by E^(-I k).";
 FockSectorQ::usage = "FockSectorQ[expr] is True for a FockSector object.";
 ModeIndex::usage = "ModeIndex[space, c[l1, l2, ...]] is the index of a mode of the space (cDag[...] gives the same index); \
 ModeIndex[space, l1, l2, ...] is the same with the labels. It gives $Failed with a message for a mode that is not in the space.";
@@ -68,7 +70,9 @@ TimeReversal::usage = "TimeReversal[space] gives <|\"U\" -> U, \"Apply\" -> f, \
 fermions, with f[v] = U.Conjugate[v].";
 (* ----------------------------- spectra, thermodynamics and Green's functions *)
 SectorBlock::usage = "SectorBlock[H, sector] extracts from a full-space matrix H the block of the sector.";
-LowestStates::usage = "LowestStates[H, k] gives {energies, vectors} of the k lowest eigenstates of the Hermitian matrix H (dense below \
+LowestStates::usage = "LowestStates[H, sector, k] gives {energies, vectors} of the k lowest eigenstates of an operator of FermiWick in a sector. When the sector is large ($FockMatrixLimit) and H \
+conserves the number of electrons of each spin, with an interaction between densities, the ground state (k = 1) is found without building the matrix of H, and its vector is a FockState. \
+LowestStates[H, k] is the same for a Hermitian matrix H (dense below \
 $FockDenseLimit; above, the ground state alone, k = 1, by the Lanczos recursion, and more states by Arnoldi, run from several \
 starting vectors, with H diagonalised in their span, so that degenerate multiplets are complete).";
 LehmannGreen::usage = "LehmannGreen[H, space, modes] computes the single-particle Green's function of the number-conserving Hamiltonian H on the whole \
@@ -82,7 +86,8 @@ association with \"Temperature\", \"Poles\", \"Residues\", \"Modes\" and, when t
 checks that H conserves Sz), \"Tolerance\" (energies closer than this are one level, 10^-9), \"ResidueCutoff\" (smaller residues are dropped, 10^-12). \
 LehmannGreen[H, sector, modes] is the Green's function at zero temperature in the ground state of a sector: by the \
 Lanczos recursion, with matrices on the sector and on its neighbours only, so that it reaches much larger clusters; \"Steps\" (200) is the number of steps, more of \
-them for a smaller broadening.";
+them for a smaller broadening. In a sector with \"Symmetries\" the modes must have a definite eigenvalue too, as c_k has. When the sector is larger than $FockMatrixLimit the matrices are not built \
+(see LowestStates): the modes must then have the same spin.";
 SpectralFunction::usage = "SpectralFunction[g, \[Omega], \[Eta]] = -Im Tr G(\[Omega] + I \[Eta])/Pi, the spectral function of the Green's function g given by LehmannGreen, summed over its \
 modes, with the broadening \[Eta]; \[Omega] is a number or a list of numbers.";
 PartitionFunction::usage = "PartitionFunction[H, space, T, \[Mu]] is the grand-canonical partition function Z = Tr e^(-(H - \[Mu] N)/T) of the \
@@ -107,10 +112,15 @@ lowest level and their occupations, also when these are not one electron per sit
 ClearFockCache::usage = "ClearFockCache[] forgets the sectors built so far (they are cached by space and constraints).";
 $FockFullLimit::usage = "$FockFullLimit is the largest number of modes for which sectors without a fixed particle number, which need the \
 whole space, are built (default 24).";
+$FockMatrixLimit::usage = "$FockMatrixLimit is the largest dimension of the sectors (without their symmetries) whose states are listed and whose matrices are built (default 2 10^6). In the larger ones \
+LowestStates and LehmannGreen apply the Hamiltonian without building it.";
+FockState::usage = "FockState[...] is a state of a sector too large to be listed, as LowestStates gives it: a matrix, the configurations of the electrons with one spin by those of the others. \
+FockExpectation[expr, state] is an expectation value in it.";
 $FockDenseLimit::usage = "$FockDenseLimit is the largest dimension of the matrices that LowestStates diagonalises densely (default 3000).";
 
 Begin["`Private`"];
 $FockDenseLimit = 3000;
+$FockMatrixLimit = 2 10^6;
 
 (* ================================================================= spaces ================================================================= *)
 Options[FockSpace] = {"Orbitals" -> None, "Spins" -> {"\[UpArrow]", "\[DownArrow]"}};
@@ -175,22 +185,27 @@ combRank[m_, k_] := Module[{cnt = 0 k, r = 0 k, v, tabs = rankTables[m]},
 
 (* ================================================================= sectors ================================================================ *)
 $FockFullLimit = 24;
-Options[FockSector] = {"N" -> All, "Sz" -> All, "Counts" -> {}};
+Options[FockSector] = {"N" -> All, "Sz" -> All, "Counts" -> {}, "Symmetries" -> {}};
 FockSector[sp : FockSpace[a_Association], opts : OptionsPattern[]] := Catch[
-   With[{key = {sp, OptionValue["N"], OptionValue["Sz"], countsOf[sp, OptionValue["Counts"]]}},
+   With[{key = {sp, OptionValue["N"], OptionValue["Sz"], countsOf[sp, OptionValue["Counts"]], symmetriesOf[sp, OptionValue["Symmetries"]]}},
     If[KeyExistsQ[$sectorCache, key], $sectorCache[key],
      With[{r = makeSector @@ key}, If[FockSectorQ[r], $sectorCache[key] = r]; r]]], fwFail];     (* failures are not cached *)
 (* "Counts": the modes as ladder operators or indices *)
 countsOf[sp_, cnt_] := If[MatchQ[cnt, {{_List, _Integer} ...}], {modeIndices[sp, #[[1]]], #[[2]]} & /@ cnt, cnt];
 $sectorCache = <||>;
 ClearFockCache[] := ($sectorCache = <||>;);
-makeSector[sp : FockSpace[a_Association], n_, sz_, cnt_] := Module[{m = a["Count"], idx, keep, lookup},
+makeSector[sp : FockSpace[a_Association], n_, sz_, cnt_, {}] := Module[{m = a["Count"], idx, keep, lookup},
    If[! (n === All || IntegerQ[n]), Message[FockSector::opt, "N", n]; Return[$Failed]];
    If[! (sz === All || IntegerQ[2 sz]), Message[FockSector::opt, "Sz", sz]; Return[$Failed]];
    If[! MatchQ[cnt, {{{___Integer}, _Integer} ...}] || ! AllTrue[Flatten[cnt[[All, 1]]], 1 <= # <= m &],
     Message[FockSector::counts, cnt, m]; Return[$Failed]];
    If[sz =!= All && a["Shape"][[3]] =!= 2, Message[FockSector::spin]; Return[$Failed]];
    If[n === All && m > $FockFullLimit, Message[FockSector::big, m, $FockFullLimit]; Return[$Failed]];
+   (* a large sector with a given number of electrons of each spin is not listed: LowestStates and LehmannGreen do without the list, the other functions make it (toSector) *)
+   If[! TrueQ[$listAll] && a["Shape"][[3]] === 2 && cnt === {} && IntegerQ[n] && sz =!= All && IntegerQ[n/2 + sz] && Binomial[m/2, n/2 + sz] Binomial[m/2, n/2 - sz] > $FockMatrixLimit,
+    Return[FockSector[<|"Space" -> sp, "Indices" -> None, "Lookup" -> None, "Dimension" -> Binomial[m/2, n/2 + sz] Binomial[m/2, n/2 - sz],
+       "Constraints" -> <|"N" -> n, "Sz" -> sz, "Counts" -> cnt|>|>]]];
+   If[n =!= All && Binomial[m, n] > 10^8, Message[FockSector::list, Binomial[m, n]]; Return[$Failed]];
    idx = If[n === All, Developer`ToPackedArray[Range[0, 2^m - 1]], combinations[m, n]];
    keep = ConstantArray[1, Length[idx]];
    If[sz =!= All, keep *= 1 - Unitize[countIn[m, idx, Range[1, m, 2]] - countIn[m, idx, Range[2, m, 2]] - 2 sz]];
@@ -204,6 +219,7 @@ makeSector[sp : FockSpace[a_Association], n_, sz_, cnt_] := Module[{m = a["Count
    FockSector[<|"Space" -> sp, "Indices" -> Developer`ToPackedArray[idx], "Lookup" -> lookup, "Dimension" -> Length[idx],
      "Constraints" -> <|"N" -> n, "Sz" -> sz, "Counts" -> cnt|>|>]];
 FockSector::spin = "\"Sz\" needs exactly two spins.";
+FockSector::list = "The matrices of this sector need a list of `1` states: only LowestStates[H, sector, 1] and LehmannGreen work without it, for an H that conserves the number of electrons of each spin.";
 FockSector::opt = "Invalid value of \"`1`\": `2`.";
 FockSector::counts = "\"Counts\" must be a list {{modes, n}, ...} with modes of the space (`2` modes); got `1`.";
 FockSector::big = "A sector without fixed \"N\" on `1` modes needs the whole space; this is allowed up to $FockFullLimit = `2` modes.";
@@ -220,7 +236,13 @@ positionsIn[s_FockSector, k_] := Module[{m = s["Space"]["Count"], n = s["Constra
     r = Clip[combRank[m, k], {0, Binomial[m, n] - 1}];
     ok If[lk === None, r + 1, lk[[r + 1]]]]];
 
-toSector[s_FockSector] := s;
+(* a sector with the list of its states *)
+toSector[s_FockSector] := If[! largeQ[s], s, With[{key = {"list", s}}, If[KeyExistsQ[$sectorCache, key], $sectorCache[key],
+      With[{r = Block[{$listAll = True}, makeSector[s["Space"], s["Constraints"]["N"], s["Constraints"]["Sz"], s["Constraints"]["Counts"], symmetryKey[s]]]},
+       If[FockSectorQ[r], $sectorCache[key] = r, Throw[$Failed, fwFail]]]]]];
+largeQ[s_FockSector] := s["Indices"] === None;
+symmetryKey[s_FockSector] := Lookup[s["Constraints"], "Symmetries", {}];
+symmetricQ[FockSector[a_Association]] := KeyExistsQ[a, "Parent"]; symmetricQ[_] := False;
 toSector[sp_FockSpace] := With[{r = FockSector[sp]}, If[FockSectorQ[r], r, Throw[$Failed, fwFail]]];   (* caught by the public functions *)
 spaceOf[s_FockSector] := s["Space"];
 spaceOf[sp_FockSpace] := sp;
@@ -229,17 +251,20 @@ spaceOf[{s_, _}] := spaceOf[s];
 (* sector reached from s by an operator that changes N by dn and Sz by dsz; "Counts" constraints are dropped *)
 shiftSector[s_FockSector, dn_, dsz_] := Module[{cs = s["Constraints"]},
    If[(cs["N"] === All || dn == 0) && (cs["Sz"] === All || dsz == 0) && cs["Counts"] === {}, s,
-    FockSector[s["Space"], "N" -> If[cs["N"] === All, All, cs["N"] + dn], "Sz" -> If[cs["Sz"] === All, All, cs["Sz"] + dsz]]]];
+    toSector[FockSector[s["Space"], "N" -> If[cs["N"] === All, All, cs["N"] + dn], "Sz" -> If[cs["Sz"] === All, All, cs["Sz"] + dsz]]]]];
 (* sector reached from s by the string ops: N, Sz and every count are shifted by the exact change the string produces *)
 targetSector[s_FockSector, ops_List] := Module[{cs = s["Constraints"], dn = opDeltaN[ops], dsz = opDeltaSz[s["Space"], ops], dc},
    dc = Table[Total[Sign[Select[ops, MemberQ[cc[[1]], Abs[#]] &]]], {cc, cs["Counts"]}];
    If[(cs["N"] === All || dn == 0) && (cs["Sz"] === All || dsz == 0) && AllTrue[dc, # == 0 &], s,
-    FockSector[s["Space"], "N" -> If[cs["N"] === All, All, cs["N"] + dn], "Sz" -> If[cs["Sz"] === All, All, cs["Sz"] + dsz],
-     "Counts" -> MapThread[{#1[[1]], #1[[2]] + #2} &, {cs["Counts"], dc}]]]];
+    toSector[FockSector[s["Space"], "N" -> If[cs["N"] === All, All, cs["N"] + dn], "Sz" -> If[cs["Sz"] === All, All, cs["Sz"] + dsz],
+      "Counts" -> MapThread[{#1[[1]], #1[[2]] + #2} &, {cs["Counts"], dc}]]]]];
 
 OccupationBasis[t : (_FockSpace | _FockSector)] := With[{s = toSector[t]}, IntegerDigits[s["Indices"], 2, s["Space"]["Count"]]];
 BasisState[t : (_FockSpace | _FockSector), occ_List] := With[{s = toSector[t]},
    If[! (VectorQ[occ, MatchQ[#, 0 | 1] &] && Length[occ] == s["Space"]["Count"]), Message[BasisState::occ, occ, s["Space"]["Count"]]; Return[$Failed]];
+   (* with symmetries: the state of the orbit of the occupations, with the phase that these have in it *)
+   If[symmetricQ[s], With[{k = positionsIn[s["Parent"], {FromDigits[occ, 2]}][[1]]}, With[{p = If[k == 0, {}, Flatten[s["Orbits"][[k]]["NonzeroPositions"]]]},
+       Return[If[p === {}, Message[BasisState::out]; $Failed, SparseArray[p -> Conjugate[s["Orbits"][[k, First[p]]]], {s["Dimension"]}]], With]]]];
    With[{p = positionsIn[s, {FromDigits[occ, 2]}][[1]]}, If[p == 0, Message[BasisState::out]; $Failed, SparseArray[{p} -> 1, {s["Dimension"]}]]]];
 BasisState::occ = "`1` is not a list of `2` occupations 0 or 1.";
 BasisState::out = "The state is not in the sector.";
@@ -333,11 +358,84 @@ diagonalSparse[v_] := With[{p = Flatten[SparseArray[v]["NonzeroPositions"]]},   
    If[p === {}, SparseArray[{}, {Length[v], Length[v]}], SparseArray[Transpose[{p, p}] -> v[[p]], {Length[v], Length[v]}]]];
 FockMatrix::mixed = "All the terms must change N (and Sz, on a sector with fixed Sz) by the same amount: give the target {fromSector, toSector}.";
 
+(* ================================================================= the symmetries of a sector =========================================== *)
+(* A permutation T of the sites acts on the ladder operators, T c^+_i T^-1 = c^+_T(i), and on a state with the modes a_1 < a_2 < ... occupied, T |k> = s_T(k) |T k>, with a minus sign for every pair of
+   modes that exchange their order. "Symmetries" -> {T -> lambda, ...} selects the states with T psi = lambda psi. They are fixed by their values on one state of each orbit of the group that the T generate:
+   if h k = r, the smallest state of the orbit, then psi(k) = chi_h s_h(k) psi(r), where chi_h is the eigenvalue of h. An orbit has such a state if s_h(r) = chi_h for every h with h r = r. *)
+FockSector::permutation = "`1` does not give a permutation of the sites `2`.";
+FockSector::eigenvalue = "No state has these eigenvalues: a product of the permutations is the identity, and that of the eigenvalues is `1`.";
+FockSector::broken = "The constraint \"Counts\" does not have the symmetries.";
+FockSector::invariant = "The operator does not commute with the symmetries of the sector.";
+(* {images of the sites as positions, eigenvalue} for each symmetry *)
+symmetriesOf[sp_, sym_] := If[! MatchQ[sym, {(_ -> _) ...}], Message[FockSector::opt, "Symmetries", sym]; Throw[$Failed, fwFail],
+   Module[{sites = sp["Sites"], images, positions}, Table[
+     images = Which[MatchQ[s[[1]], {(_Rule | _RuleDelayed) ..}], Replace[sites, s[[1]], {1}], ListQ[s[[1]]], s[[1]], True, s[[1]] /@ sites];
+     positions = Lookup[AssociationThread[sites, Range[Length[sites]]], images];
+     If[Sort[positions] =!= Range[Length[sites]], Message[FockSector::permutation, s[[1]], sites]; Throw[$Failed, fwFail]];
+     {positions, s[[2]]}, {s, sym}]]];
+(* the group: {permutation of the modes, eigenvalue}, the identity first *)
+symmetryGroup[sp_, sym_] := Module[{block = sp["Count"]/Length[sp["Sites"]], generators, elements, new, p, x},
+   generators = {Flatten[Table[block (i - 1) + j, {i, #[[1]]}, {j, block}]], #[[2]]} & /@ sym;
+   elements = <|Range[sp["Count"]] -> 1|>; new = Keys[elements];
+   While[new =!= {}, new = Reap[Do[p = g[[1]][[e]]; x = g[[2]] elements[e];
+        If[! KeyExistsQ[elements, p], elements[p] = x; Sow[p], If[Abs[N[elements[p] - x]] > 10^-9, Message[FockSector::eigenvalue, x/elements[p]]; Throw[$Failed, fwFail]]], {e, new}, {g, generators}]][[2]] /. {{l___}} :> {l}];
+   KeyValueMap[List, elements]];
+permuteStates[m_, p_, k_] := Module[{image = 0 k, exchanges = 0 k, b, later},
+   Do[b = bitsOf[m, k, a]; image += b 2^(m - p[[a]]); later = Select[Range[a + 1, m], p[[#]] < p[[a]] &]; If[later =!= {}, exchanges += b countIn[m, k, later]], {a, m}];
+   {image, 1 - 2 BitAnd[exchanges, 1]}];
+(* for every state k: the smallest state of its orbit, the number of an element h of the group that leads there, and the sign s_h(k) *)
+orbits[m_, k_, permutations_] := Module[{smallest = k, which = 0 k + 1, sign = 0 k + 1, image, s, less},
+   Do[{image, s} = permuteStates[m, permutations[[g]], k]; less = UnitStep[smallest - image - 1];
+    smallest += less (image - smallest); which += less (g - which); sign += less (s - sign), {g, 2, Length[permutations]}];
+   {smallest, which, sign}];
+(* the elements h with h r = r, as {number, chi_h s_h(r)}, for the states r whose orbit is not complete; the state has the symmetry if these factors are 1 *)
+stabilisers[m_, r_, group_] := Module[{images = permuteStates[m, #, r] & /@ group[[All, 1]]},
+   Table[{h, group[[h, 2]] images[[h, 2, j]]}, {j, Length[r]}, {h, Flatten[Position[images[[All, 1, j]], r[[j]], {1}, Heads -> False]]}]];
+oneQ[x_] := Abs[N[x] - 1] < 10^-9;
+
+makeSector[sp : FockSpace[a_Association], n_, sz_, cnt_, sym_] := Module[{parent = makeOrFind[sp, n, sz, cnt], group = symmetryGroup[sp, sym], constraints, m = a["Count"], k, smallest, which, sign, r, length, position,
+    allowed, chi},
+   If[! FockSectorQ[parent], Return[$Failed]];
+   constraints = Append[parent["Constraints"], "Symmetries" -> sym];
+   If[largeQ[parent], Return[FockSector[<|"Space" -> sp, "Indices" -> None, "Lookup" -> None, "Dimension" -> symmetricDimension[parent, group], "Constraints" -> constraints, "Parent" -> parent, "Group" -> group|>]]];
+   k = parent["Indices"];
+   If[cnt =!= {} && AnyTrue[group[[All, 1]], Min[positionsIn[parent, permuteStates[m, #, k][[1]]]] == 0 &], Message[FockSector::broken]; Return[$Failed]];
+   {smallest, which, sign} = orbits[m, k, group[[All, 1]]]; r = Union[smallest]; chi = group[[All, 2]];
+   length = Lookup[Counts[smallest], r];
+   allowed = Table[length[[j]] == Length[group], {j, Length[r]}];
+   With[{short = Flatten[Position[allowed, False]]}, If[short =!= {}, allowed[[short]] = AllTrue[#, oneQ[Conjugate[#[[2]]]] &] & /@ stabilisers[m, r[[short]], group]]];
+   {r, length} = {Pick[r, allowed], Pick[length, allowed]};
+   position = Lookup[AssociationThread[r, Range[Length[r]]], smallest, 0];
+   (* "Orbits": the states with the symmetry in the basis of the sector without it, a column chi_h s_h(k) for each orbit; to be divided by the square root of "Lengths" *)
+   With[{keep = Flatten[Position[Unitize[position], 1]]}, FockSector[<|"Space" -> sp, "Indices" -> Developer`ToPackedArray[r], "Lookup" -> None, "Dimension" -> Length[r], "Constraints" -> constraints, "Parent" -> parent, "Group" -> group,
+      "Orbits" -> If[keep === {}, SparseArray[{}, {Length[k], 0}], SparseArray[Transpose[{keep, position[[keep]]}] -> chi[[which[[keep]]]] sign[[keep]], {Length[k], Length[r]}]], "Lengths" -> length|>]]];
+makeOrFind[sp_, n_, sz_, cnt_] := If[TrueQ[$listAll], toSector, Identity][FockSector[sp, "N" -> n, "Sz" -> sz, "Counts" -> cnt]];
+
+(* the operators of FermiWick between sectors with symmetries: those between the sectors without, seen from the states with the symmetry *)
+parentOf[t_] := If[symmetricQ[t], toSector[t]["Parent"], toSector[t]];
+unfolded[v_, s_] := If[symmetricQ[s], With[{l = toSector[s]}, l["Orbits"] . (v/Sqrt[l["Lengths"]])], v];
+between[{from_, to_}, m_] := Module[{r = m, numbers = ArrayQ[m, 2, MachineNumberQ], orbits, scale},
+   orbits[s_] := If[numbers, N, Identity][s["Orbits"]]; scale[s_] := DiagonalMatrix[SparseArray[1/Sqrt[If[numbers, N, Identity][s["Lengths"]]]]];
+   If[symmetricQ[from], With[{s = toSector[from]}, r = r . orbits[s] . scale[s]]]; If[symmetricQ[to], With[{s = toSector[to]}, r = scale[s] . (ConjugateTranspose[orbits[s]] . r)]]; r];
+(* the eigenvalue x of an operator, T A T^-1 = x A, for a sum of single ladder operators {coefficient, {mode}}; None if it has none *)
+ladderEigenvalue[terms_, p_] := Module[{a = GroupBy[terms, #[[2, 1]] &, Total[#[[All, 1]]] &], moved, ratios},
+   moved = KeyMap[Sign[#] p[[Abs[#]]] &, a];
+   If[Sort[Keys[moved]] =!= Sort[Keys[a]], None, ratios = Table[moved[x]/a[x], {x, Keys[a]}]; If[AllTrue[ratios, Abs[N[# - First[ratios]]] < 10^-9 &], First[ratios], None]]];
+(* the sector reached from s by a sum of single ladder operators; None if there is more than one. It has the symmetries that the sum has: c_k those of c_k, c_i none of the translations *)
+ladderTarget[s_FockSector, terms_] := Module[{sp = s["Space"], cs = s["Constraints"], shifts, x, block},
+   shifts = Union[{opDeltaN[#], If[cs["Sz"] === All, 0, opDeltaSz[sp, #]], Table[Total[Sign[Select[#, Function[o, MemberQ[c[[1]], Abs[o]]]]]], {c, cs["Counts"]}]} & /@ terms[[All, 2]]];
+   If[Length[shifts] =!= 1, Return[None]];
+   block = sp["Count"]/Length[sp["Sites"]];
+   x = Table[ladderEigenvalue[terms, Flatten[Table[block (i - 1) + j, {i, g[[1]]}, {j, block}]]], {g, symmetryKey[s]}];
+   FockSector[sp, "N" -> If[cs["N"] === All, All, cs["N"] + shifts[[1, 1]]], "Sz" -> If[cs["Sz"] === All, All, cs["Sz"] + shifts[[1, 2]]], "Counts" -> MapThread[{#1[[1]], #1[[2]] + #2} &, {cs["Counts"], shifts[[1, 3]]}],
+    "Symmetries" -> MapThread[If[#2 === None, Nothing, sp["Sites"][[#1[[1]]]] -> #1[[2]] #2] &, {symmetryKey[s], x}]]];
+
 diag[s_FockSector, v_] := With[{d = s["Dimension"], nz = Unitize[v]},       (* Band[] with a long list of values is slow *)
    If[Total[nz] == 0, SparseArray[{}, {d, d}], With[{r = Pick[Range[d], nz, 1]}, SparseArray[Transpose[{r, r}] -> Pick[v, nz, 1], {d, d}]]]];
 spinZ[t : (_FockSpace | _FockSector)] := If[! spinCheck[SpinSquared, t], $Failed,
    With[{s = toSector[t], m = spaceOf[t]["Count"]}, diag[s, (countIn[m, s["Indices"], Range[1, m, 2]] - countIn[m, s["Indices"], Range[2, m, 2]])/2]]];
 spinPlus[s_FockSector] := fockOperator[{s, shiftSector[s, 0, 1]}, Table[{1, {a, -(a + 1)}}, {a, 1, s["Space"]["Count"], 2}]];
+SpinSquared[s_FockSector?symmetricQ] := between[{s, s}, SpinSquared[parentOf[s]]];
 SpinSquared[t : (_FockSpace | _FockSector)] := If[! spinCheck[SpinSquared, t], $Failed,
    With[{s = toSector[t]}, With[{sp = spinPlus[s], sz = spinZ[s]}, ConjugateTranspose[sp] . sp + sz . sz + sz]]];
 
@@ -351,6 +449,9 @@ stringOf[sp_, op_] := Which[
 fockTerms[sp_, expr_] := Select[{#[[1]], Join @@ (stringOf[sp, #] & /@ #[[2]])} & /@ FermiWick`Private`iTermList[ToLadderBasis[expr]],
    #[[1]] =!= 0 &];
 FockMatrix::op = "`1` is not a ladder operator of FermiWick, and ToLadderBasis does not write it with c and cDag.";
+(* with symmetries: the matrix elements between the states of the sector, whether the operator has the symmetry or not *)
+FockMatrix[expr_, s_FockSector?symmetricQ] := FockMatrix[expr, {s, s}];
+FockMatrix[expr_, t : {_FockSpace | _FockSector, _FockSpace | _FockSector}] /; AnyTrue[t, symmetricQ] := With[{m = FockMatrix[expr, parentOf /@ t]}, If[m === $Failed, $Failed, between[t, m]]];
 FockMatrix[expr_, t : (_FockSpace | _FockSector | {_FockSpace | _FockSector, _FockSpace | _FockSector})] :=
   With[{terms = fockTerms[spaceOf[t], expr]},
    If[terms === {}, With[{s = toSector[If[ListQ[t], First[t], t]]}, SparseArray[{}, {s["Dimension"], s["Dimension"]}]], fockOperator[t, terms]]];
@@ -383,6 +484,7 @@ TimeReversal::spin = "Time reversal needs exactly two spins.";
 
 (* ================================================================= states and kets ======================================================= *)
 localSymbols = {"0", "\[DownArrow]", "\[UpArrow]", "\[UpArrow]\[DownArrow]"};
+StateToKet[s_FockSector?symmetricQ, v_?VectorQ] := If[Length[v] == s["Dimension"], StateToKet[parentOf[s], unfolded[v, s]], Message[StateToKet::dim, Length[v], s["Dimension"]]; $Failed];
 StateToKet[t : (_FockSpace | _FockSector), v_?VectorQ] := Module[{s = toSector[t], sp = spaceOf[t], sh, nz, label},
    If[Length[v] != s["Dimension"], Message[StateToKet::dim, Length[v], s["Dimension"]]; Return[$Failed]];
    sh = sp["Shape"]; nz = Most[ArrayRules[SparseArray[v]]];
@@ -405,10 +507,12 @@ schmidtMatrix[v_, s_FockSector, chosen_List] :=
 chosenModes[sp_, l_List] := If[MatchQ[l, {(_c | _cDag) ..}], modeIndices[sp, l],
    With[{positions = Join @@ (Function[site, Flatten[Position[sp["Modes"], c[site, ___], {1}, Heads -> False]]] /@ l)},
     If[positions === {} || ! SubsetQ[sp["Sites"], l], Message[ReducedDensityMatrix::sites, l]; Throw[$Failed, fwFail], positions]]];
+ReducedDensityMatrix[v_?VectorQ, s_FockSector?symmetricQ, l_List] := If[Length[v] == s["Dimension"], ReducedDensityMatrix[unfolded[v, s], parentOf[s], l], Message[FockExpectation::dim, Length[v], s["Dimension"]]; $Failed];
 ReducedDensityMatrix[v_?VectorQ, t : (_FockSpace | _FockSector), l_List] := With[{s = toSector[t]},
    If[Length[v] != s["Dimension"], Message[FockExpectation::dim, Length[v], s["Dimension"]]; $Failed,
     With[{m = schmidtMatrix[v, s, chosenModes[spaceOf[t], l]]}, m . ConjugateTranspose[m]]]];
 ReducedDensityMatrix::sites = "`1` is not a list of sites, or of modes c[...], of the space.";
+EntanglementEntropy[v_?VectorQ, s_FockSector?symmetricQ, l_List] := If[Length[v] == s["Dimension"], EntanglementEntropy[unfolded[v, s], parentOf[s], l], Message[FockExpectation::dim, Length[v], s["Dimension"]]; $Failed];
 EntanglementEntropy[v_?VectorQ, t : (_FockSpace | _FockSector), l_List] := With[{s = toSector[t]},
    If[Length[v] != s["Dimension"], Message[FockExpectation::dim, Length[v], s["Dimension"]]; $Failed,
     With[{m = Normal[schmidtMatrix[v, s, chosenModes[spaceOf[t], l]]]},
@@ -436,7 +540,8 @@ FromPauliStrings[strings_Association, sp_FockSpace] := Module[{m = sp["Count"], 
          coefficient If[Length[#] == 0, 1, If[Length[#] == 1, First[#], NonCommutativeMultiply @@ #]] &[DeleteCases[Array[factor, m], 1]]]], strings]]]];
 
 (* ================================================================= diagonalisation and Green's functions =================================== *)
-SectorBlock[H_, s_FockSector] := H[[s["Indices"] + 1, s["Indices"] + 1]];
+SectorBlock[H_, s_FockSector?symmetricQ] := between[{s, s}, SectorBlock[H, parentOf[s]]];
+SectorBlock[H_, s0_FockSector] := With[{s = toSector[s0]}, H[[s["Indices"] + 1, s["Indices"] + 1]]];
 
 LowestStates[H_, k_Integer] := Module[{n = Length[H], vals, vecs, ord},
    If[n == 0, Return[{{}, {}}]];
@@ -498,6 +603,8 @@ LehmannGreen[H_, sp_FockSpace, modes0_List, opts : OptionsPattern[]] := With[{h 
      g = lehmannGreen[h, sp, modes, opts];
      If[g === $Failed, $Failed, <|g, "Modes" -> modes0, "Residues" -> (U . # . Transpose[lehmannConj[U]] & /@ g["Residues"])|>]]]];
 matrixFunction[H_] := If[MatrixQ[H] || MatchQ[H, _Function | _Symbol], H, With[{e = H}, FockMatrix[e, #] &]];
+(* the matrix on a sector with machine numbers from the start: with the symmetries the exact ones are sums of square roots *)
+numericMatrix[H_, s_] := With[{terms = MapAt[N, fockTerms[s["Space"], H], {All, 1}]}, With[{m = fockOperator[{parentOf[s], parentOf[s]}, terms]}, If[m === $Failed, $Failed, between[{s, s}, m]]]];
 (* a mode, or a linear combination of modes, as a list {coefficient, mode index} *)
 modeTerms[head_, sp_, k_Integer] := If[1 <= k <= sp["Count"], {{1, k}}, Message[head::mode, k, sp["Count"]]; Throw[$Failed, fwFail]];
 modeTerms[head_, sp_, cDag[l__]] := modeTerms[head, sp, c[l]];
@@ -507,24 +614,23 @@ LehmannGreen::combination = "`1` is not a linear combination of the operators c[
 
 (* The ground state of a sector, and G_ab(z) = <m_a (z - H + E0)^-1 m_b^+> + <m_b^+ (z + H - E0)^-1 m_a> from the Krylov spaces of the vectors m_b^+|0> and m_a|0>.
    When the sector is small its lowest level is complete, and the result is the mean over it; in a large one the ground state is taken as not degenerate. *)
-LehmannGreen[H_, sector_FockSector, modes0_List, opts : OptionsPattern[]] := Module[{sp = sector["Space"], h, block, modes, mu = OptionValue["ChemicalPotential"], energies, states, e0,
+LehmannGreen[H_, sector_FockSector, modes0_List, opts : OptionsPattern[]] := Module[{sp = sector["Space"], block, modes, mu = OptionValue["ChemicalPotential"], energies, states, e0,
     keep, poles = {}, residues = {}},
    If[! PossibleZeroQ[OptionValue["Temperature"]], Message[LehmannGreen::sector]; Return[$Failed]];
    If[sector["Dimension"] == 0, Message[LehmannGreen::empty]; Return[$Failed]];
+   checkInvariant[H, sector];
    modes = modeTerms[LehmannGreen, sp, #] & /@ modes0;
-   h = matrixFunction[H];
-   block[s_] := block[s] = With[{b = If[MatrixQ[h], SectorBlock[h, s], h[s]]},
-      If[MatrixQ[b, NumericQ] && Dimensions[b] == {s["Dimension"], s["Dimension"]}, N[b], Message[LehmannGreen::block, s["Constraints"]]; Throw[$Failed, fwFail]]];
+   If[sector["Dimension"] > $FockDenseLimit || largeQ[sector],
+    With[{g = greenWithoutMatrix[H, sector, modes, modes0, mu, OptionValue["Steps"], OptionValue["ResidueCutoff"]]}, If[g =!= None, Return[g]]]];
+   block[s_] := block[s] = With[{b = Which[MatrixQ[H], N[SectorBlock[H, s]], MatchQ[H, _Function | _Symbol], N[H[s]], True, numericMatrix[H, s]]},
+      If[MatrixQ[b, NumericQ] && Dimensions[b] == {s["Dimension"], s["Dimension"]}, b, Message[LehmannGreen::block, s["Constraints"]]; Throw[$Failed, fwFail]]];
    {energies, states} = LowestStates[block[sector], If[sector["Dimension"] <= $FockDenseLimit, sector["Dimension"], 1]];
    e0 = First[energies]; states = Pick[states, UnitStep[energies - e0 - OptionValue["Tolerance"]], 0];
    Do[Module[{strings = Map[{If[sign == 1, lehmannConj[#[[1]]], #[[1]]], {sign #[[2]]}} &, modes, {2}], targets},
-     (* a mode leads to one sector, and the modes that lead to the same one have elements of G between them *)
-     targets = Union[targetSector[sector, #[[2]]] & /@ #] & /@ strings;
-     Do[If[Length[targets[[a]]] > 1, Message[LehmannGreen::mixed, modes0[[a]]]; Throw[$Failed, fwFail]], {a, Length[targets]}];
-     targets = First /@ targets;
+     targets = ladderTargets[sector, strings, modes0];                 (* the modes that lead to the same sector have elements of G between them *)
      Do[If[to["Dimension"] > 0,
        Module[{members = Flatten[Position[targets, to, {1}, Heads -> False]], operators},
-        operators = N[fockOperator[{sector, to}, strings[[#]]]] & /@ members;
+        operators = N[between[{sector, to}, fockOperator[parentOf /@ {sector, to}, strings[[#]]]]] & /@ members;
         Do[Module[{values, amplitudes, full},
           {values, amplitudes} = krylovLevels[block[to], # . v & /@ operators, OptionValue["Steps"]];
           If[values =!= {},
@@ -945,6 +1051,163 @@ SchriefferWolff::level = "The states chosen do not have the same energy in the l
 SchriefferWolff::gap = "Some of the other states, with the same number of electrons, have the same energy as those chosen in the large part of the Hamiltonian.";
 SchriefferWolff::product = "The states chosen are not all the combinations of some states of each site: \"Matrix\" -> True gives the matrix.";
 SchriefferWolff::form = "The effective Hamiltonian could not be written with products of spin operators.";
+
+(* ================================================================= large sectors ========================================================== *)
+(* A sector with N_1 electrons of one spin and N_2 of the other, when H conserves both numbers. A state is a matrix psi[[d, r]]: d runs over the configurations of the second spin, r over those of the
+   first, one for each orbit of the group of the symmetries (all of them without symmetries). With h u = r the other components follow (see "the symmetries of a sector"),
+       psi(u, d) = chi_h s_h(u) s_h(d) psi(r, h d),
+   and so does the same state with the two spins exchanged, a matrix with all the configurations of the first and one for each orbit of the second (turned). The hopping of each spin is then a small sparse
+   matrix on the left of one of the two, and an interaction between densities a product element by element. Nothing as large as the matrix of H is ever built: on 16 sites at half filling, with the
+   translations, a state has 12870 x 822 elements. The columns carry the square root of the length of their orbit: the scalar product is the ordinary one. *)
+LowestStates::large = "In a sector with `1` states only the ground state is computed: LowestStates[H, sector, 1].";
+LowestStates::spins = "The Hamiltonian does not conserve the number of electrons of each spin: in a sector with `1` states this is needed.";
+LowestStates::steps = "The ground state has not converged in `1` steps: the residual is `2`.";
+LehmannGreen::spins = "In a sector with `1` states the modes must have one spin, and each must lead to a sector of its own, as c_k does; got `2`.";
+
+SetAttributes[cached, HoldRest];
+cached[key_, value_] := If[KeyExistsQ[$sectorCache, key], $sectorCache[key], $sectorCache[key] = value];
+(* The configurations of n electrons with one spin on l orbitals, and what the group does to them: the representatives of the orbits, their places and the lengths of their orbits; for every configuration the
+   number of an element h that leads to its representative ("Which"), the sign s_h ("Sign") and the number of the representative ("Column"); for every h the places of the images and the signs ("Moves") *)
+configurations[l_, n_, permutations_] := cached[{"configurations", l, n, permutations}, Module[{k = combinations[l, n], smallest, which, sign, r, image, s}, {smallest, which, sign} = orbits[l, k, permutations]; r = Union[smallest];
+    <|"States" -> k, "Representatives" -> r, "Places" -> combRank[l, r] + 1, "Length" -> N[Lookup[Counts[smallest], r]], "Which" -> which, "Sign" -> N[sign], "Column" -> Lookup[AssociationThread[r, Range[Length[r]]], smallest],
+     "Classes" -> Table[Flatten[Position[which, h, {1}, Heads -> False]], {h, Length[permutations]}],
+     "Moves" -> Table[{image, s} = permuteStates[l, g, k]; {Developer`ToPackedArray[combRank[l, image] + 1], Developer`ToPackedArray[N[s]]}, {g, permutations}]|>]];
+
+(* the sector as seen with a given spin (1 or 2) as the first *)
+matrixSector[s_FockSector, first_] := matrixSector[s, first, If[symmetricQ[s], s["Group"], {{Range[s["Space"]["Count"]], 1}}]];
+matrixSector[s_FockSector, first_, group_] := Module[{l = s["Space"]["Count"]/2, n, permutations, one, two, short},
+   n = s["Constraints"]["N"]/2 + {1, -1} s["Constraints"]["Sz"]; If[first == 2, n = Reverse[n]];
+   permutations = (#[[;; ;; 2]] + 1)/2 & /@ group[[All, 1]];                      (* of the orbitals: the two spins move together *)
+   {one, two} = configurations[l, #, permutations] & /@ n; short = Flatten[Position[one["Length"], x_ /; x < Length[group], {1}, Heads -> False]];
+   <|"Orbitals" -> l, "Characters" -> machine[group[[All, 2]]], "First" -> one, "Second" -> two, "Dimensions" -> {Length[two["States"]], Length[one["Representatives"]]},
+     (* the columns that some element of the group leaves where they are must have the symmetry themselves *)
+     "Short" -> If[short === {}, {}, Transpose[{short, stabilisers[l, one["Representatives"][[short]], Transpose[{permutations, N[group[[All, 2]]]}]]}]]|>];
+machine[x_] := With[{y = N[x]}, Developer`ToPackedArray[If[Max[Abs[Im[y]]] < 10.^-13, Re[y], y + 0. I]]];
+symmetrise[m_, psi_] := Module[{p = psi, moves = m["Second"]["Moves"]}, Do[p[[All, x[[1]]]] = Sum[h[[2]] moves[[h[[1]], 2]] psi[[moves[[h[[1]], 1]], x[[1]]]], {h, x[[2]]}]/Length[x[[2]]], {x, m["Short"]}]; p];
+(* the matrix psi[[all the configurations of b, representatives of a]] -> the same state as [[all the configurations of a, representatives of b]] *)
+turned[psi_, characters_, a_, b_] := Module[{column = Sqrt[b["Length"]], order = Ordering[Join @@ a["Classes"]], places, signs},
+   (Join @@ Table[If[a["Classes"][[h]] === {}, {}, With[{u = a["Classes"][[h]]}, {places, signs} = b["Moves"][[h]][[All, b["Places"]]];
+        characters[[h]] a["Sign"][[u]]/Sqrt[a["Length"][[a["Column"][[u]]]]] Transpose[signs column psi[[places, a["Column"][[u]]]]]]], {h, Length[characters]}])[[order]]];
+
+(* The strings of an operator {coefficient, ladder operators} -> {coefficient, operators of the first spin, operators of the second}, on orbitals: those of the first are brought to the left *)
+splitStrings[terms_, first_] := Module[{of = Table[2 - Mod[Abs[o], 2], {o, #}] &, one, two, spins, crossings},
+   Table[spins = of[x[[2]]]; one = Pick[x[[2]], spins, first]; two = Pick[x[[2]], spins, 3 - first];
+    crossings = Total[Table[Count[spins[[;; i - 1]], 3 - first], {i, Flatten[Position[spins, first]]}]];
+    {(-1)^crossings x[[1]], Sign[one] Quotient[Abs[one] + 1, 2], Sign[two] Quotient[Abs[two] + 1, 2]}, {x, terms}]];
+conservingQ[split_] := AllTrue[split, Total[Sign[#[[2]]]] == 0 && Total[Sign[#[[3]]]] == 0 &];
+(* a sum of strings of one spin on its configurations k, as a sparse matrix; a string that is diagonal, as a vector *)
+spinMatrix[l_, k_, strings_] := Module[{e, d = Length[k]},
+   e = Table[With[{r = applyString[l, x[[2]], k, Range[d]]}, {combRank[l, r[[2]]] + 1, r[[1]], N[x[[1]]] r[[3]]}], {x, strings}];
+   summedSparse[Transpose[{Join @@ e[[All, 1]], Join @@ e[[All, 2]]}], machine[Join @@ e[[All, 3]]], {d, d}]];
+diagonalVector[l_, k_, string_] := Module[{v = ConstantArray[0., Length[k]], r = applyString[l, string, k, Range[Length[k]]]}, v[[r[[1]]]] = N[r[[3]]]; v];
+(* A sum of strings of the first spin from the states of "from" to those of "to": for every h a sparse matrix {column of to, column of from}. The matrix elements <r|A|u> are those of A^+ on r *)
+firstPieces[from_, to_, strings_] := Module[{l = from["Orbitals"], r = to["First"]["Representatives"], f = from["First"], e, rows, u, v, column, h},
+   e = Table[With[{q = applyString[l, -Reverse[x[[2]]], r, Range[Length[r]]]}, {q[[1]], q[[2]], N[x[[1]]] q[[3]]}], {x, strings}];
+   {rows, u, v} = Table[Join @@ e[[All, i]], {i, 3}]; If[rows === {}, Return[{}]];
+   u = combRank[l, u] + 1; h = f["Which"][[u]]; column = f["Column"][[u]];
+   v = v f["Sign"][[u]] from["Characters"][[h]] Sqrt[to["First"]["Length"][[rows]]/f["Length"][[column]]];
+   Table[With[{keep = Pick[Range[Length[h]], h, g]}, {g, summedSparse[Transpose[{rows[[keep]], column[[keep]]}], machine[v[[keep]]], {Length[r], Length[f["Representatives"]]}]}], {g, Union[h]}]];
+actFirst[from_, pieces_, psi_] := Module[{sum = 0., places, signs},
+   Do[{places, signs} = from["Second"]["Moves"][[x[[1]]]]; sum = sum + x[[2]] . Transpose[signs psi[[places]]], {x, pieces}]; Transpose[sum]];
+
+(* The operator as a function psi -> A psi. Its strings are those of the first spin, those of the second, products of densities, and other products (an exchange, a correlated hopping). The sum has the symmetries
+   of the sector, and so have the sums of the first two kinds; a single product has not, and is applied on the representatives alone. *)
+matrixOperator[m_, split_] := Module[{l = m["Orbitals"], one = m["First"], two = m["Second"], r, k, chi = m["Characters"], first, second, both, others, vector, diagonal, up, down, products},
+   {r, k} = {one["Representatives"], two["States"]};
+   first = Cases[split, {x_, a : {__}, {}} :> {x, a}]; second = Cases[split, {x_, {}, b : {__}} :> {x, b}]; both = Cases[split, {_, {__}, {__}}];
+   (* everything that is diagonal in the occupations in one matrix, of the size of a state *)
+   vector[states_, strings_] := Total[Table[N[x[[1]]] diagonalVector[l, states, x[[2]]], {x, Select[strings, diagonalStringQ[#[[2]]] &]}]] + ConstantArray[0., Length[states]];
+   diagonal = Outer[Plus, vector[k, second] + Total[Cases[split, {x_, {}, {}} :> N[x]]], vector[r, first]];
+   With[{densities = Select[both, diagonalStringQ[#[[2]]] && diagonalStringQ[#[[3]]] &]}, others = Complement[both, densities];
+    If[densities =!= {}, diagonal = diagonal + Transpose[Table[N[x[[1]]] diagonalVector[l, k, x[[3]]], {x, densities}]] . Table[diagonalVector[l, r, x[[2]]], {x, densities}]]];
+   diagonal = machine[diagonal];
+   {up, down} = MapThread[With[{strings = Select[#2, ! diagonalStringQ[#[[2]]] &]}, If[strings === {}, None, spinMatrix[l, #1["States"], strings]]] &, {{one, two}, {first, second}}];
+   products = KeyValueMap[{firstPieces[m, m, {{1, #1}}], spinMatrix[l, k, #2]} &, GroupBy[others, #[[2]] &, Function[g, g[[All, {1, 3}]]]]];
+   Function[psi, Module[{sum = diagonal psi}, If[down =!= None, sum = sum + down . psi]; If[up =!= None, sum = sum + turned[up . turned[psi, chi, one, two], chi, two, one]];
+     Do[If[x[[1]] =!= {}, sum = sum + x[[2]] . actFirst[m, x[[1]], psi]], {x, products}]; sum]]];
+
+scalarProduct[a_, b_] := If[Developer`PackedArrayQ[a, Real], Total[a b, 2], Total[Conjugate[a] b, 2]];
+size[a_] := Norm[a, "Frobenius"];
+(* the Lanczos recursion from a state: {diagonal, off-diagonal} of the tridiagonal matrix. It stops after some steps, or when the lowest state has a residual below the tolerance; given the components of an
+   eigenvector it repeats the recursion and sums the state, so that three states are in memory and not all of them *)
+lanczosRecursion[h_, m_, start_, steps_, tolerance_, components_ : None] := Module[{q = start/size[start], old = 0., w, a = {}, b = {}, beta = 0., n = 0, state = 0., low, done = False, residual = Infinity},
+   If[components =!= None, state = components[[1]] q];
+   While[! done, n++;
+    w = h[q] - beta old; AppendTo[a, Re[scalarProduct[q, w]]]; w = symmetrise[m, w - Last[a] q]; beta = size[w];
+    If[tolerance > 0 && (Mod[n, 5] == 0 || beta < 10.^-10), low = lowestTridiagonal[a, b]; residual = beta Abs[Last[low[[2]]]]; done = residual < tolerance];
+    If[n >= steps || beta < 10.^-10, done = True];
+    If[! done, AppendTo[b, beta]; old = q; q = w/beta; If[components =!= None, state = state + components[[n + 1]] q]]];
+   {a, b, state, residual}];
+$groundSteps = 1000;
+groundMatrix[h_, m_, real_] := Module[{start, a, b, low, state, residual, scale},
+   start = BlockRandom[SeedRandom[1]; RandomReal[{-1, 1}, m["Dimensions"]]]; If[! real, start = start + 0. I]; start = symmetrise[m, start];
+   {a, b} = lanczosRecursion[h, m, start, 12, 0][[;; 2]]; scale = Max[Abs[a]] + 2 Max[b, 0.];
+   {a, b, state, residual} = lanczosRecursion[h, m, start, $groundSteps, 10.^-9 scale];
+   If[residual > 10.^-9 scale && Last[Append[b, 1.]] > 10.^-9, Message[LowestStates::steps, Length[a], residual]];
+   low = lowestTridiagonal[a, b]; state = lanczosRecursion[h, m, start, Length[a], 0, low[[2]]][[3]]; {low[[1]], state/size[state]}];
+
+realQ[m_, split_] := AllTrue[m["Characters"], Im[#] == 0 &] && AllTrue[split[[All, 1]], Im[N[#]] == 0 &];
+(* the strings of H separated by spin, or None where the methods of this section do not apply *)
+separated[H_, s_, first_] := Module[{sp = s["Space"], cs = s["Constraints"], split},
+   If[MatrixQ[H] || MatchQ[H, _Function | _Symbol] || sp["Shape"][[3]] =!= 2 || cs["N"] === All || cs["Sz"] === All || cs["Counts"] =!= {}, Return[None]];
+   split = splitStrings[fockTerms[sp, H], first]; If[conservingQ[split] && AllTrue[split[[All, 1]], NumericQ], split, None]];
+(* the dimension of a sector with symmetries that is not listed: a full column for the orbits that are complete, the trace of the projector for the others *)
+symmetricDimension[parent_, group_] := Module[{m = matrixSector[parent, 1, group], moves, places}, moves = m["Second"]["Moves"]; places = Range[First[m["Dimensions"]]];
+   (Length[m["First"]["Representatives"]] - Length[m["Short"]]) Length[places] +
+    Total[Table[Round[Re[Total[Table[h[[2]] Total[Pick[moves[[h[[1]], 2]], moves[[h[[1]], 1]] - places, 0]], {h, x[[2]]}]]/Length[x[[2]]]]], {x, m["Short"]}]]];
+
+FockState /: MakeBoxes[s : FockState[a_Association], fmt_] := BoxForm`ArrangeSummaryBox[FockState, s, None, {BoxForm`SummaryItem[{"Components: ", Times @@ Dimensions[a["Matrix"]]}]},
+   {BoxForm`SummaryItem[{"Constraints: ", Select[a["Sector"]["Constraints"], # =!= All && # =!= {} &]}]}, fmt];
+(* the vector of a state on the sector with the list of its states: the electrons of the first spin are brought to the left of the others, with a sign *)
+vectorOf[state_, s_] := Module[{m = matrixSector[s, 1], l = s["Space"]["Count"]/2, k = s["Indices"], u, d, sign, h, column, places},
+   u = Total[Table[bitsOf[2 l, k, 2 a - 1] 2^(l - a), {a, l}]]; d = Total[Table[bitsOf[2 l, k, 2 a] 2^(l - a), {a, l}]];
+   sign = 1 - 2 BitAnd[Total[Table[bitsOf[2 l, k, 2 a - 1] countIn[2 l, k, 2 Range[a - 1]], {a, l}]], 1];
+   {u, d} = combRank[l, #] + 1 & /@ {u, d}; h = m["First"]["Which"][[u]]; column = m["First"]["Column"][[u]];
+   places = Table[With[{of = m["Second"]["Moves"][[g]]}, {of[[1]], of[[2]]}], {g, Length[m["Characters"]]}];
+   sign m["Characters"][[h]] m["First"]["Sign"][[u]] Extract[places[[All, 2]], Transpose[{h, d}]] Extract[state, Transpose[{Extract[places[[All, 1]], Transpose[{h, d}]], column}]]/
+      Sqrt[m["First"]["Length"][[column]]] If[symmetricQ[s], Sqrt[N[s["Lengths"]]], 1]];
+LowestStates[H_, s_FockSector, k_Integer?Positive] := Module[{split = None, m, e, v},
+   checkInvariant[H, s];
+   If[k == 1 && s["Dimension"] > $FockDenseLimit || largeQ[s], split = separated[H, s, 1]];
+   Which[
+    split =!= None && k == 1, m = matrixSector[s, 1]; {e, v} = groundMatrix[matrixOperator[m, split], m, realQ[m, split]];
+     {{e}, {If[largeQ[s], FockState[<|"Sector" -> s, "Matrix" -> v|>], vectorOf[v, s]]}},
+    largeQ[s], If[split === None, Message[LowestStates::spins, s["Dimension"]], Message[LowestStates::large, s["Dimension"]]]; $Failed,
+    True, m = numericMatrix[H, s]; If[m === $Failed, $Failed, LowestStates[m, k]]]];
+(* the expectation value in a state of a large sector; an operator that does not have the symmetries has the same expectation value as its mean over the group *)
+FockExpectation[expr_, FockState[a_Association]] := Module[{s = a["Sector"], m, split, group, terms, psi = a["Matrix"]}, terms = fockTerms[s["Space"], expr]; m = matrixSector[s, 1];
+   group = If[symmetricQ[s], s["Group"][[All, 1]], {Range[s["Space"]["Count"]]}];
+   Total[Table[split = splitStrings[{#1, Sign[#2] g[[Abs[#2]]]} & @@@ terms, 1]; If[! conservingQ[split], 0., scalarProduct[psi, matrixOperator[m, split][psi]]], {g, group}]]/Length[group]];
+
+(* The ground state of a sector and its Green's function without the matrix of H, with a recursion for each mode; the modes have the spin of the columns. None where this does not apply *)
+greenWithoutMatrix[H_, s_, modes_, modes0_, mu_, steps_, cutoff_] := Module[{spin = Union[2 - Mod[Flatten[modes[[All, All, 2]]], 2]], split, strings, targets, m, e0, psi, to, phi, norm, a, b, values, vectors, poles = {}, residues = {}},
+   strings = Table[Map[{If[sign == 1, lehmannConj[#[[1]]], #[[1]]], {sign #[[2]]}} &, modes, {2}], {sign, {1, -1}}]; targets = ladderTargets[s, #, modes0] & /@ strings;
+   split = separated[H, s, First[spin]];
+   If[Length[spin] > 1 || ! AllTrue[targets, DuplicateFreeQ] || split === None, If[! largeQ[s], Return[None]];
+    If[split === None, Message[LowestStates::spins, s["Dimension"]], Message[LehmannGreen::spins, s["Dimension"], modes0]]; Throw[$Failed, fwFail]];
+   m = matrixSector[s, First[spin]]; {e0, psi} = groundMatrix[matrixOperator[m, split], m, realQ[m, split]];
+   Do[If[targets[[j, i]]["Dimension"] > 0, to = matrixSector[targets[[j, i]], First[spin]];
+     phi = actFirst[m, firstPieces[m, to, {#1, Sign[#2] Quotient[Abs[#2] + 1, 2]} & @@@ strings[[j, i]]], psi]; norm = If[MatrixQ[phi], size[phi]^2, 0.];
+     If[norm > cutoff, {a, b} = lanczosRecursion[matrixOperator[to, split], to, phi, steps, 0][[;; 2]];
+      {values, vectors} = Eigensystem[If[b === {}, {a}, DiagonalMatrix[a] + DiagonalMatrix[b, 1] + DiagonalMatrix[b, -1]]];
+      poles = Join[poles, {1, -1}[[j]] (values - e0) - mu]; residues = Join[residues, SparseArray[{i, i} -> #, Length[modes] {1, 1}] & /@ (norm vectors[[All, 1]]^2)]]], {j, 2}, {i, Length[modes]}];
+   With[{keep = Flatten[Position[Max /@ residues, x_ /; x > cutoff, {1}, Heads -> False]]},
+    <|"Temperature" -> 0, "GroundEnergy" -> e0 - mu s["Constraints"]["N"], "GroundSectors" -> {s["Constraints"]}, "Degeneracy" -> 1, "Modes" -> modes0, "Poles" -> poles[[keep]], "Residues" -> Normal /@ residues[[keep]]|>]];
+(* the sector to which each mode leads *)
+ladderTargets[s_, strings_, modes0_] := With[{targets = ladderTarget[s, #] & /@ strings},
+   If[MemberQ[targets, None], Message[LehmannGreen::mixed, modes0[[First[FirstPosition[targets, None]]]]]; Throw[$Failed, fwFail], targets]];
+
+(* An operator has a symmetry if its strings, in normal order, are those of the operator with the modes exchanged. In normal order the creators come first, both in the order of the modes. *)
+normalStrings[terms_] := Module[{done = {}, left = terms, x, ops, i}, While[left =!= {}, {x, ops} = First[left]; left = Rest[left];
+    i = SelectFirst[Range[Length[ops] - 1], ! inOrderQ[ops[[#]], ops[[# + 1]]] &];
+    Which[MissingQ[i], AppendTo[done, ops -> x],
+     ops[[i]] == ops[[i + 1]], Null,
+     True, PrependTo[left, {-x, ReplacePart[ops, {i -> ops[[i + 1]], i + 1 -> ops[[i]]}]}]; If[ops[[i]] == -ops[[i + 1]], PrependTo[left, {x, Delete[ops, {{i}, {i + 1}}]}]]]]; Merge[done, Total]];
+inOrderQ[a_, b_] := If[a > 0, b < 0 || a < b, b < 0 && a > b];
+checkInvariant[H_, s_] := If[symmetricQ[s] && ! MatrixQ[H] && ! MatchQ[H, _Function | _Symbol], Module[{sp = s["Space"], terms, block, p, reference},
+    terms = fockTerms[sp, H]; block = sp["Count"]/Length[sp["Sites"]]; reference = normalStrings[terms];
+    Do[p = Flatten[Table[block (i - 1) + j, {i, g[[1]]}, {j, block}]];
+     If[! AllTrue[Merge[{reference, -normalStrings[{#1, Sign[#2] p[[Abs[#2]]]} & @@@ terms]}, Total], If[NumericQ[#], Abs[N[#]] < 10.^-9, PossibleZeroQ[#]] &], Message[FockSector::invariant]; Throw[$Failed, fwFail]], {g, symmetryKey[s]}]]];
 
 (* ================================================================= argument guards ======================================================== *)
 (* Every public function: a failure deep inside (e.g. a sector that cannot be built, a mode that is not in the space) returns
