@@ -330,7 +330,7 @@ half = FockSector[FockSpace[Range[0, 9]], "N" -> 10, "Sz" -> 0];
 
 ### Sixteen sites
 
-The square of $4\times4$ sites has 128 symmetries, sixteen translations with the eight rotations and reflections of a square, and at half filling its ground state is even under all of
+The square of $4\times4$ sites has the 128 symmetries of the square lattice, sixteen translations with the eight rotations and reflections, and at half filling its ground state is even under all of
 them. The sites are pairs of coordinates, and `Reverse` exchanges the two axes:
 
 ```mathematica

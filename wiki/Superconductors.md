@@ -74,12 +74,13 @@ lowest /@ {0.2, 0.8}
 {{0.294, 0.294}, {0., 0.305}}
 ```
 
-At the smaller field the lowest energy is the gap; at the larger one there is a level at zero, with the gap above it. The transition is at $B^2=\mu^2+\Delta^2$, here $B=0.5$.
+At the smaller field the lowest energy is the gap; at the larger one there is a level at zero, with the gap above it. The transition is at $B^2=\mu^2+\Delta^2$, with $\Delta=0.4$ the pairing and $\mu=2-1.7=0.3$ the
+chemical potential measured from the energy at $k=0$, where the gap closes: here $B=0.5$.
 
 ## An interacting chain
 
-A Hamiltonian with pairing and with an interaction is a matrix like any other, on the whole Fock space. For the Kitaev chain with a repulsion $W$ between neighbours
-[Katsura, Schuricht and Takahashi (2015)](https://doi.org/10.1103/PhysRevB.92.115137) found a chemical potential, $\mu=4\sqrt{W^2+tW+(t^2-\Delta^2)/4}$ (half of it on the two ends), at which a finite chain has two ground states of exactly the same
+A Hamiltonian with pairing and with an interaction is a matrix like any other, on the whole Fock space. For the Kitaev chain with hopping $t$, pairing $\Delta$, the interaction
+$W(2n_j-1)(2n_{j+1}-1)$ between neighbours and the term $-\frac{\mu}{2}(2n_j-1)$ on every site, [Katsura, Schuricht and Takahashi (2015)](https://doi.org/10.1103/PhysRevB.92.115137) found a chemical potential, $\mu=4\sqrt{W^2+tW+(t^2-\Delta^2)/4}$ (half of it on the two ends), at which a finite chain has two ground states of exactly the same
 energy, $-(L-1)(t+W)$, with an even and an odd number of electrons:
 
 ```mathematica
@@ -94,7 +95,8 @@ levels /@ {special, special + 1/2}
 {{-7.5, -7.5, -7.149}, {-8.6636, -8.3082, -8.0434}}
 ```
 
-Away from that point the two energies are split, by an amount that vanishes with the length of the chain.
+Away from that point the two energies are split. In the topological phase the splitting vanishes with the length of the chain; at the larger $\mu$ of the example the chain has already left this phase, and the two
+energies stay apart at any length.
 
 ## The self-consistent mean field
 

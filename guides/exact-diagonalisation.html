@@ -9,6 +9,7 @@
 <meta property="og:description" content="Matrices on Fock spaces and sectors, momentum, spectra, correlations, Green&#x27;s functions, the spectral function and the dynamical structure factor, clusters …">
 <meta property="og:url" content="https://n4sd4q.github.io/FermiWick/guides/exact-diagonalisation.html">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://n4sd4q.github.io/FermiWick/Logo/social_preview.png">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+PHRpdGxlPkZlcm1pV2ljayBsb2dvOiBXaWNrIGNvbnRyYWN0aW9ucyBvZiBjIGMtZGFnZ2VyIGMgYy1kYWdnZXIsIGJyYWNrZXRzIHdpdGggYXJyb3dzIGZyb20gdGhlIGNyZWF0b3IgKG9wZW4gY2lyY2xlKSB0byB0aGUgYW5uaWhpbGF0b3IgKGZpbGxlZCBjaXJjbGUpPC90aXRsZT4KPHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHJ4PSIxNiIgZmlsbD0iIzhBMjg4MCIvPgo8ZyBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTI0IDg4LjAgVjQ0IFEyNCAyOSAzOSAyOSBIODkgUTEwNCAyOSAxMDQgNDQgVjg2LjkiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI3LjUiLz48cGF0aCBkPSJNNTAgODYuOSBWNjUgUTUwIDU0IDYxIDU0IEg2NyBRNzggNTQgNzggNjUgVjg4LjAiIHN0cm9rZT0iI0Y3QjVEQSIgc3Ryb2tlLXdpZHRoPSI3LjUiLz48L2c+CjxwYXRoIGQ9Ik0gNTcuNSAyOS4wIEwgNjkuNSAyMS41IEwgNjkuNSAzNi41IFoiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTSA3MC41IDU0LjAgTCA1OS4zIDQ3LjAgTCA1OS4zIDYxLjAgWiIgZmlsbD0iI0Y3QjVEQSIgc3Ryb2tlPSIjRjdCNURBIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPGNpcmNsZSBjeD0iMjQiIGN5PSI5NSIgcj0iOC41IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI5NSIgcj0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjdCNURBIiBzdHJva2Utd2lkdGg9IjQuMiIvPjxjaXJjbGUgY3g9Ijc4IiBjeT0iOTUiIHI9IjguNSIgZmlsbD0iI0Y3QjVEQSIvPjxjaXJjbGUgY3g9IjEwNCIgY3k9Ijk1IiByPSI3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iNC4yIi8+Cjwvc3ZnPgo=">
 <link rel="stylesheet" href="docs.css">
 </head>
@@ -5902,7 +5903,7 @@ half = FockSector[FockSpace[Range[0, 9]], "N" -&gt; 10, "Sz" -&gt; 0];
 <g fill="currentColor" fill-opacity="1">
 <use xlink:href="#m150f3cc69-glyph-0-0" x="18.169854" y="7.95"/>
 </g>
-</svg></span> sites has 128 symmetries, sixteen translations with the eight rotations and reflections of a square, and at half filling its ground state is even under all of them. The sites are pairs of coordinates, and <code>Reverse</code> exchanges the two axes:</p>
+</svg></span> sites has the 128 symmetries of the square lattice, sixteen translations with the eight rotations and reflections, and at half filling its ground state is even under all of them. The sites are pairs of coordinates, and <code>Reverse</code> exchanges the two axes:</p>
 <div class="code"><pre><code>sites = Tuples[Range[0, 3], 2];
 square = -Sum[PlusHC[cDag[Mod[r + d, 4], s] ** c[r, s]], {r, sites}, {d, {{1, 0}, {0, 1}}}, {s, $Spins}] +
    4 Sum[(nTotOp[r] - 1)^2, {r, sites}];

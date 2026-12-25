@@ -20,14 +20,8 @@ A working list, roughly by value; strike or remove an item when it is done (the 
 
 - **Thermal expectation values**: `ThermalExpectation[H, space, T, μ, op]` = Tr(e^{-(H-μN)/T} op)/Z, exact with symbols
   (the levels and projectors of `LehmannGreen` already give it); today `FockExpectation` takes a single vector.
-- **Two-particle correlation functions** in the Lehmann representation, `LehmannCorrelation[H, space, A, B]`: the spin
-  and charge susceptibilities, the dynamical structure factor, at zero and finite temperature, with the same options as
-  `LehmannGreen`.
+- **`LehmannCorrelation` at a finite temperature** and with symbols, with the same options as `LehmannGreen`; today it is for the ground state.
 - The Matsubara Green's function on a list of frequencies, ready to plot (as `SpectralFunction` on the real axis).
-- **From a quadratic Hamiltonian to a Gaussian state**: diagonalise the output of `MeanField` (Bogoliubov–de Gennes
-  matrix, quasiparticle energies) and return the `GaussianState` of its ground or Gibbs state, with numbers. This closes
-  the loop MeanField → state → MeanField and makes a built-in self-consistent solver possible
-  (`SelfConsistentMeanField`), which the wiki now writes by hand.
 - **`SchriefferWolff` for spin–orbital models**: a large part that is not diagonal in the occupations (Hund's coupling), and sites
   with several orbitals.
 - **Lattices**: a small builder for chains, ladders and square or triangular clusters with periodic boundaries and
