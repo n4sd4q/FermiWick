@@ -227,6 +227,58 @@ VerificationTest[With[{s = FockSector[FockSpace[Range[4]], "N" -> 4, "Sz" -> 0],
    Quiet[{LehmannGreen[h, s, {c[1, up] + c[1, dn]}], LehmannGreen[h, s, {nOp[1, up]}], LehmannGreen[h, s, {c[9, up]}], LehmannGreen[h, s, {c[1, up]}, "Temperature" -> 1]}]],
   ConstantArray[$Failed, 4], TestID -> "LehmannGreen on a sector checks its modes"]
 
+(* ---------------------------------------------------------------- sectors with the symmetries of a lattice *)
+translation[l_] := Mod[#, l] + 1 &; mirror[l_] := l + 1 - # &;                                              (* the sites of a ring are 1 ... l *)
+momentum[l_, n_, sz_, k_] := FockSector[FockSpace[Range[l]], "N" -> n, "Sz" -> sz, "Symmetries" -> {translation[l] -> E^(-2 Pi I k/l)}];
+spectrum[h_, s_] := Sort[Eigenvalues[N[Normal[FockMatrix[h, s]]]]];
+spectraAgree[{l_, n_, sz_}] := Module[{h = twisted[l, 5, 0.3], parts = momentum[l, n, sz, #] & /@ Range[0, l - 1], whole},
+   whole = spectrum[h, FockSector[FockSpace[Range[l]], "N" -> n, "Sz" -> sz]];
+   Total[#["Dimension"] & /@ parts] == Length[whole] && Max[Abs[whole - Sort[Join @@ (spectrum[h, #] & /@ parts)]]] < 10^-10];
+VerificationTest[spectraAgree /@ {{4, 4, 0}, {5, 4, 0}, {5, 5, 1/2}, {6, 3, 1/2}, {6, 6, 2}}, ConstantArray[True, 5], TestID -> "the sectors of given momentum have together the whole spectrum"]
+VerificationTest[Module[{h = -t Sum[PlusHC[cDag[i, s] ** c[Mod[i, 4] + 1, s]], {i, 4}, {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 4}], sp = FockSpace[Range[4]], sectors, m},
+   sectors = FockSector[sp, "N" -> 2, "Sz" -> 0, "Symmetries" -> {# -> 1, mirror[4] -> 1}] & /@ {translation[4], {2, 3, 4, 1}, {1 -> 2, 2 -> 3, 3 -> 4, 4 -> 1}};
+   m = Normal[FockMatrix[h, First[sectors]]];
+   {SameQ @@ (FockMatrix[h, #] & /@ sectors), FreeQ[m, _Real], Expand[CharacteristicPolynomial[m, x]] == Expand[(2 U - x) (U - x)^2 - 8 t^2 (3 U - 2 x)]}],
+  {True, True, True}, TestID -> "a symmetry as a function, a list or rules; exact matrices with symbols"]
+VerificationTest[Module[{h = twisted[6, 4, 0], whole = FockSector[FockSpace[Range[6]], "N" -> 6, "Sz" -> 0], part = momentum[6, 6, 0, 0], e, v, ep, vp},
+   {{e}, {v}} = LowestStates[h, whole, 1]; {{ep}, {vp}} = LowestStates[h, part, 1];
+   {Abs[e - ep] < 10^-10, Abs[FockExpectation[SdotS[1, 3], v, whole] - FockExpectation[SdotS[1, 3], vp, part]] < 10^-9, Abs[EntanglementEntropy[v, whole, {1, 2}] - EntanglementEntropy[vp, part, {1, 2}]] < 10^-8,
+    Abs[Conjugate[vp] . SpinSquared[part] . vp] < 10^-8, Abs[FockExpectation[h, vp, part] - e] < 10^-9}],
+  ConstantArray[True, 5], TestID -> "expectation values and entropy in a state of given momentum"]
+VerificationTest[Module[{s = FockSector[FockSpace[{1, 2}], "N" -> 2, "Sz" -> 0, "Symmetries" -> {{2, 1} -> 1}], states},
+   states = Table[StateToKet[s, UnitVector[s["Dimension"], j]], {j, s["Dimension"]}];
+   (* c^dagger_1up c^dagger_2dn |0> goes into minus c^dagger_1dn c^dagger_2up |0>: the even state is the singlet *)
+   {s["Dimension"], Table[BasisState[s, o] . BasisState[s, o], {o, OccupationBasis[s]}], Normal[BasisState[s, {0, 1, 1, 0}] + BasisState[s, {1, 0, 0, 1}]], Length[Union[states]],
+    Normal[SpinSquared[s]]}],
+  {2, {1, 1}, {0, 0}, 2, {{0, 0}, {0, 0}}}, TestID -> "the states of a sector with a symmetry"]
+VerificationTest[With[{sp = FockSpace[Range[4]]}, Quiet[{FockSector[sp, "Symmetries" -> {{1, 2, 3} -> 1}], FockSector[sp, "Symmetries" -> {translation[4] -> E^(I/3)}], FockSector[sp, "Symmetries" -> translation[4]],
+     FockSector[sp, "N" -> 4, "Counts" -> {{{1, 2}, 1}}, "Symmetries" -> {translation[4] -> 1}], LowestStates[hubbard[Range[4], {{1, 2}, {2, 3}}, 1, 4], momentum[4, 4, 0, 0], 1],
+     LehmannGreen[N[hubbard[Range[4], {{1, 2}}, 1, 4]], momentum[4, 4, 0, 0], {c[1, up]}]}]],
+  ConstantArray[$Failed, 6], TestID -> "symmetries: permutations that are not, eigenvalues that exclude each other, a Hamiltonian without the symmetry"]
+
+(* ---------------------------------------------------------------- the ground state without the matrix of the Hamiltonian *)
+(* in three ways: from the matrix, without it but with the list of the states, without either *)
+SetAttributes[inWay, HoldRest];
+inWay[way_, x_] := Block[{$FockMatrixLimit = way[[1]], $FockDenseLimit = way[[2]]}, ClearFockCache[]; With[{r = x}, ClearFockCache[]; r]];
+ways = {{10^6, 3000}, {10^6, 1}, {1, 3000}};
+cluster[tp_, {x_, y_}, extra_] := N[Sum[PlusHC[-E^(I x) cDag[Mod[i + {1, 0}, {3, 2}], s] ** c[i, s] - E^(I y) cDag[Mod[i + {0, 1}, {3, 2}], s] ** c[i, s] - tp E^(I (x + y)) cDag[Mod[i + {1, 1}, {3, 2}], s] ** c[i, s]],
+      {i, Tuples[{{0, 1, 2}, {0, 1}}]}, {s, $Spins}] + 3 Sum[(nTotOp[i] - 1)^2 + extra[i, Mod[i + {1, 0}, {3, 2}]], {i, Tuples[{{0, 1, 2}, {0, 1}}]}]];
+compared[h_, n_, sz_, sym_, modes_] := Module[{sites = Tuples[{{0, 1, 2}, {0, 1}}], r},
+   r = Table[inWay[way, Module[{s = FockSector[FockSpace[sites], "N" -> n, "Sz" -> sz, "Symmetries" -> sym], e, v}, {{e}, {v}} = LowestStates[h, s, 1];
+       {Head[v], {e, If[ListQ[v], FockExpectation[SdotS[{0, 0}, {1, 0}], v, s], FockExpectation[SdotS[{0, 0}, {1, 0}], v]]}, SpectralFunction[LehmannGreen[h, s, {#}], {-3., -1., 0.5, 4.}, 0.4] & /@ modes}]], {way, ways}];
+   {r[[All, 1]], Max[Abs[Table[r[[1, 2]] - r[[j, 2]], {j, {2, 3}}]]] < 10^-8, Max[Abs[Table[r[[1, 3]] - r[[j, 3]], {j, {2, 3}}]]] < 10^-7}];
+steps = {(Mod[# + {1, 0}, {3, 2}] &), (Mod[# + {0, 1}, {3, 2}] &)};
+VerificationTest[{compared[cluster[-0.3, {0.2, 0.5}, 0 &], 6, 0, {}, {c[{0, 0}, up], c[{1, 1}, dn]}],
+   compared[cluster[-0.3, {0.2, 0.5}, 0.2 nTotOp[#1] ** nTotOp[#2] &], 6, 0, Thread[steps -> 1], {c[{0, 0}, up], Sum[E^(2 Pi I i[[1]]/3) c[i, dn], {i, Tuples[{{0, 1, 2}, {0, 1}}]}]/Sqrt[6.]}],
+   compared[cluster[0, {0.1, 0}, 0.3 SdotS[#1, #2] &], 5, 1/2, Thread[steps -> {E^(2 Pi I/3), -1}], {c[{0, 0}, dn]}]},
+  ConstantArray[{{List, List, FockState}, True, True}, 3], TestID -> "the ground state and its Green's function without the matrix of H: t', a twist, densities, an exchange, momenta"]
+VerificationTest[inWay[{1, 3000}, Module[{s = momentum[10, 10, 0, 0], free = twisted[10, 0, 0], g}, g = LehmannGreen[free, s, {Sum[E^(-2 Pi I i 2/10) c[i, up], {i, 10}]/Sqrt[10.]}];
+     {s["Dimension"], Abs[g["GroundEnergy"] + 4 (1 + 2 Cos[Pi/5] + 2 Cos[2 Pi/5])] < 10^-8, Abs[SpectralFunction[g, -2 Cos[2 Pi/5], 0.1] - 1/(0.1 Pi)] < 10^-7}]],
+  {6352, True, True}, TestID -> "a large sector: free electrons on ten sites"]
+VerificationTest[inWay[{1, 3000}, With[{s = FockSector[FockSpace[Range[4]], "N" -> 4, "Sz" -> 0], h = twisted[4, 5, 0]},
+    Quiet[{LowestStates[h, s, 2], LowestStates[h + SpOp[1] + SmOp[1], s, 1], LehmannGreen[h, s, {c[1, up], c[2, up]}], LehmannGreen[h, s, {c[1, up], c[1, dn]}]}]]],
+  ConstantArray[$Failed, 4], TestID -> "a large sector says what it cannot do"]
+
 (* ---------------------------------------------------------------- effective Hamiltonians *)
 hubbardU[bonds_, l_] := -t Sum[PlusHC[cDag[b[[1]], s] ** c[b[[2]], s]], {b, bonds}, {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, l}];
 fluxTriangle = -t Sum[PlusHC[E^(I \[CapitalPhi]/3) cDag[i, s] ** c[Mod[i, 3] + 1, s]], {i, 3}, {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 3}];

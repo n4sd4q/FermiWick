@@ -109,7 +109,7 @@ number of flavours, c[i, o, s] with orbitals. H is an expression of FermiWick on
 modes. Options: \"N\" (the number of electrons, by default one per site) and \"Matrix\" (True: {matrix, occupations}, the matrix between the states of the \
 lowest level and their occupations, also when these are not one electron per site).";
 (* -------------------------------------------------- the cache and the limits *)
-ClearFockCache::usage = "ClearFockCache[] forgets the sectors built so far (they are cached by space and constraints).";
+ClearFockCache::usage = "ClearFockCache[] forgets the sectors built so far (they are cached by space and constraints) and the last ground state.";
 $FockFullLimit::usage = "$FockFullLimit is the largest number of modes for which sectors without a fixed particle number, which need the \
 whole space, are built (default 24).";
 $FockMatrixLimit::usage = "$FockMatrixLimit is the largest dimension of the sectors (without their symmetries) whose states are listed and whose matrices are built (default 2 10^6). In the larger ones \
@@ -193,7 +193,8 @@ FockSector[sp : FockSpace[a_Association], opts : OptionsPattern[]] := Catch[
 (* "Counts": the modes as ladder operators or indices *)
 countsOf[sp_, cnt_] := If[MatchQ[cnt, {{_List, _Integer} ...}], {modeIndices[sp, #[[1]]], #[[2]]} & /@ cnt, cnt];
 $sectorCache = <||>;
-ClearFockCache[] := ($sectorCache = <||>;);
+ClearFockCache[] := ($sectorCache = <||>; $lastGround = <||>;);
+$lastGround = <||>;
 makeSector[sp : FockSpace[a_Association], n_, sz_, cnt_, {}] := Module[{m = a["Count"], idx, keep, lookup},
    If[! (n === All || IntegerQ[n]), Message[FockSector::opt, "N", n]; Return[$Failed]];
    If[! (sz === All || IntegerQ[2 sz]), Message[FockSector::opt, "Sz", sz]; Return[$Failed]];
@@ -260,12 +261,13 @@ targetSector[s_FockSector, ops_List] := Module[{cs = s["Constraints"], dn = opDe
       "Counts" -> MapThread[{#1[[1]], #1[[2]] + #2} &, {cs["Counts"], dc}]]]]];
 
 OccupationBasis[t : (_FockSpace | _FockSector)] := With[{s = toSector[t]}, IntegerDigits[s["Indices"], 2, s["Space"]["Count"]]];
-BasisState[t : (_FockSpace | _FockSector), occ_List] := With[{s = toSector[t]},
+BasisState[t : (_FockSpace | _FockSector), occ_List] := Module[{s = toSector[t], k, p},
    If[! (VectorQ[occ, MatchQ[#, 0 | 1] &] && Length[occ] == s["Space"]["Count"]), Message[BasisState::occ, occ, s["Space"]["Count"]]; Return[$Failed]];
+   k = First[positionsIn[parentOf[s], {FromDigits[occ, 2]}]];
    (* with symmetries: the state of the orbit of the occupations, with the phase that these have in it *)
-   If[symmetricQ[s], With[{k = positionsIn[s["Parent"], {FromDigits[occ, 2]}][[1]]}, With[{p = If[k == 0, {}, Flatten[s["Orbits"][[k]]["NonzeroPositions"]]]},
-       Return[If[p === {}, Message[BasisState::out]; $Failed, SparseArray[p -> Conjugate[s["Orbits"][[k, First[p]]]], {s["Dimension"]}]], With]]]];
-   With[{p = positionsIn[s, {FromDigits[occ, 2]}][[1]]}, If[p == 0, Message[BasisState::out]; $Failed, SparseArray[{p} -> 1, {s["Dimension"]}]]]];
+   p = Which[k == 0, {}, symmetricQ[s], Flatten[s["Orbits"][[k]]["NonzeroPositions"]], True, {k}];
+   If[p === {}, Message[BasisState::out]; Return[$Failed]];
+   SparseArray[p -> If[symmetricQ[s], Conjugate[s["Orbits"][[k, First[p]]]], 1], {s["Dimension"]}]];
 BasisState::occ = "`1` is not a list of `2` occupations 0 or 1.";
 BasisState::out = "The state is not in the sector.";
 
@@ -1146,6 +1148,9 @@ groundMatrix[h_, m_, real_] := Module[{start, a, b, low, state, residual, scale}
    If[residual > 10.^-9 scale && Last[Append[b, 1.]] > 10.^-9, Message[LowestStates::steps, Length[a], residual]];
    low = lowestTridiagonal[a, b]; state = lanczosRecursion[h, m, start, Length[a], 0, low[[2]]][[3]]; {low[[1]], state/size[state]}];
 
+(* {energy, state} of the ground state of a sector, with the given spin as the first; the last one is kept: a loop over the momenta asks for it every time *)
+groundState[s_, first_, split_] := Module[{key = {s["Space"], s["Constraints"], first, split}, m = matrixSector[s, first]},
+   If[Lookup[$lastGround, "Key", None] =!= key, $lastGround = <||>; $lastGround = <|"Key" -> key, "State" -> groundMatrix[matrixOperator[m, split], m, realQ[m, split]]|>]; $lastGround["State"]];
 realQ[m_, split_] := AllTrue[m["Characters"], Im[#] == 0 &] && AllTrue[split[[All, 1]], Im[N[#]] == 0 &];
 (* the strings of H separated by spin, or None where the methods of this section do not apply *)
 separated[H_, s_, first_] := Module[{sp = s["Space"], cs = s["Constraints"], split},
@@ -1170,7 +1175,7 @@ LowestStates[H_, s_FockSector, k_Integer?Positive] := Module[{split = None, m, e
    checkInvariant[H, s];
    If[k == 1 && s["Dimension"] > $FockDenseLimit || largeQ[s], split = separated[H, s, 1]];
    Which[
-    split =!= None && k == 1, m = matrixSector[s, 1]; {e, v} = groundMatrix[matrixOperator[m, split], m, realQ[m, split]];
+    split =!= None && k == 1, {e, v} = groundState[s, 1, split];
      {{e}, {If[largeQ[s], FockState[<|"Sector" -> s, "Matrix" -> v|>], vectorOf[v, s]]}},
     largeQ[s], If[split === None, Message[LowestStates::spins, s["Dimension"]], Message[LowestStates::large, s["Dimension"]]]; $Failed,
     True, m = numericMatrix[H, s]; If[m === $Failed, $Failed, LowestStates[m, k]]]];
@@ -1185,7 +1190,7 @@ greenWithoutMatrix[H_, s_, modes_, modes0_, mu_, steps_, cutoff_] := Module[{spi
    split = separated[H, s, First[spin]];
    If[Length[spin] > 1 || ! AllTrue[targets, DuplicateFreeQ] || split === None, If[! largeQ[s], Return[None]];
     If[split === None, Message[LowestStates::spins, s["Dimension"]], Message[LehmannGreen::spins, s["Dimension"], modes0]]; Throw[$Failed, fwFail]];
-   m = matrixSector[s, First[spin]]; {e0, psi} = groundMatrix[matrixOperator[m, split], m, realQ[m, split]];
+   m = matrixSector[s, First[spin]]; {e0, psi} = groundState[s, First[spin], split];
    Do[If[targets[[j, i]]["Dimension"] > 0, to = matrixSector[targets[[j, i]], First[spin]];
      phi = actFirst[m, firstPieces[m, to, {#1, Sign[#2] Quotient[Abs[#2] + 1, 2]} & @@@ strings[[j, i]]], psi]; norm = If[MatrixQ[phi], size[phi]^2, 0.];
      If[norm > cutoff, {a, b} = lanczosRecursion[matrixOperator[to, split], to, phi, steps, 0][[;; 2]];
