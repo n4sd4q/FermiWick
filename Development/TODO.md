@@ -4,23 +4,19 @@ A working list, roughly by value; strike or remove an item when it is done (the 
 
 ## Showcase and documents
 
-- **The examples of the README in the showcase**: the spectral function of a six-site ring as U grows, and that of the square
-  lattice from ten sites (the opening of the website).
-- **Pictures.** The showcase has formulas only. Candidates, besides the spectral function: the entropy and the specific heat
-  of the dimer against T (from `PartitionFunction`), mean field against exact for the energy of a ring.
 - **Mean field against exact**, one page: the Hartree–Fock and the BCS mean field of a small cluster, solved
   self-consistently, compared with exact diagonalisation of the same cluster (energy, double occupancy, spin
   correlations): what the package is for, in one figure.
-- **Correlation functions at a temperature**, once they exist (below): the spin susceptibility of the dimer, χ(T) with
-  the Curie law at high T and the singlet gap at low T.
 - A short **"recipes" page among the guides**: the ten most common tasks as copyable blocks (a Hamiltonian, its spectrum, a
   thermal average, a Green's function, a mean-field Hamiltonian, LaTeX of a result).
 
 ## Features
 
-- **Thermal expectation values**: `ThermalExpectation[H, space, T, μ, op]` = Tr(e^{-(H-μN)/T} op)/Z, exact with symbols
-  (the levels and projectors of `LehmannGreen` already give it); today `FockExpectation` takes a single vector.
-- **`LehmannCorrelation` at a finite temperature** and with symbols, with the same options as `LehmannGreen`; today it is for the ground state.
+- **`LehmannCorrelation` at a finite temperature** and with symbols, with the same options as `LehmannGreen`; today it is for the ground state
+  (`LehmannResponse` has the temperature).
+- **Sectors above `$FockDenseLimit`**: the ground state is taken as non-degenerate (the recursion finds one vector); a second run, orthogonal to the first, would tell.
+- **Inversion with conjugation** (`P K`) for a momentum with complex phases: real vectors in the large sectors, half the memory.
+- **A Hamiltonian in many blocks of the same size** at a temperature: the levels of the blocks related by a symmetry, computed once.
 - The Matsubara Green's function on a list of frequencies, ready to plot (as `SpectralFunction` on the real axis).
 - **`SchriefferWolff` for spin–orbital models**: a large part that is not diagonal in the occupations (Hund's coupling), and sites
   with several orbitals.
