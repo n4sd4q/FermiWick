@@ -35,8 +35,8 @@ FockSpaceQ::usage = "FockSpaceQ[expr] is True for a FockSpace object.";
 FockSector::usage = "FockSector[space, \"N\" -> n, \"Sz\" -> sz, \"Counts\" -> {{modes, n}, ...}] is the subspace of the basis states that \
 satisfy all the given constraints: the particle number, the z component of the spin, the number of particles in a set of modes \
 (given as ladder operators c[...] or as mode indices). FockSector[space] is the whole space. sector[\"Dimension\"] is its dimension. \
-FockSector[space, ..., \"Symmetries\" -> {T1 -> \[Lambda]1, ...}] contains only the states that every permutation T of the sites multiplies by its eigenvalue \[Lambda]: T is a function \
-site -> site, a list with the images of the sites or a list of rules, and T c^dagger_i T^-1 = c^dagger_T(i). The translation by one site multiplies a state of momentum k by E^(-I k).";
+FockSector[space, ..., \"Symmetries\" -> {T1 -> \[Lambda]1, ...}] contains only the states that every permutation T of the sites multiplies by its eigenvalue \[Lambda]. T is a function \
+site -> site, a list with the images of the sites or a list of rules, with T c^dagger_i T^-1 = c^dagger_T(i): the translation by one site multiplies a state of momentum k by E^(-I k).";
 FockSectorQ::usage = "FockSectorQ[expr] is True for a FockSector object.";
 ModeIndex::usage = "ModeIndex[space, c[l1, l2, ...]] is the index of a mode of the space (cDag[...] gives the same index); \
 ModeIndex[space, l1, l2, ...] is the same with the labels. It gives $Failed with a message for a mode that is not in the space.";
@@ -70,11 +70,13 @@ TimeReversal::usage = "TimeReversal[space] gives <|\"U\" -> U, \"Apply\" -> f, \
 fermions, with f[v] = U.Conjugate[v].";
 (* ----------------------------- spectra, thermodynamics and Green's functions *)
 SectorBlock::usage = "SectorBlock[H, sector] extracts from a full-space matrix H the block of the sector.";
-LowestStates::usage = "LowestStates[H, sector, k] gives {energies, vectors} of the k lowest eigenstates of an operator of FermiWick in a sector. When the sector is large ($FockMatrixLimit) and H \
-conserves the number of electrons of each spin, with an interaction between densities, the ground state (k = 1) is found without building the matrix of H, and its vector is a FockState. \
+LowestStates::usage = "LowestStates[H, sector, k] gives {energies, vectors} of the k lowest eigenstates of an operator of FermiWick in a sector. When H conserves the number of electrons of \
+each spin the ground state (k = 1) of a large sector with fixed \"N\" and \"Sz\" is found without the matrix of H; if the sector is larger than $FockMatrixLimit its vector is a FockState. \
 LowestStates[H, k] is the same for a Hermitian matrix H (dense below \
 $FockDenseLimit; above, the ground state alone, k = 1, by the Lanczos recursion, and more states by Arnoldi, run from several \
 starting vectors, with H diagonalised in their span, so that degenerate multiplets are complete).";
+FockState::usage = "FockState[...] is a state of a sector with more than $FockMatrixLimit states, as LowestStates gives it: a matrix, whose rows are the configurations of the electrons with spin down and whose \
+columns are those of spin up. FockExpectation[expr, state] is an expectation value in it.";
 LehmannGreen::usage = "LehmannGreen[H, space, modes] computes the single-particle Green's function of the number-conserving Hamiltonian H on the whole \
 Fock space, in the Lehmann representation: G_ab(z) = Sum_{n, m} (w_n + w_m) <n|c_a|m> <m|c_b^dagger|n> / (z - (E_m - E_n)), for the modes a, b in modes \
 (ladder operators c[...], linear combinations of them, or mode indices). H is an expression of FermiWick, a matrix on the whole space or a function sector -> matrix, with numbers or \
@@ -85,9 +87,9 @@ association with \"Temperature\", \"Poles\", \"Residues\", \"Modes\" and, when t
 \"GrandPotential\" (-T Log[Z]). Other options: \"N\" (the particle numbers that carry weight, default All), \"UseSz\" (work in (N, Sz) sectors; Automatic \
 checks that H conserves Sz), \"Tolerance\" (energies closer than this are one level, 10^-9), \"ResidueCutoff\" (smaller residues are dropped, 10^-12). \
 LehmannGreen[H, sector, modes] is the Green's function at zero temperature in the ground state of a sector: by the \
-Lanczos recursion, with matrices on the sector and on its neighbours only, so that it reaches much larger clusters; \"Steps\" (200) is the number of steps, more of \
-them for a smaller broadening. In a sector with \"Symmetries\" the modes must have a definite eigenvalue too, as c_k has. When the sector is larger than $FockMatrixLimit the matrices are not built \
-(see LowestStates): the modes must then have the same spin.";
+Lanczos recursion, with matrices on the sector and on its neighbours only, or without matrices when H conserves the number of electrons of each spin, so that it reaches much larger clusters; \
+\"Steps\" (200) is the number of steps, more of them for a smaller broadening. In a sector with \"Symmetries\" a mode leads to the states with the symmetries that it has: c_k has the translations, c_i \
+has not.";
 SpectralFunction::usage = "SpectralFunction[g, \[Omega], \[Eta]] = -Im Tr G(\[Omega] + I \[Eta])/Pi, the spectral function of the Green's function g given by LehmannGreen, summed over its \
 modes, with the broadening \[Eta]; \[Omega] is a number or a list of numbers.";
 PartitionFunction::usage = "PartitionFunction[H, space, T, \[Mu]] is the grand-canonical partition function Z = Tr e^(-(H - \[Mu] N)/T) of the \
@@ -112,10 +114,8 @@ lowest level and their occupations, also when these are not one electron per sit
 ClearFockCache::usage = "ClearFockCache[] forgets the sectors built so far (they are cached by space and constraints) and the last ground state.";
 $FockFullLimit::usage = "$FockFullLimit is the largest number of modes for which sectors without a fixed particle number, which need the \
 whole space, are built (default 24).";
-$FockMatrixLimit::usage = "$FockMatrixLimit is the largest dimension of the sectors (without their symmetries) whose states are listed and whose matrices are built (default 2 10^6). In the larger ones \
-LowestStates and LehmannGreen apply the Hamiltonian without building it.";
-FockState::usage = "FockState[...] is a state of a sector too large to be listed, as LowestStates gives it: a matrix, the configurations of the electrons with one spin by those of the others. \
-FockExpectation[expr, state] is an expectation value in it.";
+$FockMatrixLimit::usage = "$FockMatrixLimit is the largest dimension of the sectors, without their symmetries, whose states are listed from the start (default 2 10^6). In the larger ones LowestStates and \
+LehmannGreen work without the list; the other functions make it when they need it.";
 $FockDenseLimit::usage = "$FockDenseLimit is the largest dimension of the matrices that LowestStates diagonalises densely (default 3000).";
 
 Begin["`Private`"];
@@ -228,7 +228,9 @@ FockSector[a_Association][key_String] := a[key];
 FockSectorQ[FockSector[_Association]] = True; FockSectorQ[_] = False;
 FockSector /: MakeBoxes[s : FockSector[a_Association], fmt_] :=
   BoxForm`ArrangeSummaryBox[FockSector, s, None, {BoxForm`SummaryItem[{"Dimension: ", a["Dimension"]}],
-    BoxForm`SummaryItem[{"Constraints: ", Select[a["Constraints"], # =!= All && # =!= {} &]}]}, {}, fmt];
+    BoxForm`SummaryItem[{"Constraints: ", shownConstraints[a]}]}, {}, fmt];
+(* those that are set; of the symmetries only the eigenvalues *)
+shownConstraints[a_] := MapAt[Last /@ # &, Select[a["Constraints"], # =!= All && # =!= {} &], If[KeyExistsQ[a["Constraints"], "Symmetries"], {Key["Symmetries"]}, {}]];
 
 (* 1-based positions of the states k in the sector, 0 for the states that are not in it *)
 positionsIn[s_FockSector, k_] := Module[{m = s["Space"]["Count"], n = s["Constraints"]["N"], lk = s["Lookup"], ok, r},
@@ -1162,7 +1164,7 @@ symmetricDimension[parent_, group_] := Module[{m = matrixSector[parent, 1, group
     Total[Table[Round[Re[Total[Table[h[[2]] Total[Pick[moves[[h[[1]], 2]], moves[[h[[1]], 1]] - places, 0]], {h, x[[2]]}]]/Length[x[[2]]]]], {x, m["Short"]}]]];
 
 FockState /: MakeBoxes[s : FockState[a_Association], fmt_] := BoxForm`ArrangeSummaryBox[FockState, s, None, {BoxForm`SummaryItem[{"Components: ", Times @@ Dimensions[a["Matrix"]]}]},
-   {BoxForm`SummaryItem[{"Constraints: ", Select[a["Sector"]["Constraints"], # =!= All && # =!= {} &]}]}, fmt];
+   {BoxForm`SummaryItem[{"Constraints: ", shownConstraints[a["Sector"]]}]}, fmt];
 (* the vector of a state on the sector with the list of its states: the electrons of the first spin are brought to the left of the others, with a sign *)
 vectorOf[state_, s_] := Module[{m = matrixSector[s, 1], l = s["Space"]["Count"]/2, k = s["Indices"], u, d, sign, h, column, places},
    u = Total[Table[bitsOf[2 l, k, 2 a - 1] 2^(l - a), {a, l}]]; d = Total[Table[bitsOf[2 l, k, 2 a] 2^(l - a), {a, l}]];
@@ -1179,10 +1181,13 @@ LowestStates[H_, s_FockSector, k_Integer?Positive] := Module[{split = None, m, e
      {{e}, {If[largeQ[s], FockState[<|"Sector" -> s, "Matrix" -> v|>], vectorOf[v, s]]}},
     largeQ[s], If[split === None, Message[LowestStates::spins, s["Dimension"]], Message[LowestStates::large, s["Dimension"]]]; $Failed,
     True, m = numericMatrix[H, s]; If[m === $Failed, $Failed, LowestStates[m, k]]]];
-(* the expectation value in a state of a large sector; an operator that does not have the symmetries has the same expectation value as its mean over the group *)
-FockExpectation[expr_, FockState[a_Association]] := Module[{s = a["Sector"], m, split, group, terms, psi = a["Matrix"]}, terms = fockTerms[s["Space"], expr]; m = matrixSector[s, 1];
+(* The expectation value in a state of a large sector. An operator and its images under the group have the same one: their mean has the symmetries; the strings that change the number of electrons of a spin
+   have none *)
+FockExpectation[expr_, FockState[a_Association]] := Module[{s = a["Sector"], terms, group, split, psi = a["Matrix"]}, terms = fockTerms[s["Space"], expr];
    group = If[symmetricQ[s], s["Group"][[All, 1]], {Range[s["Space"]["Count"]]}];
-   Total[Table[split = splitStrings[{#1, Sign[#2] g[[Abs[#2]]]} & @@@ terms, 1]; If[! conservingQ[split], 0., scalarProduct[psi, matrixOperator[m, split][psi]]], {g, group}]]/Length[group]];
+   split = Select[splitStrings[Join @@ Table[{#1/Length[group], Sign[#2] g[[Abs[#2]]]} & @@@ terms, {g, group}], 1], conservingQ[{#}] &];
+   split = KeyValueMap[Prepend, GroupBy[split, Rest -> First, Total]];
+   If[split === {}, 0., scalarProduct[psi, matrixOperator[matrixSector[s, 1], split][psi]]]];
 
 (* The ground state of a sector and its Green's function without the matrix of H, with a recursion for each mode; the modes have the spin of the columns. None where this does not apply *)
 greenWithoutMatrix[H_, s_, modes_, modes0_, mu_, steps_, cutoff_] := Module[{spin = Union[2 - Mod[Flatten[modes[[All, All, 2]]], 2]], split, strings, targets, m, e0, psi, to, phi, norm, a, b, values, vectors, poles = {}, residues = {}},
