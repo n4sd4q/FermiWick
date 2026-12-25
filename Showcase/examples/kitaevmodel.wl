@@ -1,6 +1,7 @@
 up[i_] := {c[i, SpinUp], c[q[i, 1], SpinUp], c[q[i, 2], SpinUp]};
 dn[i_] := {c[i, SpinDown], c[q[i, 1], SpinDown], c[q[i, 2], SpinDown]};
-yz = {1/Sqrt[3], 1/Sqrt[2], 1/Sqrt[6]}; xz = I {1/Sqrt[3], -1/Sqrt[2], 1/Sqrt[6]}; xy = {1/Sqrt[3], 0, -2/Sqrt[6]};
+yz = {1/Sqrt[3], 1/Sqrt[2], 1/Sqrt[6]}; xz = I {1/Sqrt[3], -1/Sqrt[2], 1/Sqrt[6]};
+xy = {1/Sqrt[3], 0, -2/Sqrt[6]};
 d[i_, 1, SpinUp] := -yz . dn[i]; d[i_, 1, SpinDown] := yz . up[i];
 d[i_, 2, SpinUp] := xz . dn[i];  d[i_, 2, SpinDown] := xz . up[i];
 d[i_, 3, SpinUp] := xy . up[i];  d[i_, 3, SpinDown] := xy . dn[i];
