@@ -1,11 +1,22 @@
-`MeanField[expr, state]` is the Hartree–Fock–Bogoliubov Hamiltonian of an operator in a Gaussian state: in every
-normal-ordered product two operators are kept, in every way, and the rest is replaced by its expectation value, with
-the constant that keeps the energy right. The result is quadratic, and has the same expectation value and the same
-first variation as the operator. Every block on this page runs after
+`MeanField[expr, state]` is the mean field of an operator in a Gaussian state: for a Hamiltonian, that of Hartree, Fock and Bogoliubov. Every block on this page runs after
 
 ```mathematica
 Needs["FermiWick`"]
 ```
+
+## What the mean field is
+
+In a Gaussian state the average of any operator follows from Wick's theorem. The mean field of an operator $O$ in that state is the quadratic operator $O_{\rm MF}$ which has the same average, and whose average changes as
+that of $O$ when the state changes a little, among the Gaussian ones:
+
+$$\langle O_{\rm MF}\rangle=\langle O\rangle,\qquad \delta\langle O_{\rm MF}\rangle=\delta\langle O\rangle.$$
+
+The second condition fixes it but for a constant, and the first fixes the constant. For a product of four operators this is the usual decoupling,
+
+$$ABCD\longrightarrow AB\langle CD\rangle+\langle AB\rangle CD-AC\langle BD\rangle-\langle AC\rangle BD+AD\langle BC\rangle+\langle AD\rangle BC-\langle ABCD\rangle,$$
+
+with the Hartree, Fock and Bogoliubov terms: every pair of operators is kept in turn, and the rest is replaced by its average. Together the pairs have twice the average of the product, and the last term takes the excess away.
+For $2n$ operators the rule is the same, with the constant $-(n-1)\langle O_1\cdots O_{2n}\rangle$ ([Conventions](Conventions#wicks-theorem-and-the-mean-field)).
 
 ## The mean field of an interaction
 
@@ -54,13 +65,16 @@ $$-\frac{3}{4} i J \chi_{jk} \chi_{ik}^{\ast}$$
 
 ## The variational property
 
-The mean-field Hamiltonian has the expectation value of the operator, in the same state:
+The mean field has the average of the operator, in the same state:
 
 ```mathematica
 Simplify[WickVEV[MeanField[SdotS[1, 2], SpinSingletState[]], SpinSingletState[]] - WickVEV[SdotS[1, 2], SpinSingletState[]]]
 ```
 
 $$0$$
+
+The first variation is the same too, and this is why one looks for a self-consistent solution. If a Gaussian state is the ground state of its own mean field $H_{\rm MF}$, a small change of the state does not change
+$\langle H_{\rm MF}\rangle$ to first order, and hence not $\langle H\rangle$ either: the energy of the interacting Hamiltonian is stationary among the Gaussian states.
 
 ## A self-consistent loop
 

@@ -82,8 +82,8 @@ In a notebook the package looks for a newer release on GitHub once a day; `$Ferm
   $\mathbf S_i\cdot\mathbf S_j$, the chirality, user-defined operators.
 - **Wick's theorem.** Expectation values of products of any length in a Gaussian state, declared by its symmetries or by rules, with normal and anomalous
   contractions.
-- **Mean field.** The Hartree–Fock–Bogoliubov Hamiltonian of an operator with any number of fermions, its self-consistent state, the Bogoliubov–de Gennes matrix
-  of a quadratic Hamiltonian; Gutzwiller projectors in the Gutzwiller approximation.
+- **Mean field.** The quadratic operator that has the same average and the same first variation as a given one in a Gaussian state (Hartree–Fock–Bogoliubov), for any
+  number of fermions; its self-consistent state; the Bogoliubov–de Gennes matrix of a quadratic Hamiltonian; Gutzwiller projectors in the Gutzwiller approximation.
 - **Strong coupling.** Effective Hamiltonians at any order by the Schrieffer–Wolff transformation: exchange and ring exchange, Kondo coupling, *t*–*J* model,
   orbitals, SU(*N*) flavours.
 - **Exact diagonalisation.** The same expressions as sparse matrices on a Fock space, or on its states with given $N$, $S^z$, momentum or parity: spectra, correlations,
