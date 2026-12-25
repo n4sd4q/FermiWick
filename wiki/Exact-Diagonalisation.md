@@ -177,6 +177,19 @@ MatrixForm[FullSimplify[bonding, T > 0 && t > 0 && U > 0]]
 The antibonding orbital has the other four, those of the bonding orbital with $t\to-t$ (changing the sign of $c_2$ maps one
 orbital onto the other).
 
+The self-energy is simpler. A mode can be an orbital, and with $\Sigma_\pm=z\pm t-G_\pm^{-1}$, for the bonding and for the antibonding one at half filling:
+
+```mathematica
+orbitals = {c[1, SpinUp] + c[2, SpinUp], c[1, SpinUp] - c[2, SpinUp]}/Sqrt[2];
+G = GreenMatrix[LehmannGreen[dimer, space, orbitals, "Assumptions" -> t > 0 && U > 0], z];
+Factor[Simplify[{z + t, z - t} - 1/Diagonal[G]]]
+```
+
+$$\left\\{-\frac{U^2}{4 (3 t-z)},\frac{U^2}{4 (3 t+z)}\right\\}$$
+
+A single pole each, at $3t$ for the bonding orbital, whose energy is $-t$, and at $-3t$ for the other. There the Green's function vanishes, between the two Hubbard bands, and the zeros disperse against the band: in a
+Mott insulator they take the place of the Fermi surface ([Dzyaloshinskii, 2003](https://doi.org/10.1103/PhysRevB.68.085113)).
+
 ## With numbers
 
 `LowestStates[H, k]` gives the `k` lowest energies and states of a matrix with numbers, dense or (on large sectors) by

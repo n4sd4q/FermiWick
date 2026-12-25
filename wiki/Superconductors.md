@@ -116,21 +116,24 @@ $\frac U2\sum_i(n_i-1)^2$, it is zero.
 
 ## A junction through a quantum dot
 
-The perturbation of `SchriefferWolff` need not conserve the number of electrons. Two superconductors, each reduced to one quasiparticle level at the energy $g$ of the gap, exchange pairs through a dot at fourth order in the tunnelling $w$:
+The perturbation of `SchriefferWolff` need not conserve the number of electrons. Two superconductors are coupled through a quantum dot with a strong repulsion, each reduced to one quasiparticle level at the gap $\Delta$. At
+fourth order in the tunnelling $w$ the energy depends on the phase difference $\varphi$. The coefficient of $\cos\varphi$, with a spin on the dot (level $\epsilon\lt0$) and with an empty dot ($\epsilon\gt0$), for a
+large repulsion:
 
 ```mathematica
 s[i_, SpinUp] := (c[i, SpinUp] + cDag[i, SpinDown])/Sqrt[2];
 s[i_, SpinDown] := (c[i, SpinDown] - cDag[i, SpinUp])/Sqrt[2];
+H0 = Δ (nTotOp[1] + nTotOp[2]) + ϵ nTotOp["d"] + U DOp["d"];
 V = w Sum[PlusHC[E^(I φ/4 If[i == 1, 1, -1]) cDag["d", r] ** s[i, r]], {i, 2}, {r, $Spins}];
-H0 = g (nTotOp[1] + nTotOp[2]) - U/2 nTotOp["d"] + U DOp["d"];
-energy = SchriefferWolff[{H0, V}, SingleOccupationProjector["d"] ** EmptyProjector[1, 2], {4}];
-Factor[Coefficient[Expand[TrigReduce[ExpToTrig[energy]]], Cos[φ]]]
+spin = SingleOccupationProjector["d"] ** EmptyProjector[1, 2]; empty = EmptyProjector["d", 1, 2];
+coupling[P_] := Coefficient[Expand[TrigReduce[ExpToTrig[SchriefferWolff[{H0, V}, P, {4}]]]], Cos[φ]];
+Factor[Limit[{coupling[spin], coupling[empty]}, U -> Infinity]]
 ```
 
-$$\frac{6 w^4}{g (2 g+U)^2}$$
+$$\left\\{\frac{w^4}{4 \Delta  (\Delta -\epsilon )^2},-\frac{w^4}{2 \Delta  (\Delta +\epsilon )^2}\right\\}$$
 
-The coefficient of $\cos\varphi$ is positive with a spin on the dot, and the ground state has the phase difference $\pi$, a π junction ([Spivak and Kivelson, 1991](https://doi.org/10.1103/PhysRevB.43.3740)); with an empty dot
-it is negative.
+If the dot holds a spin, the electrons of a pair cross it in the opposite order: the coupling is reversed, and half as large ([Spivak and Kivelson, 1991](https://doi.org/10.1103/PhysRevB.43.3740)). The ground state
+then has $\varphi=\pi$, as observed with quantum dots in nanowires ([van Dam et al., 2006](https://doi.org/10.1038/nature05018)).
 
 ## Green's functions
 

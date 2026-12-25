@@ -56,7 +56,8 @@ $$\frac{4 t^2}{U}-\frac{24 t^4}{U^3}$$
 
 ## A magnetic flux
 
-A flux $\Phi$ through a triangle breaks time reversal, and at third order the scalar chirality of the three spins appears:
+A flux $\Phi$ through a triangle breaks time reversal, and at third order the scalar chirality of the three spins appears
+([Sen and Chitra, 1995](https://doi.org/10.1103/PhysRevB.51.1922)):
 
 ```mathematica
 triangle = -t Sum[PlusHC[E^(I Φ/3) cDag[i, s] ** c[Mod[i, 3] + 1, s]], {i, 3}, {s, $Spins}] + repulsion[3];
@@ -64,6 +65,8 @@ SchriefferWolff[triangle, U, {3}]
 ```
 
 $$\frac{24 t^3 \mathbf S_{1}\cdot(\mathbf S_{2}\times\mathbf S_{3}) \sin (\Phi )}{U^2}$$
+
+On the kagome lattice this coupling turns the Mott insulator into a chiral spin liquid ([Bauer et al., 2014](https://doi.org/10.1038/ncomms6137)).
 
 ## Without the symmetry under spin rotations
 
@@ -94,6 +97,23 @@ $$\mathbf S_{0}\cdot\mathbf S_{\text{d}} \left(\frac{2 w^2}{\varepsilon +U}-\fra
 The spin of the impurity and that of the electrons on the site `0` are coupled by
 $J=2w^2\left(\frac{1}{U+\epsilon}-\frac{1}{\epsilon}\right)$, antiferromagnetic for $-U \lt \epsilon \lt 0$, and the electrons feel
 a potential, which vanishes at the symmetric point $\epsilon=-U/2$.
+
+## The exchange through an oxygen
+
+Two copper ions with a hole each, and between them an oxygen whose level lies higher by the charge-transfer energy $\Delta$. The states at low energy have one hole on every copper and none on the
+oxygen; the exchange comes at fourth order in the hopping ([Zaanen and Sawatzky, 1987](https://doi.org/10.1139/p87-201)):
+
+```mathematica
+ions = Ud (DOp[1] + DOp[2]) + Δ nTotOp["p"] + Up DOp["p"];
+bonds = t Sum[PlusHC[cDag[i, s] ** c["p", s]], {i, 2}, {s, $Spins}];
+copper = SingleOccupationProjector[1, 2] ** EmptyProjector["p"];
+Coefficient[SchriefferWolff[{ions, bonds}, copper, 4], SdotS[1, 2]]
+```
+
+$$\frac{4 t^4}{\Delta ^2 \text{Ud}}+\frac{8 t^4}{\Delta ^2 (2 \Delta +\text{Up})}$$
+
+In the first term a hole reaches the other copper, as in the Hubbard model with the hopping $t^2/\Delta$; in the second the two holes meet on the oxygen. The second prevails for $\Delta+U_p/2\lt U_d$, in the
+charge-transfer insulators.
 
 ## Two sites with different energies
 
