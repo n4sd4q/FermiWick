@@ -17,7 +17,7 @@ Scan[If[FileExistsQ[FileNameJoin[{#, \"PacletInfo.wl\"}]], \
 PacletDirectoryLoad[#]] &, {FileNameJoin[{folder, \"FermiWick\"}], \
 folder}]]];\nNeeds[\"FermiWick`\"]; Needs[\"FermiWick`Fock`\"]; \
 Needs[\"FermiWick`Gutzwiller`\"];", "Input"], 
-  Cell["$FermiWickVersion\n(* the version of the package, e.g. \"0.8.1\" *)", 
+  Cell["$FermiWickVersion\n(* the version of the package, e.g. \"0.9.0\" *)", 
    "Input"], Cell["1. Ladder operators", "Section"], 
   Cell["c[i, s] annihilates a fermion on site i with spin s, and cDag[i, s] \
 creates it; the spin is SpinUp, SpinDown or a symbol. ** multiplies in the \
@@ -91,6 +91,20 @@ energy, in units of t *)", "Input"], Cell["ground = \
 First[vectors];\n{FockExpectation[SdotS[1, 2], ground, ringSector], \
 FockExpectation[DOp[1], ground, ringSector]}\n(* about {-0.32, 0.10}: \
 antiferromagnetic neighbours, and few doubly occupied sites *)", "Input"], 
+  Cell["At a temperature every level counts: entropy, specific heat, \
+compressibility and spin susceptibility of the ring of four sites, half \
+filled, at two temperatures. Then the conductivity in the ground state: the \
+current is the derivative of the Hamiltonian with respect to a vector \
+potential, and \"Period\" is the length of the ring.", "Text"], 
+  Cell["ring4 = hubbard[4] /. {t -> 1, U -> 8};\nThermodynamics[ring4, \
+FockSpace[Range[4]], {0.2, 2}]\n(* an association, each quantity at the two \
+temperatures *)", "Input"], Cell["StructureFactor[SzOp, ring4, \
+FockSpace[Range[4]], 0.2, {0, Pi}]\n(* the spins are correlated at q = Pi *)"\
+, "Input"], Cell["ring6 = hubbard[6] /. {t -> 1, U -> 8};\nlight = \
+Conductivity[ring6, FockSector[FockSpace[Range[6]], \"N\" -> 6, \"Sz\" -> 0], \
+Identity, \"Period\" -> 6];\n{light[\"DrudeWeight\"], \
+Min[Select[light[\"Poles\"], # > 0.1 &]]}\n(* a small Drude weight, and no \
+absorption below the gap: an insulator *)", "Input"], 
   Cell["6. Expectation values by Wick's theorem", "Section"], 
   Cell["Approximate states are Gaussian: fixed by their contractions, one \
 amplitude each. GaussianState[] has them all, and ContractionTable shows them \
@@ -178,8 +192,9 @@ theorem written out, with the contractions drawn (LaTeX package simpler-wick) \
 *)", "Input"], Cell["Where next", "Section"], 
   Cell["The guides (n4sd4q.github.io/FermiWick/guides) have the recipes: \
 writing operators, declaring a state, mean field, exact diagonalisation, \
-Gutzwiller projectors, LaTeX. The showcase goes through the physics, and the \
-manual describes every function; ?FermiWick`* lists the functions and ?Name \
-explains each one.", "Text"]}, Visible -> True, 
+thermodynamics and response, Gutzwiller projectors, LaTeX. The showcase \
+begins with eight problems, solved from the Hamiltonian to the result, and \
+the manual describes every function; ?FermiWick`* lists the functions and \
+?Name explains each one.", "Text"]}, Visible -> True, 
  WindowTitle -> "FermiWick \[Dash] guided tour", 
  StyleDefinitions -> "Default.nb"]

@@ -129,6 +129,21 @@ ground = First[vectors];
 {FockExpectation[SdotS[1, 2], ground, ringSector], FockExpectation[DOp[1], ground, ringSector]}
 (* about {-0.32, 0.10}: antiferromagnetic neighbours, and few doubly occupied sites *)
 
+(* ::Text:: *)
+(*At a temperature every level counts: entropy, specific heat, compressibility and spin susceptibility of the ring of four sites, half filled, at two temperatures. Then the conductivity in the ground state: the current is the derivative of the Hamiltonian with respect to a vector potential, and "Period" is the length of the ring.*)
+
+ring4 = hubbard[4] /. {t -> 1, U -> 8};
+Thermodynamics[ring4, FockSpace[Range[4]], {0.2, 2}]
+(* an association, each quantity at the two temperatures *)
+
+StructureFactor[SzOp, ring4, FockSpace[Range[4]], 0.2, {0, Pi}]
+(* the spins are correlated at q = Pi *)
+
+ring6 = hubbard[6] /. {t -> 1, U -> 8};
+light = Conductivity[ring6, FockSector[FockSpace[Range[6]], "N" -> 6, "Sz" -> 0], Identity, "Period" -> 6];
+{light["DrudeWeight"], Min[Select[light["Poles"], # > 0.1 &]]}
+(* a small Drude weight, and no absorption below the gap: an insulator *)
+
 (* ::Section:: *)
 (*6. Expectation values by Wick's theorem*)
 
@@ -241,4 +256,4 @@ WickTeX[cDag[1, SpinUp] ** cDag[2, SpinDown] ** c[3, SpinDown] ** c[4, SpinUp], 
 (*Where next*)
 
 (* ::Text:: *)
-(*The guides (n4sd4q.github.io/FermiWick/guides) have the recipes: writing operators, declaring a state, mean field, exact diagonalisation, Gutzwiller projectors, LaTeX. The showcase goes through the physics, and the manual describes every function; ?FermiWick`* lists the functions and ?Name explains each one.*)
+(*The guides (n4sd4q.github.io/FermiWick/guides) have the recipes: writing operators, declaring a state, mean field, exact diagonalisation, thermodynamics and response, Gutzwiller projectors, LaTeX. The showcase begins with eight problems, solved from the Hamiltonian to the result, and the manual describes every function; ?FermiWick`* lists the functions and ?Name explains each one.*)
