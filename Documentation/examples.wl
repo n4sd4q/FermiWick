@@ -130,6 +130,9 @@ ToSpinChargeBasis[LocalSandwich[GutzwillerProjector, {1}, DOp[1]]]
 (* ::Example:: gutzwillervev *)
 GutzwillerVEV[LocalSandwich[GutzwillerProjector, {1}, nTotOp[1]]]
 
+(* ::Example:: currentoperator *)
+CurrentOperator[-t PlusHC[cDag[2, "\[UpArrow]"] ** c[1, "\[UpArrow]"]], Identity]
+
 (* ::Example:: peierls *)
 DefinePeierlsHopping[t, \[CurlyPhi]];
 DefineFlux[\[CurlyPhi], {1, 2, 3}, \[CapitalPhi]];
@@ -238,6 +241,29 @@ SchriefferWolff[{impurity, mixing}, SingleOccupationProjector["d"], 2]
 
 (* ::Example:: schriefferwolffmatrix *)
 MatrixForm[First[SchriefferWolff[hop, U, 2, "N" -> 1, "Matrix" -> True]]]
+
+(* ::Example:: thermodynamics *)
+Simplify[Lookup[Thermodynamics[atom, FockSpace[{1}], T], {"HeatCapacity", "SpinSusceptibility"}]]
+
+(* ::Example:: thermodynamicslist text *)
+Thermodynamics[dimer, space, {0.1, 1, 10}]["Entropy"]
+
+(* ::Example:: thermalexpectation text *)
+ThermalExpectation[{DOp[1], SdotS[1, 2]}, dimer, space, {0, 1}]
+
+(* ::Example:: lehmannresponse text *)
+staggeredSpin = LehmannResponse[dimer, space, {SzOp[1] - SzOp[2]}, "Temperature" -> 1];
+{staggeredSpin["Poles"], staggeredSpin["Static"]}
+
+(* ::Example:: conductivity text *)
+light = Conductivity[chain, zero, Identity, "Period" -> 6];
+{light["DrudeWeight"], Min[Select[light["Poles"], # > 0.1 &]]}
+
+(* ::Example:: selfenergy *)
+hopping = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}];
+bonding = LehmannGreen[hopping + U/2 Sum[(nTotOp[i] - 1)^2, {i, 2}], space,
+   {(c[1, "\[UpArrow]"] + c[2, "\[UpArrow]"])/Sqrt[2]}, "Assumptions" -> t > 0 && U > 0];
+LehmannSelfEnergy[bonding, hopping, z]
 
 (* ::Example:: particlehole text *)
 With[{ph = ParticleHoleOperator[space]}, Max[Abs[ph . FockMatrix[c[1, "\[UpArrow]"], space] . Transpose[ph] - FockMatrix[cDag[1, "\[UpArrow]"], space]]]]

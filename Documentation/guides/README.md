@@ -20,6 +20,7 @@ Wick's theorem, mean field, strong-coupling expansions, Lindblad equations, exac
   - [Effective Hamiltonians](Effective-Hamiltonians.md): from Hubbard to Heisenberg at any order in the hopping, ring exchange, fluxes
   - [Exact diagonalisation](Exact-Diagonalisation.md): matrices on Fock spaces and sectors, momentum, spectra, correlations, Green's
     functions, the spectral function and the dynamical structure factor, clusters of up to sixteen sites, spin models
+  - [Thermodynamics and response](Thermodynamics-and-Response.md): specific heat, entropy, compressibility, susceptibilities, Drude weight, optical and Hall conductivity, the self-energy of a cluster
   - [Open systems](Open-Systems.md): equations of motion with the Lindblad equation, steady states, currents
   - [Gutzwiller projectors](Gutzwiller-Projectors.md): projected operators and the Gutzwiller approximation
   - [LaTeX output](LaTeX-Output.md): formulas for a paper, and Wick's theorem written out

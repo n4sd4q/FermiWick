@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0 (2026-12-25)
+
+- New: `Thermodynamics[H, space, T, μ]`, from the levels of a cluster and their fluctuations: grand potential, number of particles, energy, entropy, heat capacity, compressibility and spin susceptibility, with numbers, lists of
+  temperatures or symbols. `ThermalExpectation[operators, H, space, T, μ]`, the average of any operators.
+- New: `LehmannResponse[H, space, {A, ...}]`, the linear response of any operators at any temperature, or in the ground state of a sector: density, spin, current. The static response contains the Curie term.
+- New: `CurrentOperator[H, x]`, the derivative of a Hamiltonian with respect to a vector potential, and `Conductivity[H, space, x]`: the Drude weight, the optical conductivity, the Hall conductivity in units of $e^2/h$.
+- New: `LehmannSelfEnergy[g, H0, z]`, the self-energy of a cluster, whose poles are the zeros of the Green's function.
+- A guide on [thermodynamics and response](https://n4sd4q.github.io/FermiWick/guides/thermodynamics-and-response.html).
+
 ## 0.8.1 (2026-12-25)
 
 - Fixed: `ToTeX` and `WickTeX` write the operators of a site that is an expression, such as the orbital `a` of the atom `i` in `c[d[i, a], s]`, or a list of coordinates: $c_{ia\uparrow}$,

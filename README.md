@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/n4sd4q/FermiWick/releases/latest"><img src="https://img.shields.io/github/v/release/n4sd4q/FermiWick?label=release&color=8A2880" alt="latest release"></a>
   <img src="https://img.shields.io/badge/Mathematica-13.0%2B-8A2880" alt="Mathematica 13.0 or later">
-  <a href="Tests/RunTests.txt"><img src="https://img.shields.io/badge/tests-169%20passed-2E7D32" alt="169 tests passed"></a>
+  <a href="Tests/RunTests.txt"><img src="https://img.shields.io/badge/tests-185%20passed-2E7D32" alt="185 tests passed"></a>
   <a href="https://github.com/n4sd4q/FermiWick/actions/workflows/consistency.yml"><img src="https://github.com/n4sd4q/FermiWick/actions/workflows/consistency.yml/badge.svg" alt="consistency check"></a>
   <img src="https://img.shields.io/badge/license-GPL--3.0--or--later-8A2880" alt="GNU GPL v3 or later">
 </p>
@@ -43,7 +43,7 @@ they must be numbers for a self-consistent mean field and for clusters diagonali
 Mathematica 13.0 or later is needed, and nothing else. Install the paclet of the latest [release](https://github.com/n4sd4q/FermiWick/releases) once:
 
 ```mathematica
-PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.8.1/FermiWick-0.8.1.paclet"]
+PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.9.0/FermiWick-0.9.0.paclet"]
 ```
 
 and load it in every session:

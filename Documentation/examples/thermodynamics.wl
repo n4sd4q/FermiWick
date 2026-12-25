@@ -1,0 +1,1 @@
+Simplify[Lookup[Thermodynamics[atom, FockSpace[{1}], T], {"HeatCapacity", "SpinSusceptibility"}]]

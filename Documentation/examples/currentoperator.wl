@@ -1,0 +1,1 @@
+CurrentOperator[-t PlusHC[cDag[2, "↑"] ** c[1, "↑"]], Identity]

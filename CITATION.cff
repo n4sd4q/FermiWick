@@ -5,7 +5,7 @@ authors:
   - family-names: Africani
     given-names: Nazzareno
     affiliation: "International School for Advanced Studies (SISSA), Trieste"
-version: 0.8.1
+version: 0.9.0
 date-released: 2026-12-25
 license: GPL-3.0-or-later
 repository-code: "https://github.com/n4sd4q/FermiWick"

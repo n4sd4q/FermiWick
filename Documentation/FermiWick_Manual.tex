@@ -6,7 +6,7 @@
 \newcommand{\fncont}[1]{\par\noindent\begin{minipage}[t]{\linewidth}\leftskip=1.2em #1\end{minipage}\par}
 
 \begin{document}
-\familytitle{Reference manual}{Every function, option and convention, with an example computed by the package}{version 0.8.1 \textperiodcentered{} December 2026}
+\familytitle{Reference manual}{Every function, option and convention, with an example computed by the package}{version 0.9.0 \textperiodcentered{} December 2026}
 
 {\small\tableofcontents}
 
@@ -16,7 +16,7 @@ then load it in every session; the modules of the Gutzwiller projectors and of t
 used. The guided tour comes with the paclet:
 \begin{tcblisting}{listing only, family input,
   listing options={language=WL, basicstyle=\ttfamily\fontsize{7.5pt}{9.6pt}\selectfont}}
-PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.8.1/FermiWick-0.8.1.paclet"]
+PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.9.0/FermiWick-0.9.0.paclet"]
 Needs["FermiWick`"]
 NotebookOpen[PacletObject["FermiWick"]["AssetLocation", "Examples"]]
 \end{tcblisting}
@@ -265,6 +265,10 @@ such as $\mathbf S_i\cdot\mathbf S_j$, gives zero: for the exchange use \fn{Wick
 \example{gutzwillervev}
 
 \section{Lattices}
+\fnentry{CurrentOperator}{\fn{CurrentOperator[H, x]} is the current of the electrons along a direction: the derivative of $H$ with respect to a uniform vector potential along it, which multiplies an operator that moves an
+electron by $d$ by $e^{-iAd}$. \fn{x} is a function of the site, its coordinate: \texttt{Identity} for the sites of a chain, \texttt{First} for sites $\{x,y\}$. On an open cluster it is $i[H,X]$, with $X=\sum_ix(i)\,n_i$; on a periodic one
+\texttt{"Period" -> L} is the length along the direction, and every electron goes the shortest way. \fn{CurrentOperator[H, \{x, y\}]} is the second derivative, whose average is the density divided by the mass. The charge is not included.}
+\example{currentoperator}
 \fnentry{DefinePeierlsHopping, DefineFlux}{\fn{DefinePeierlsHopping[t, \textbackslash[CurlyPhi]]} makes
 $t_{ab}=t\,e^{i\varphi_{ab}}$ with $\varphi_{ba}=-\varphi_{ab}$; \fn{DefineFlux[\textbackslash[CurlyPhi], \{i, j, k, \dots\}, \textbackslash[CapitalPhi]]}
 fixes the sum of the phases around the oriented loop to $\Phi$, eliminating one free phase.}
@@ -398,6 +402,30 @@ for the antiunitary $T=UK$ of spin-$\frac12$ fermions, with \texttt{f[v] = U.Con
 \example{particlehole}
 \fnentry{SectorBlock}{\fn{SectorBlock[H, sector]} is the block of a matrix on the whole space that acts in the sector.}
 \example{sectorblock}
+
+\subsection{Thermodynamics and linear response}
+\fnentry{Thermodynamics}{\fn{Thermodynamics[H, space, T, \textbackslash[Mu]]} gives an association with the grand potential, \texttt{"ParticleNumber"}, \texttt{"Energy"} (the average of $H$), \texttt{"Entropy"},
+\texttt{"HeatCapacity"} ($T\,\partial S/\partial T$ at a constant number of particles), \texttt{"Compressibility"} ($\partial N/\partial\mu$) and \texttt{"SpinSusceptibility"} (the derivative of $\langle S^z\rangle$ with respect to a field
+coupled to it) of the whole cluster, from the levels and their fluctuations. $H$ and the options are as in \fn{PartitionFunction}, $\mu=0$ when it is left out. The Hubbard atom, in closed form:}
+\example{thermodynamics}
+\fncont{The temperature may be a list. The entropy of the dimer, from the singlet to all the sixteen states:}
+\example{thermodynamicslist}
+\fnentry{ThermalExpectation}{\fn{ThermalExpectation[expr, H, space, T, \textbackslash[Mu]]} is the average of an operator, or of a list of operators, at a temperature (or at a list of temperatures); at $T=0$ it is the mean over the ground states.
+The double occupancy and the correlation of the spins of the dimer, at $T=0$ and at $T=1$:}
+\example{thermalexpectation}
+\fnentry{LehmannResponse}{\fn{LehmannResponse[H, space, \{A1, \dots\}, "Temperature" -> T]} is the linear response
+$\chi_{ab}(z)=\sum_{nm}(w_n-w_m)\,\langle m|A_a|n\rangle^*\langle m|A_b|n\rangle/(z-E_m+E_n)$, the change of the average of $A_a^\dagger$ when $A_b$ is added to $H$ with a small amplitude, in the form of \fn{LehmannGreen}. With
+\fn{SpectralFunction} it is $-\mathrm{Im}\,\chi/\pi$. The entry \texttt{"Static"} is the response to a constant field in thermal equilibrium: it contains also the Curie term, of the levels that the operators do not mix, and for a conserved quantity it is minus the
+susceptibility of \fn{Thermodynamics}. With a sector in place of the space it is the response of its ground state, by the Lanczos recursion. The staggered spin of the dimer:}
+\example{lehmannresponse}
+\fnentry{Conductivity}{\fn{Conductivity[H, space, x]} is the optical conductivity along the direction of the coordinate \fn{x} (as in \fn{CurrentOperator}, with the option \texttt{"Period"}), in units of $e^2/\hbar$ and per unit volume
+(\texttt{"Volume"}, by default the number of sites): $\sigma(z)=i\,[D/z+\sum_pr_p/(z-p)]$, which is $i$\,\fn{GreenMatrix[s, z]} of the result \fn{s}. The Drude weight $D$ is the entry \texttt{"DrudeWeight"}, and
+$\mathrm{Re}\,\sigma(\omega)$ is $\pi$\,\fn{SpectralFunction[s, \textbackslash[Omega], \textbackslash[Eta]]}. The options are those of \fn{LehmannResponse}, and a sector can take the place of the space. With two coordinates, \fn{\{x, y\}}, the result is the tensor, and
+\texttt{"HallConductivity"} its antisymmetric part at zero frequency, in units of $e^2/h$. For the Hubbard ring of six sites with $U=4t$ at half filling, the Drude weight and the lowest absorption:}
+\example{conductivity}
+\fnentry{LehmannSelfEnergy}{\fn{LehmannSelfEnergy[g, H0, z]} is the self-energy $\Sigma(z)=z-h-G(z)^{-1}$ of the Green's function \fn{g} given by \fn{LehmannGreen}, a matrix between its modes, with $h$ the matrix of the quadratic
+Hamiltonian $H_0$ from which it is measured (with $-\mu N$, if there is a chemical potential). Its poles are the zeros of $G$. The bonding orbital of the dimer:}
+\example{selfenergy}
 
 \subsection{Entanglement and Pauli strings}
 \fn{ReducedDensityMatrix[v, sector, sites]} is the reduced density matrix of some sites (or of a list of modes) in the state $v$, on the Fock space of those sites, with the signs due to the fermions of the others;

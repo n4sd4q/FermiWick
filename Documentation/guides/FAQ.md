@@ -20,7 +20,12 @@ Needs["FermiWick`"]
 | find the entanglement of some sites | `EntanglementEntropy`, `ReducedDensityMatrix` |
 | write an operator with Pauli matrices | `ToPauliStrings` (and back: `FromPauliStrings`) |
 | find a Green's function or a spectral function | `LehmannGreen`, `GreenMatrix`, `SpectralFunction` |
-| find the dynamical structure factor, or another response at zero temperature | `LehmannCorrelation`, `SpectralFunction` |
+| find the dynamical structure factor at zero temperature | `LehmannCorrelation`, `SpectralFunction` |
+| find the specific heat, the entropy, the compressibility, the spin susceptibility | `Thermodynamics`; `PartitionFunction`, `GrandPotential` |
+| find an average at a temperature | `ThermalExpectation` |
+| find the response to a field, static or at a frequency | `LehmannResponse` |
+| find the Drude weight, the optical or the Hall conductivity | `Conductivity`; `CurrentOperator` |
+| find a self-energy | `LehmannSelfEnergy` |
 | find the effective Hamiltonian at strong coupling | `SchriefferWolff` |
 | write LaTeX | `ToTeX`, `WickTeX` |
 

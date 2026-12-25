@@ -25,7 +25,7 @@ With[{folder = Quiet[If[$InputFileName =!= "", DirectoryName[$InputFileName], No
 Needs["FermiWick`"]; Needs["FermiWick`Fock`"]; Needs["FermiWick`Gutzwiller`"];
 
 $FermiWickVersion
-(* the version of the package, e.g. "0.8.1" *)
+(* the version of the package, e.g. "0.9.0" *)
 
 (* ::Section:: *)
 (*1. Ladder operators*)

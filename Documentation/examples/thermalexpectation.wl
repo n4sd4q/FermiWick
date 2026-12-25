@@ -1,0 +1,1 @@
+ThermalExpectation[{DOp[1], SdotS[1, 2]}, dimer, space, {0, 1}]
