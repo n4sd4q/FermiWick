@@ -82,7 +82,8 @@ In a notebook the package looks for a newer release on GitHub once a day; `$Ferm
 - **Wick's theorem.** Expectation values of products of any length in a Gaussian state, declared by its symmetries or by rules, with normal and anomalous
   contractions.
 - **Mean field.** The quadratic operator that has the same average and the same first variation as a given one in a Gaussian state (Hartree–Fock–Bogoliubov), for products
-  of any number of operators; its self-consistent state; the Bogoliubov–de Gennes matrix of a quadratic Hamiltonian; Gutzwiller projectors in the Gutzwiller approximation.
+  of any number of operators; its self-consistent state; the Bogoliubov–de Gennes matrix of a quadratic Hamiltonian; Gutzwiller projectors in the Gutzwiller approximation, to first order in
+  the contractions between sites.
 - **Effective Hamiltonians.** The Schrieffer–Wolff transformation on a degenerate low-energy subspace of the large part of $H$, to the order one asks for: exchange and ring exchange,
   Kondo coupling, *t*–*J* model, multi-orbital superexchange, SU(*N*) flavours. The large part must be diagonal in the occupations: Hund's exchange enters as a perturbation.
 - **Exact diagonalisation.** The same expressions as sparse matrices on a Fock space, or on its states with given $N$, $S^z$, momentum or parity: spectra, correlations,

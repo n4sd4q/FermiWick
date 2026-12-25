@@ -164,7 +164,7 @@ Length[big]
 (*The symmetries decide what survives: the chirality needs a state that breaks time reversal.*)
 
 WickVEV[SdotScrossS[1, 2, 3], GaussianState[{"SpinRotation", "Charge"}]]
-(* -3 Im(chi_12 chi_23 chi_31), written with chi_ji = Conjugate[chi_ij] *)
+(* 3 Im(chi_12 chi_23 chi_31), written with chi_ji = Conjugate[chi_ij] *)
 
 WickVEV[SdotScrossS[1, 2, 3], GaussianState[{"SpinRotation", "Charge", "TimeReversal"}]]
 (* 0 *)

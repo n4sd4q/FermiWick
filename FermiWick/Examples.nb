@@ -119,7 +119,7 @@ terms, eight fermions, in a state with singlet pairing too, has sixty terms."\
 GaussianState[\"SpinRotation\"]];\nLength[big]\n(* 60 *)", "Input"], 
   Cell["The symmetries decide what survives: the chirality needs a state that \
 breaks time reversal.", "Text"], Cell["WickVEV[SdotScrossS[1, 2, 3], \
-GaussianState[{\"SpinRotation\", \"Charge\"}]]\n(* -3 Im(chi_12 chi_23 \
+GaussianState[{\"SpinRotation\", \"Charge\"}]]\n(* 3 Im(chi_12 chi_23 \
 chi_31), written with chi_ji = Conjugate[chi_ij] *)", "Input"], 
   Cell["WickVEV[SdotScrossS[1, 2, 3], GaussianState[{\"SpinRotation\", \
 \"Charge\", \"TimeReversal\"}]]\n(* 0 *)", "Input"], 

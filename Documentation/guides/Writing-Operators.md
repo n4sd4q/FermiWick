@@ -9,7 +9,7 @@ Needs["FermiWick`"]
 
 `c[i, s]` annihilates a fermion on site `i` with spin `s`, and `cDag[i, s]` creates it. The spin is `SpinUp`, `SpinDown`
 (shown as ↑ and ↓) or a symbol; the site is a number, a symbol, or an expression such as `d[i, m]`, the orbital `m` of the
-atom `i` (a list, such as `{x, y}`, is one site too; only in `DOp` and in the projectors it stands for several). `**` multiplies in the order written, and `NormalOrder` brings every creator to
+atom `i` (a list, such as `{x, y}`, is one site too; in `DOp`, in the projectors and in the one-site operators made with `DefineOperator` it stands for several). `**` multiplies in the order written, and `NormalOrder` brings every creator to
 the left:
 
 ```mathematica
